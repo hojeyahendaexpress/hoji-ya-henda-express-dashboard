@@ -2,18 +2,56 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #080808;
+
+  --text-primary: #455468;
+  --text-secondary: #8897ae;
+
+  --border: #e1eaff;
+  --input: #f4f9fd;
+  --icon: #a4bad9;
+
+  --primary: #7476ed;
+  --primary-light: #c5c6ff;
+  --primary-dark: #7476ed;
+
+  --state-500: #5e718d;
+  --destructive: #ff2946;
+
+  --gradient-primary: linear-gradient(
+    to bottom,
+    var(--primary-light),
+    var(--primary)
+  );
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-inter);
+
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-icon: var(--icon);
+
+  --color-state-500: var(--state-500);
+
+  --background-image-primary-gradient: var(--gradient-primary);
+
+  --font-sans: var(--font-poppins);
+  --font-mono: var(--font-poppins);
+  --shadow-primary: 0px 10px 22px 0px rgba(116, 118, 237, 0.44);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
