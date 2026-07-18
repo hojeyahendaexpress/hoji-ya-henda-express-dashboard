@@ -1,0 +1,24 @@
+import { API_ERROR_CODES } from '@/constants/apiErrorCodes';
+import { AxiosError } from 'axios';
+
+export type ApiErrorCode = keyof typeof API_ERROR_CODES;
+interface ApiErrorResponse {
+  code?: number;
+  message?: string;
+}
+
+export const getErrorMessage = (
+  error: AxiosError<ApiErrorResponse>
+): string => {
+  const code = error?.response?.data?.code as ApiErrorCode;
+  console.log(error, 'Error');
+
+  if (code && API_ERROR_CODES[code]) {
+    return API_ERROR_CODES[code];
+  }
+
+  return (
+    error?.response?.data?.message ||
+    'Ocorreu um erro inesperado. Tente novamente mais tarde.'
+  );
+};

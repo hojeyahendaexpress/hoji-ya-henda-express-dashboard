@@ -54,6 +54,7 @@ export default function Auth() {
           alt='Auth'
           width={940}
           height={1024}
+          loading='eager'
           className='h-full w-full object-cover'
         />
       </div>

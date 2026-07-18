@@ -24,13 +24,6 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
-import axios from 'axios';
-import type {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse
-} from 'axios';
-
 import type {
   AddressResponseDTO,
   BannerControllerCreateBody,
@@ -127,6 +120,7 @@ import type {
   VerifyPhoneResponseDTO
 } from './model';
 
+import { customInstance } from '../api/custom-instance';
 
 
 
@@ -150,16 +144,17 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
  * @summary Find User
  */
 export const userControllerFindOne = (
-    params: UserControllerFindOneParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    params: UserControllerFindOneParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/users/one`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<void>(
+      {url: `/users/one`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -171,16 +166,16 @@ export const getUserControllerFindOneQueryKey = (params?: UserControllerFindOneP
     }
 
 
-export const getUserControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = AxiosError<unknown>>(params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getUserControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = unknown>(params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getUserControllerFindOneQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof userControllerFindOne>>> = ({ signal }) => userControllerFindOne(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userControllerFindOne>>> = ({ signal }) => userControllerFindOne(params, signal);
 
 
 
@@ -190,39 +185,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type UserControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof userControllerFindOne>>>
-export type UserControllerFindOneQueryError = AxiosError<unknown>
+export type UserControllerFindOneQueryError = unknown
 
 
-export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = AxiosError<unknown>>(
+export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = unknown>(
  params: UserControllerFindOneParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userControllerFindOne>>,
           TError,
           Awaited<ReturnType<typeof userControllerFindOne>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = AxiosError<unknown>>(
+export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = unknown>(
  params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userControllerFindOne>>,
           TError,
           Awaited<ReturnType<typeof userControllerFindOne>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = AxiosError<unknown>>(
- params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = unknown>(
+ params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find User
  */
 
-export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = AxiosError<unknown>>(
- params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userControllerFindOne>>, TError = unknown>(
+ params: UserControllerFindOneParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFindOne>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -243,29 +238,32 @@ export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userC
  * @summary Register users
  */
 export const authControllerRegister = (
-    createUserDto: CreateUserDto, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<RegisterAuthResponseDTO>> => {
+    createUserDto: CreateUserDto,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/register`,
-      createUserDto,options
-    );
-  }
+      return customInstance<RegisterAuthResponseDTO>(
+      {url: `/register`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createUserDto, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerRegisterMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRegister>>, TError,{data: CreateUserDto}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerRegisterMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRegister>>, TError,{data: CreateUserDto}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerRegister>>, TError,{data: CreateUserDto}, TContext> => {
 
 const mutationKey = ['authControllerRegister'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -273,7 +271,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerRegister>>, {data: CreateUserDto}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerRegister(data,axiosOptions)
+          return  authControllerRegister(data,)
         }
 
 
@@ -285,13 +283,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerRegisterMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerRegister>>>
     export type AuthControllerRegisterMutationBody = CreateUserDto
-    export type AuthControllerRegisterMutationError = AxiosError<unknown>
+    export type AuthControllerRegisterMutationError = unknown
 
     /**
  * @summary Register users
  */
-export const useAuthControllerRegister = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRegister>>, TError,{data: CreateUserDto}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerRegister = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRegister>>, TError,{data: CreateUserDto}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerRegister>>,
         TError,
@@ -305,29 +303,32 @@ export const useAuthControllerRegister = <TError = AxiosError<unknown>,
  * @summary Login
  */
 export const authControllerLogin = (
-    loginDTO: LoginDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<LoginAuthResponseDTO>> => {
+    loginDTO: LoginDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/login`,
-      loginDTO,options
-    );
-  }
+      return customInstance<LoginAuthResponseDTO>(
+      {url: `/login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: loginDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerLoginMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogin>>, TError,{data: LoginDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerLoginMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogin>>, TError,{data: LoginDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerLogin>>, TError,{data: LoginDTO}, TContext> => {
 
 const mutationKey = ['authControllerLogin'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -335,7 +336,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerLogin>>, {data: LoginDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerLogin(data,axiosOptions)
+          return  authControllerLogin(data,)
         }
 
 
@@ -347,13 +348,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerLoginMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerLogin>>>
     export type AuthControllerLoginMutationBody = LoginDTO
-    export type AuthControllerLoginMutationError = AxiosError<unknown>
+    export type AuthControllerLoginMutationError = unknown
 
     /**
  * @summary Login
  */
-export const useAuthControllerLogin = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogin>>, TError,{data: LoginDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerLogin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogin>>, TError,{data: LoginDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerLogin>>,
         TError,
@@ -367,29 +368,32 @@ export const useAuthControllerLogin = <TError = AxiosError<unknown>,
  * @summary Forgot password
  */
 export const authControllerForgotPassword = (
-    forgotPasswordDTO: ForgotPasswordDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ForgotPasswordResponseDTO>> => {
+    forgotPasswordDTO: ForgotPasswordDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/forgot-password`,
-      forgotPasswordDTO,options
-    );
-  }
+      return customInstance<ForgotPasswordResponseDTO>(
+      {url: `/forgot-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: forgotPasswordDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerForgotPasswordMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerForgotPassword>>, TError,{data: ForgotPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerForgotPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerForgotPassword>>, TError,{data: ForgotPasswordDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerForgotPassword>>, TError,{data: ForgotPasswordDTO}, TContext> => {
 
 const mutationKey = ['authControllerForgotPassword'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -397,7 +401,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerForgotPassword>>, {data: ForgotPasswordDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerForgotPassword(data,axiosOptions)
+          return  authControllerForgotPassword(data,)
         }
 
 
@@ -409,13 +413,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerForgotPassword>>>
     export type AuthControllerForgotPasswordMutationBody = ForgotPasswordDTO
-    export type AuthControllerForgotPasswordMutationError = AxiosError<unknown>
+    export type AuthControllerForgotPasswordMutationError = unknown
 
     /**
  * @summary Forgot password
  */
-export const useAuthControllerForgotPassword = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerForgotPassword>>, TError,{data: ForgotPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerForgotPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerForgotPassword>>, TError,{data: ForgotPasswordDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerForgotPassword>>,
         TError,
@@ -429,29 +433,32 @@ export const useAuthControllerForgotPassword = <TError = AxiosError<unknown>,
  * @summary Reset password
  */
 export const authControllerResetPassword = (
-    resetPasswordDTO: ResetPasswordDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ResetPasswordResponseDTO>> => {
+    resetPasswordDTO: ResetPasswordDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/reset-password`,
-      resetPasswordDTO,options
-    );
-  }
+      return customInstance<ResetPasswordResponseDTO>(
+      {url: `/reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resetPasswordDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerResetPasswordMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResetPassword>>, TError,{data: ResetPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerResetPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResetPassword>>, TError,{data: ResetPasswordDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerResetPassword>>, TError,{data: ResetPasswordDTO}, TContext> => {
 
 const mutationKey = ['authControllerResetPassword'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -459,7 +466,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerResetPassword>>, {data: ResetPasswordDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerResetPassword(data,axiosOptions)
+          return  authControllerResetPassword(data,)
         }
 
 
@@ -471,13 +478,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerResetPassword>>>
     export type AuthControllerResetPasswordMutationBody = ResetPasswordDTO
-    export type AuthControllerResetPasswordMutationError = AxiosError<unknown>
+    export type AuthControllerResetPasswordMutationError = unknown
 
     /**
  * @summary Reset password
  */
-export const useAuthControllerResetPassword = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResetPassword>>, TError,{data: ResetPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerResetPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResetPassword>>, TError,{data: ResetPasswordDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerResetPassword>>,
         TError,
@@ -491,29 +498,32 @@ export const useAuthControllerResetPassword = <TError = AxiosError<unknown>,
  * @summary Update password
  */
 export const authControllerUpdatePassword = (
-    updatePasswordDTO: UpdatePasswordDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ResetPasswordResponseDTO>> => {
+    updatePasswordDTO: UpdatePasswordDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/update-password`,
-      updatePasswordDTO,options
-    );
-  }
+      return customInstance<ResetPasswordResponseDTO>(
+      {url: `/update-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: updatePasswordDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerUpdatePasswordMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerUpdatePassword>>, TError,{data: UpdatePasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerUpdatePasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerUpdatePassword>>, TError,{data: UpdatePasswordDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerUpdatePassword>>, TError,{data: UpdatePasswordDTO}, TContext> => {
 
 const mutationKey = ['authControllerUpdatePassword'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -521,7 +531,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerUpdatePassword>>, {data: UpdatePasswordDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerUpdatePassword(data,axiosOptions)
+          return  authControllerUpdatePassword(data,)
         }
 
 
@@ -533,13 +543,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerUpdatePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerUpdatePassword>>>
     export type AuthControllerUpdatePasswordMutationBody = UpdatePasswordDTO
-    export type AuthControllerUpdatePasswordMutationError = AxiosError<unknown>
+    export type AuthControllerUpdatePasswordMutationError = unknown
 
     /**
  * @summary Update password
  */
-export const useAuthControllerUpdatePassword = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerUpdatePassword>>, TError,{data: UpdatePasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerUpdatePassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerUpdatePassword>>, TError,{data: UpdatePasswordDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerUpdatePassword>>,
         TError,
@@ -553,29 +563,32 @@ export const useAuthControllerUpdatePassword = <TError = AxiosError<unknown>,
  * @summary Verify user account
  */
 export const authControllerVerifyPhoneNumber = (
-    verifyPhoneNumberDTO: VerifyPhoneNumberDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<VerifyPhoneResponseDTO>> => {
+    verifyPhoneNumberDTO: VerifyPhoneNumberDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/verify-account`,
-      verifyPhoneNumberDTO,options
-    );
-  }
+      return customInstance<VerifyPhoneResponseDTO>(
+      {url: `/verify-account`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: verifyPhoneNumberDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerVerifyPhoneNumberMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, TError,{data: VerifyPhoneNumberDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerVerifyPhoneNumberMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, TError,{data: VerifyPhoneNumberDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, TError,{data: VerifyPhoneNumberDTO}, TContext> => {
 
 const mutationKey = ['authControllerVerifyPhoneNumber'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -583,7 +596,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, {data: VerifyPhoneNumberDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerVerifyPhoneNumber(data,axiosOptions)
+          return  authControllerVerifyPhoneNumber(data,)
         }
 
 
@@ -595,13 +608,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerVerifyPhoneNumberMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>>
     export type AuthControllerVerifyPhoneNumberMutationBody = VerifyPhoneNumberDTO
-    export type AuthControllerVerifyPhoneNumberMutationError = AxiosError<unknown>
+    export type AuthControllerVerifyPhoneNumberMutationError = unknown
 
     /**
  * @summary Verify user account
  */
-export const useAuthControllerVerifyPhoneNumber = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, TError,{data: VerifyPhoneNumberDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerVerifyPhoneNumber = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>, TError,{data: VerifyPhoneNumberDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerVerifyPhoneNumber>>,
         TError,
@@ -615,29 +628,32 @@ export const useAuthControllerVerifyPhoneNumber = <TError = AxiosError<unknown>,
  * @summary Resend otp
  */
 export const authControllerResendOTP = (
-    resendOtpDTO: ResendOtpDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ResendOtpResponseDTO>> => {
+    resendOtpDTO: ResendOtpDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/resend-otp`,
-      resendOtpDTO,options
-    );
-  }
+      return customInstance<ResendOtpResponseDTO>(
+      {url: `/resend-otp`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resendOtpDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerResendOTPMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResendOTP>>, TError,{data: ResendOtpDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerResendOTPMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResendOTP>>, TError,{data: ResendOtpDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerResendOTP>>, TError,{data: ResendOtpDTO}, TContext> => {
 
 const mutationKey = ['authControllerResendOTP'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -645,7 +661,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerResendOTP>>, {data: ResendOtpDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerResendOTP(data,axiosOptions)
+          return  authControllerResendOTP(data,)
         }
 
 
@@ -657,13 +673,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerResendOTPMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerResendOTP>>>
     export type AuthControllerResendOTPMutationBody = ResendOtpDTO
-    export type AuthControllerResendOTPMutationError = AxiosError<unknown>
+    export type AuthControllerResendOTPMutationError = unknown
 
     /**
  * @summary Resend otp
  */
-export const useAuthControllerResendOTP = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResendOTP>>, TError,{data: ResendOtpDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerResendOTP = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerResendOTP>>, TError,{data: ResendOtpDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerResendOTP>>,
         TError,
@@ -677,29 +693,32 @@ export const useAuthControllerResendOTP = <TError = AxiosError<unknown>,
  * @summary Confirm otp to reset password
  */
 export const authControllerConfirmOtpToResetPassword = (
-    confirmOtpToResetPasswordDTO: ConfirmOtpToResetPasswordDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ConfirmOtpToResetPasswordResponseDTO>> => {
+    confirmOtpToResetPasswordDTO: ConfirmOtpToResetPasswordDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/confirm-otp-to-reset-password`,
-      confirmOtpToResetPasswordDTO,options
-    );
-  }
+      return customInstance<ConfirmOtpToResetPasswordResponseDTO>(
+      {url: `/confirm-otp-to-reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: confirmOtpToResetPasswordDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAuthControllerConfirmOtpToResetPasswordMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, TError,{data: ConfirmOtpToResetPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAuthControllerConfirmOtpToResetPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, TError,{data: ConfirmOtpToResetPasswordDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, TError,{data: ConfirmOtpToResetPasswordDTO}, TContext> => {
 
 const mutationKey = ['authControllerConfirmOtpToResetPassword'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -707,7 +726,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, {data: ConfirmOtpToResetPasswordDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerConfirmOtpToResetPassword(data,axiosOptions)
+          return  authControllerConfirmOtpToResetPassword(data,)
         }
 
 
@@ -719,13 +738,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AuthControllerConfirmOtpToResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>>
     export type AuthControllerConfirmOtpToResetPasswordMutationBody = ConfirmOtpToResetPasswordDTO
-    export type AuthControllerConfirmOtpToResetPasswordMutationError = AxiosError<unknown>
+    export type AuthControllerConfirmOtpToResetPasswordMutationError = unknown
 
     /**
  * @summary Confirm otp to reset password
  */
-export const useAuthControllerConfirmOtpToResetPassword = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, TError,{data: ConfirmOtpToResetPasswordDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAuthControllerConfirmOtpToResetPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>, TError,{data: ConfirmOtpToResetPasswordDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authControllerConfirmOtpToResetPassword>>,
         TError,
@@ -739,10 +758,11 @@ export const useAuthControllerConfirmOtpToResetPassword = <TError = AxiosError<u
  * @summary Update user profile
  */
 export const profileControllerUpdate = (
-    profileControllerUpdateBody: ProfileControllerUpdateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UseProfileResponseDTO>> => {
+    profileControllerUpdateBody: ProfileControllerUpdateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 if(profileControllerUpdateBody.name !== undefined) {
  formData.append(`name`, profileControllerUpdateBody.name);
  }
@@ -756,25 +776,27 @@ if(profileControllerUpdateBody.avatar !== undefined) {
  formData.append(`avatar`, profileControllerUpdateBody.avatar);
  }
 
-    return axios.patch(
-      `/profile`,
-      formData,options
-    );
-  }
+      return customInstance<UseProfileResponseDTO>(
+      {url: `/profile`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProfileControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getProfileControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['profileControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -782,7 +804,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerUpdate>>, {data: ProfileControllerUpdateBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  profileControllerUpdate(data,axiosOptions)
+          return  profileControllerUpdate(data,)
         }
 
 
@@ -794,13 +816,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProfileControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpdate>>>
     export type ProfileControllerUpdateMutationBody = ProfileControllerUpdateBody
-    export type ProfileControllerUpdateMutationError = AxiosError<unknown>
+    export type ProfileControllerUpdateMutationError = unknown
 
     /**
  * @summary Update user profile
  */
-export const useProfileControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useProfileControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof profileControllerUpdate>>,
         TError,
@@ -814,14 +836,16 @@ export const useProfileControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get My profile
  */
 export const profileControllerGetMeProfile = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UseProfileResponseDTO>> => {
+
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/profile/me`,options
-    );
-  }
+      return customInstance<UseProfileResponseDTO>(
+      {url: `/profile/me`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -833,16 +857,16 @@ export const getProfileControllerGetMeProfileQueryKey = () => {
     }
 
 
-export const getProfileControllerGetMeProfileQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProfileControllerGetMeProfileQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProfileControllerGetMeProfileQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerGetMeProfile>>> = ({ signal }) => profileControllerGetMeProfile({ signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerGetMeProfile>>> = ({ signal }) => profileControllerGetMeProfile(signal);
 
 
 
@@ -852,39 +876,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProfileControllerGetMeProfileQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerGetMeProfile>>>
-export type ProfileControllerGetMeProfileQueryError = AxiosError<unknown>
+export type ProfileControllerGetMeProfileQueryError = unknown
 
 
-export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = AxiosError<unknown>>(
+export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof profileControllerGetMeProfile>>,
           TError,
           Awaited<ReturnType<typeof profileControllerGetMeProfile>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = AxiosError<unknown>>(
+export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof profileControllerGetMeProfile>>,
           TError,
           Awaited<ReturnType<typeof profileControllerGetMeProfile>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get My profile
  */
 
-export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMeProfile>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -905,10 +929,11 @@ export function useProfileControllerGetMeProfile<TData = Awaited<ReturnType<type
  * @summary Create Store
  */
 export const storeControllerCreate = (
-    storeControllerCreateBody: StoreControllerCreateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateStoreResponseDTO>> => {
+    storeControllerCreateBody: StoreControllerCreateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`name`, storeControllerCreateBody.name);
 formData.append(`primaryColor`, storeControllerCreateBody.primaryColor);
 formData.append(`status`, storeControllerCreateBody.status);
@@ -918,25 +943,27 @@ if(storeControllerCreateBody.promotionalImage !== undefined) {
  formData.append(`promotionalImage`, storeControllerCreateBody.promotionalImage);
  }
 
-    return axios.post(
-      `/stores`,
-      formData,options
-    );
-  }
+      return customInstance<CreateStoreResponseDTO>(
+      {url: `/stores`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getStoreControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerCreate>>, TError,{data: StoreControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getStoreControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerCreate>>, TError,{data: StoreControllerCreateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof storeControllerCreate>>, TError,{data: StoreControllerCreateBody}, TContext> => {
 
 const mutationKey = ['storeControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -944,7 +971,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerCreate>>, {data: StoreControllerCreateBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  storeControllerCreate(data,axiosOptions)
+          return  storeControllerCreate(data,)
         }
 
 
@@ -956,13 +983,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type StoreControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerCreate>>>
     export type StoreControllerCreateMutationBody = StoreControllerCreateBody
-    export type StoreControllerCreateMutationError = AxiosError<unknown>
+    export type StoreControllerCreateMutationError = unknown
 
     /**
  * @summary Create Store
  */
-export const useStoreControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerCreate>>, TError,{data: StoreControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useStoreControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerCreate>>, TError,{data: StoreControllerCreateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof storeControllerCreate>>,
         TError,
@@ -976,16 +1003,17 @@ export const useStoreControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find stores by params
  */
 export const storeControllerFind = (
-    params?: StoreControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindStoreResponseDTO>> => {
+    params?: StoreControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/stores`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindStoreResponseDTO>(
+      {url: `/stores`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -997,16 +1025,16 @@ export const getStoreControllerFindQueryKey = (params?: StoreControllerFindParam
     }
 
 
-export const getStoreControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = AxiosError<unknown>>(params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getStoreControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = unknown>(params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getStoreControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerFind>>> = ({ signal }) => storeControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerFind>>> = ({ signal }) => storeControllerFind(params, signal);
 
 
 
@@ -1016,39 +1044,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type StoreControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerFind>>>
-export type StoreControllerFindQueryError = AxiosError<unknown>
+export type StoreControllerFindQueryError = unknown
 
 
-export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = AxiosError<unknown>>(
+export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = unknown>(
  params: undefined |  StoreControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerFind>>,
           TError,
           Awaited<ReturnType<typeof storeControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = AxiosError<unknown>>(
+export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = unknown>(
  params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerFind>>,
           TError,
           Awaited<ReturnType<typeof storeControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = AxiosError<unknown>>(
- params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = unknown>(
+ params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find stores by params
  */
 
-export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = AxiosError<unknown>>(
- params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeControllerFind>>, TError = unknown>(
+ params?: StoreControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1070,10 +1098,11 @@ export function useStoreControllerFind<TData = Awaited<ReturnType<typeof storeCo
  */
 export const storeControllerUpdate = (
     id: string,
-    storeControllerUpdateBody: StoreControllerUpdateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdateStoreResponseDTO>> => {
+    storeControllerUpdateBody: StoreControllerUpdateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 if(storeControllerUpdateBody.name !== undefined) {
  formData.append(`name`, storeControllerUpdateBody.name);
  }
@@ -1093,25 +1122,27 @@ if(storeControllerUpdateBody.promotionalImage !== undefined) {
  formData.append(`promotionalImage`, storeControllerUpdateBody.promotionalImage);
  }
 
-    return axios.patch(
-      `/stores/${id}`,
-      formData,options
-    );
-  }
+      return customInstance<UpdateStoreResponseDTO>(
+      {url: `/stores/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getStoreControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,{id: string;data: StoreControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getStoreControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,{id: string;data: StoreControllerUpdateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,{id: string;data: StoreControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['storeControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1119,7 +1150,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerUpdate>>, {id: string;data: StoreControllerUpdateBody}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  storeControllerUpdate(id,data,axiosOptions)
+          return  storeControllerUpdate(id,data,)
         }
 
 
@@ -1131,13 +1162,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type StoreControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerUpdate>>>
     export type StoreControllerUpdateMutationBody = StoreControllerUpdateBody
-    export type StoreControllerUpdateMutationError = AxiosError<unknown>
+    export type StoreControllerUpdateMutationError = unknown
 
     /**
  * @summary Update Store
  */
-export const useStoreControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,{id: string;data: StoreControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useStoreControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,{id: string;data: StoreControllerUpdateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof storeControllerUpdate>>,
         TError,
@@ -1151,28 +1182,30 @@ export const useStoreControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Delete store by id
  */
 export const storeControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteStoreResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/stores/${id}`,options
-    );
-  }
+      return customInstance<DeleteStoreResponseDTO>(
+      {url: `/stores/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getStoreControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getStoreControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof storeControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['storeControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1180,7 +1213,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  storeControllerDelete(id,axiosOptions)
+          return  storeControllerDelete(id,)
         }
 
 
@@ -1192,13 +1225,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type StoreControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerDelete>>>
 
-    export type StoreControllerDeleteMutationError = AxiosError<unknown>
+    export type StoreControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete store by id
  */
-export const useStoreControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useStoreControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof storeControllerDelete>>,
         TError,
@@ -1212,14 +1245,16 @@ export const useStoreControllerDelete = <TError = AxiosError<unknown>,
  * @summary Find store by slug
  */
 export const storeControllerGetBySlug = (
-    slug: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetStoreBySlugResponseDTO>> => {
+    slug: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/stores/slug/${slug}`,options
-    );
-  }
+      return customInstance<GetStoreBySlugResponseDTO>(
+      {url: `/stores/slug/${slug}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -1231,16 +1266,16 @@ export const getStoreControllerGetBySlugQueryKey = (slug: string,) => {
     }
 
 
-export const getStoreControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = AxiosError<unknown>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getStoreControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = unknown>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getStoreControllerGetBySlugQueryKey(slug);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetBySlug>>> = ({ signal }) => storeControllerGetBySlug(slug, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetBySlug>>> = ({ signal }) => storeControllerGetBySlug(slug, signal);
 
 
 
@@ -1250,39 +1285,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type StoreControllerGetBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerGetBySlug>>>
-export type StoreControllerGetBySlugQueryError = AxiosError<unknown>
+export type StoreControllerGetBySlugQueryError = unknown
 
 
-export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = unknown>(
  slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetBySlug>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetBySlug>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = unknown>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetBySlug>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetBySlug>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = AxiosError<unknown>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find store by slug
  */
 
-export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = AxiosError<unknown>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetBySlug>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1303,14 +1338,16 @@ export function useStoreControllerGetBySlug<TData = Awaited<ReturnType<typeof st
  * @summary Find store by name
  */
 export const storeControllerGetByName = (
-    name: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetStoreBySlugResponseDTO>> => {
+    name: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/stores/name/${name}`,options
-    );
-  }
+      return customInstance<GetStoreBySlugResponseDTO>(
+      {url: `/stores/name/${name}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -1322,16 +1359,16 @@ export const getStoreControllerGetByNameQueryKey = (name: string,) => {
     }
 
 
-export const getStoreControllerGetByNameQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = AxiosError<unknown>>(name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getStoreControllerGetByNameQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = unknown>(name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getStoreControllerGetByNameQueryKey(name);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetByName>>> = ({ signal }) => storeControllerGetByName(name, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetByName>>> = ({ signal }) => storeControllerGetByName(name, signal);
 
 
 
@@ -1341,39 +1378,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type StoreControllerGetByNameQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerGetByName>>>
-export type StoreControllerGetByNameQueryError = AxiosError<unknown>
+export type StoreControllerGetByNameQueryError = unknown
 
 
-export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = unknown>(
  name: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetByName>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetByName>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = unknown>(
  name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetByName>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetByName>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = AxiosError<unknown>>(
- name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = unknown>(
+ name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find store by name
  */
 
-export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = AxiosError<unknown>>(
- name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof storeControllerGetByName>>, TError = unknown>(
+ name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetByName>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1394,14 +1431,16 @@ export function useStoreControllerGetByName<TData = Awaited<ReturnType<typeof st
  * @summary Find store by id
  */
 export const storeControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetStoreByIdResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/stores/id/${id}`,options
-    );
-  }
+      return customInstance<GetStoreByIdResponseDTO>(
+      {url: `/stores/id/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -1413,16 +1452,16 @@ export const getStoreControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getStoreControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getStoreControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getStoreControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetById>>> = ({ signal }) => storeControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerGetById>>> = ({ signal }) => storeControllerGetById(id, signal);
 
 
 
@@ -1432,39 +1471,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type StoreControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerGetById>>>
-export type StoreControllerGetByIdQueryError = AxiosError<unknown>
+export type StoreControllerGetByIdQueryError = unknown
 
 
-export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = AxiosError<unknown>>(
+export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof storeControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof storeControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find store by id
  */
 
-export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof storeControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1485,29 +1524,30 @@ export function useStoreControllerGetById<TData = Awaited<ReturnType<typeof stor
  * @summary Recover store by id
  */
 export const storeControllerRecover = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<RecoverStoreResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/stores/${id}/recover`,
-      undefined,options
-    );
-  }
+      return customInstance<RecoverStoreResponseDTO>(
+      {url: `/stores/${id}/recover`, method: 'PATCH', signal
+    },
+      );
+    }
 
 
 
 
-export const getStoreControllerRecoverMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerRecover>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getStoreControllerRecoverMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerRecover>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof storeControllerRecover>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['storeControllerRecover'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1515,7 +1555,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerRecover>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  storeControllerRecover(id,axiosOptions)
+          return  storeControllerRecover(id,)
         }
 
 
@@ -1527,13 +1567,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type StoreControllerRecoverMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerRecover>>>
 
-    export type StoreControllerRecoverMutationError = AxiosError<unknown>
+    export type StoreControllerRecoverMutationError = unknown
 
     /**
  * @summary Recover store by id
  */
-export const useStoreControllerRecover = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerRecover>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useStoreControllerRecover = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerRecover>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof storeControllerRecover>>,
         TError,
@@ -1548,29 +1588,32 @@ export const useStoreControllerRecover = <TError = AxiosError<unknown>,
  * @summary Create store opening hours
  */
 export const openingHourControllerCreate = (
-    createOpeningHoursDTO: CreateOpeningHoursDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateOpeningHoursResponseDTO>> => {
+    createOpeningHoursDTO: CreateOpeningHoursDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/opening-hours`,
-      createOpeningHoursDTO,options
-    );
-  }
+      return customInstance<CreateOpeningHoursResponseDTO>(
+      {url: `/opening-hours`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOpeningHoursDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getOpeningHourControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerCreate>>, TError,{data: CreateOpeningHoursDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getOpeningHourControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerCreate>>, TError,{data: CreateOpeningHoursDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerCreate>>, TError,{data: CreateOpeningHoursDTO}, TContext> => {
 
 const mutationKey = ['openingHourControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1578,7 +1621,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof openingHourControllerCreate>>, {data: CreateOpeningHoursDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  openingHourControllerCreate(data,axiosOptions)
+          return  openingHourControllerCreate(data,)
         }
 
 
@@ -1590,13 +1633,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type OpeningHourControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof openingHourControllerCreate>>>
     export type OpeningHourControllerCreateMutationBody = CreateOpeningHoursDTO
-    export type OpeningHourControllerCreateMutationError = AxiosError<unknown>
+    export type OpeningHourControllerCreateMutationError = unknown
 
     /**
  * @summary Create store opening hours
  */
-export const useOpeningHourControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerCreate>>, TError,{data: CreateOpeningHoursDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useOpeningHourControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerCreate>>, TError,{data: CreateOpeningHoursDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof openingHourControllerCreate>>,
         TError,
@@ -1611,16 +1654,17 @@ export const useOpeningHourControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find opening hours
  */
 export const openingHourControllerFind = (
-    params?: OpeningHourControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindOpeningHoursResponseDTO>> => {
+    params?: OpeningHourControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/opening-hours`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindOpeningHoursResponseDTO>(
+      {url: `/opening-hours`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -1632,16 +1676,16 @@ export const getOpeningHourControllerFindQueryKey = (params?: OpeningHourControl
     }
 
 
-export const getOpeningHourControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = AxiosError<unknown>>(params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getOpeningHourControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = unknown>(params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getOpeningHourControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof openingHourControllerFind>>> = ({ signal }) => openingHourControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof openingHourControllerFind>>> = ({ signal }) => openingHourControllerFind(params, signal);
 
 
 
@@ -1651,39 +1695,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type OpeningHourControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof openingHourControllerFind>>>
-export type OpeningHourControllerFindQueryError = AxiosError<unknown>
+export type OpeningHourControllerFindQueryError = unknown
 
 
-export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = AxiosError<unknown>>(
+export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = unknown>(
  params: undefined |  OpeningHourControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof openingHourControllerFind>>,
           TError,
           Awaited<ReturnType<typeof openingHourControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = AxiosError<unknown>>(
+export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = unknown>(
  params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof openingHourControllerFind>>,
           TError,
           Awaited<ReturnType<typeof openingHourControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = AxiosError<unknown>>(
- params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = unknown>(
+ params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find opening hours
  */
 
-export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = AxiosError<unknown>>(
- params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof openingHourControllerFind>>, TError = unknown>(
+ params?: OpeningHourControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1706,29 +1750,32 @@ export function useOpeningHourControllerFind<TData = Awaited<ReturnType<typeof o
  */
 export const openingHourControllerUpdate = (
     id: string,
-    updateOpeningHoursDTO: UpdateOpeningHoursDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdateOpeningHoursResponseDTO>> => {
+    updateOpeningHoursDTO: UpdateOpeningHoursDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/opening-hours/${id}`,
-      updateOpeningHoursDTO,options
-    );
-  }
+      return customInstance<UpdateOpeningHoursResponseDTO>(
+      {url: `/opening-hours/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOpeningHoursDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getOpeningHourControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerUpdate>>, TError,{id: string;data: UpdateOpeningHoursDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getOpeningHourControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerUpdate>>, TError,{id: string;data: UpdateOpeningHoursDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerUpdate>>, TError,{id: string;data: UpdateOpeningHoursDTO}, TContext> => {
 
 const mutationKey = ['openingHourControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1736,7 +1783,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof openingHourControllerUpdate>>, {id: string;data: UpdateOpeningHoursDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  openingHourControllerUpdate(id,data,axiosOptions)
+          return  openingHourControllerUpdate(id,data,)
         }
 
 
@@ -1748,13 +1795,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type OpeningHourControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof openingHourControllerUpdate>>>
     export type OpeningHourControllerUpdateMutationBody = UpdateOpeningHoursDTO
-    export type OpeningHourControllerUpdateMutationError = AxiosError<unknown>
+    export type OpeningHourControllerUpdateMutationError = unknown
 
     /**
  * @summary Update store opening hours
  */
-export const useOpeningHourControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerUpdate>>, TError,{id: string;data: UpdateOpeningHoursDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useOpeningHourControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerUpdate>>, TError,{id: string;data: UpdateOpeningHoursDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof openingHourControllerUpdate>>,
         TError,
@@ -1769,14 +1816,16 @@ export const useOpeningHourControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get opening hours by id
  */
 export const openingHourControllerGet = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetOpeningHoursByIdResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/opening-hours/${id}`,options
-    );
-  }
+      return customInstance<GetOpeningHoursByIdResponseDTO>(
+      {url: `/opening-hours/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -1788,16 +1837,16 @@ export const getOpeningHourControllerGetQueryKey = (id: string,) => {
     }
 
 
-export const getOpeningHourControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getOpeningHourControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getOpeningHourControllerGetQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof openingHourControllerGet>>> = ({ signal }) => openingHourControllerGet(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof openingHourControllerGet>>> = ({ signal }) => openingHourControllerGet(id, signal);
 
 
 
@@ -1807,39 +1856,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type OpeningHourControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof openingHourControllerGet>>>
-export type OpeningHourControllerGetQueryError = AxiosError<unknown>
+export type OpeningHourControllerGetQueryError = unknown
 
 
-export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = AxiosError<unknown>>(
+export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof openingHourControllerGet>>,
           TError,
           Awaited<ReturnType<typeof openingHourControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = AxiosError<unknown>>(
+export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof openingHourControllerGet>>,
           TError,
           Awaited<ReturnType<typeof openingHourControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get opening hours by id
  */
 
-export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof openingHourControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof openingHourControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1861,28 +1910,30 @@ export function useOpeningHourControllerGet<TData = Awaited<ReturnType<typeof op
  * @summary Delete opening hours
  */
 export const openingHourControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteOpeningHoursResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/opening-hours/${id}`,options
-    );
-  }
+      return customInstance<DeleteOpeningHoursResponseDTO>(
+      {url: `/opening-hours/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getOpeningHourControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getOpeningHourControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['openingHourControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1890,7 +1941,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof openingHourControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  openingHourControllerDelete(id,axiosOptions)
+          return  openingHourControllerDelete(id,)
         }
 
 
@@ -1902,13 +1953,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type OpeningHourControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof openingHourControllerDelete>>>
 
-    export type OpeningHourControllerDeleteMutationError = AxiosError<unknown>
+    export type OpeningHourControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete opening hours
  */
-export const useOpeningHourControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useOpeningHourControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openingHourControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof openingHourControllerDelete>>,
         TError,
@@ -1922,10 +1973,11 @@ export const useOpeningHourControllerDelete = <TError = AxiosError<unknown>,
  * @summary Create Banner
  */
 export const bannerControllerCreate = (
-    bannerControllerCreateBody: BannerControllerCreateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateBannerResponseDTO>> => {
+    bannerControllerCreateBody: BannerControllerCreateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`storeId`, bannerControllerCreateBody.storeId);
 if(bannerControllerCreateBody.title !== undefined) {
  formData.append(`title`, bannerControllerCreateBody.title);
@@ -1938,25 +1990,27 @@ formData.append(`startDate`, bannerControllerCreateBody.startDate);
 formData.append(`endDate`, bannerControllerCreateBody.endDate);
 formData.append(`image`, bannerControllerCreateBody.image);
 
-    return axios.post(
-      `/banners`,
-      formData,options
-    );
-  }
+      return customInstance<CreateBannerResponseDTO>(
+      {url: `/banners`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getBannerControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerCreate>>, TError,{data: BannerControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getBannerControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerCreate>>, TError,{data: BannerControllerCreateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof bannerControllerCreate>>, TError,{data: BannerControllerCreateBody}, TContext> => {
 
 const mutationKey = ['bannerControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -1964,7 +2018,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof bannerControllerCreate>>, {data: BannerControllerCreateBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  bannerControllerCreate(data,axiosOptions)
+          return  bannerControllerCreate(data,)
         }
 
 
@@ -1976,13 +2030,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type BannerControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof bannerControllerCreate>>>
     export type BannerControllerCreateMutationBody = BannerControllerCreateBody
-    export type BannerControllerCreateMutationError = AxiosError<unknown>
+    export type BannerControllerCreateMutationError = unknown
 
     /**
  * @summary Create Banner
  */
-export const useBannerControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerCreate>>, TError,{data: BannerControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useBannerControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerCreate>>, TError,{data: BannerControllerCreateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof bannerControllerCreate>>,
         TError,
@@ -1996,16 +2050,17 @@ export const useBannerControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find banners by filters
  */
 export const bannerControllerFind = (
-    params?: BannerControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindBannerResponseDTO>> => {
+    params?: BannerControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/banners`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindBannerResponseDTO>(
+      {url: `/banners`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -2017,16 +2072,16 @@ export const getBannerControllerFindQueryKey = (params?: BannerControllerFindPar
     }
 
 
-export const getBannerControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = AxiosError<unknown>>(params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBannerControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = unknown>(params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getBannerControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof bannerControllerFind>>> = ({ signal }) => bannerControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof bannerControllerFind>>> = ({ signal }) => bannerControllerFind(params, signal);
 
 
 
@@ -2036,39 +2091,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type BannerControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof bannerControllerFind>>>
-export type BannerControllerFindQueryError = AxiosError<unknown>
+export type BannerControllerFindQueryError = unknown
 
 
-export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = AxiosError<unknown>>(
+export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = unknown>(
  params: undefined |  BannerControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof bannerControllerFind>>,
           TError,
           Awaited<ReturnType<typeof bannerControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = AxiosError<unknown>>(
+export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = unknown>(
  params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof bannerControllerFind>>,
           TError,
           Awaited<ReturnType<typeof bannerControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = AxiosError<unknown>>(
- params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = unknown>(
+ params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find banners by filters
  */
 
-export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = AxiosError<unknown>>(
- params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBannerControllerFind<TData = Awaited<ReturnType<typeof bannerControllerFind>>, TError = unknown>(
+ params?: BannerControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2090,10 +2145,11 @@ export function useBannerControllerFind<TData = Awaited<ReturnType<typeof banner
  */
 export const bannerControllerUpdate = (
     id: string,
-    bannerControllerUpdateBody: BannerControllerUpdateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdateBannerResponseDTO>> => {
+    bannerControllerUpdateBody: BannerControllerUpdateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 if(bannerControllerUpdateBody.storeId !== undefined) {
  formData.append(`storeId`, bannerControllerUpdateBody.storeId);
  }
@@ -2116,25 +2172,27 @@ if(bannerControllerUpdateBody.image !== undefined) {
  formData.append(`image`, bannerControllerUpdateBody.image);
  }
 
-    return axios.patch(
-      `/banners/${id}`,
-      formData,options
-    );
-  }
+      return customInstance<UpdateBannerResponseDTO>(
+      {url: `/banners/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getBannerControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerUpdate>>, TError,{id: string;data: BannerControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getBannerControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerUpdate>>, TError,{id: string;data: BannerControllerUpdateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof bannerControllerUpdate>>, TError,{id: string;data: BannerControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['bannerControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -2142,7 +2200,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof bannerControllerUpdate>>, {id: string;data: BannerControllerUpdateBody}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  bannerControllerUpdate(id,data,axiosOptions)
+          return  bannerControllerUpdate(id,data,)
         }
 
 
@@ -2154,13 +2212,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type BannerControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof bannerControllerUpdate>>>
     export type BannerControllerUpdateMutationBody = BannerControllerUpdateBody
-    export type BannerControllerUpdateMutationError = AxiosError<unknown>
+    export type BannerControllerUpdateMutationError = unknown
 
     /**
  * @summary Update Banner
  */
-export const useBannerControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerUpdate>>, TError,{id: string;data: BannerControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useBannerControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerUpdate>>, TError,{id: string;data: BannerControllerUpdateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof bannerControllerUpdate>>,
         TError,
@@ -2174,14 +2232,16 @@ export const useBannerControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get banner by id
  */
 export const bannerControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetBannerByIdResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/banners/${id}`,options
-    );
-  }
+      return customInstance<GetBannerByIdResponseDTO>(
+      {url: `/banners/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -2193,16 +2253,16 @@ export const getBannerControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getBannerControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getBannerControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getBannerControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof bannerControllerGetById>>> = ({ signal }) => bannerControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof bannerControllerGetById>>> = ({ signal }) => bannerControllerGetById(id, signal);
 
 
 
@@ -2212,39 +2272,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type BannerControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof bannerControllerGetById>>>
-export type BannerControllerGetByIdQueryError = AxiosError<unknown>
+export type BannerControllerGetByIdQueryError = unknown
 
 
-export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = AxiosError<unknown>>(
+export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof bannerControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof bannerControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = AxiosError<unknown>>(
+export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof bannerControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof bannerControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get banner by id
  */
 
-export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof bannerControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof bannerControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2265,28 +2325,30 @@ export function useBannerControllerGetById<TData = Awaited<ReturnType<typeof ban
  * @summary Delete banner by id
  */
 export const bannerControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteBannerResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/banners/${id}`,options
-    );
-  }
+      return customInstance<DeleteBannerResponseDTO>(
+      {url: `/banners/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getBannerControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getBannerControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof bannerControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['bannerControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -2294,7 +2356,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof bannerControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  bannerControllerDelete(id,axiosOptions)
+          return  bannerControllerDelete(id,)
         }
 
 
@@ -2306,13 +2368,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type BannerControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof bannerControllerDelete>>>
 
-    export type BannerControllerDeleteMutationError = AxiosError<unknown>
+    export type BannerControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete banner by id
  */
-export const useBannerControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useBannerControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bannerControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof bannerControllerDelete>>,
         TError,
@@ -2326,10 +2388,11 @@ export const useBannerControllerDelete = <TError = AxiosError<unknown>,
  * @summary Create product category
  */
 export const productCategoryControllerCreate = (
-    productCategoryControllerCreateBody: ProductCategoryControllerCreateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryResponseDTO>> => {
+    productCategoryControllerCreateBody: ProductCategoryControllerCreateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`name`, productCategoryControllerCreateBody.name);
 if(productCategoryControllerCreateBody.parentId !== undefined && productCategoryControllerCreateBody.parentId !== null) {
  formData.append(`parentId`, productCategoryControllerCreateBody.parentId);
@@ -2341,25 +2404,27 @@ if(productCategoryControllerCreateBody.image !== undefined) {
  formData.append(`image`, productCategoryControllerCreateBody.image);
  }
 
-    return axios.post(
-      `/product-category`,
-      formData,options
-    );
-  }
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCategoryControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext> => {
 
 const mutationKey = ['productCategoryControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -2367,7 +2432,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerCreate>>, {data: ProductCategoryControllerCreateBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  productCategoryControllerCreate(data,axiosOptions)
+          return  productCategoryControllerCreate(data,)
         }
 
 
@@ -2379,13 +2444,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCategoryControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerCreate>>>
     export type ProductCategoryControllerCreateMutationBody = ProductCategoryControllerCreateBody
-    export type ProductCategoryControllerCreateMutationError = AxiosError<unknown>
+    export type ProductCategoryControllerCreateMutationError = unknown
 
     /**
  * @summary Create product category
  */
-export const useProductCategoryControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCategoryControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCategoryControllerCreate>>,
         TError,
@@ -2399,16 +2464,17 @@ export const useProductCategoryControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find product categories and subcategories
  */
 export const productCategoryControllerFind = (
-    params?: ProductCategoryControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindProductCategoriesResponseDTO>> => {
+    params?: ProductCategoryControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindProductCategoriesResponseDTO>(
+      {url: `/product-category`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -2420,16 +2486,16 @@ export const getProductCategoryControllerFindQueryKey = (params?: ProductCategor
     }
 
 
-export const getProductCategoryControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = AxiosError<unknown>>(params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFind>>> = ({ signal }) => productCategoryControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFind>>> = ({ signal }) => productCategoryControllerFind(params, signal);
 
 
 
@@ -2439,39 +2505,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFind>>>
-export type ProductCategoryControllerFindQueryError = AxiosError<unknown>
+export type ProductCategoryControllerFindQueryError = unknown
 
 
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
  params: undefined |  ProductCategoryControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
  params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find product categories and subcategories
  */
 
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2493,10 +2559,11 @@ export function useProductCategoryControllerFind<TData = Awaited<ReturnType<type
  */
 export const productCategoryControllerUpdate = (
     id: string,
-    productCategoryControllerUpdateBody: ProductCategoryControllerUpdateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryResponseDTO>> => {
+    productCategoryControllerUpdateBody: ProductCategoryControllerUpdateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 if(productCategoryControllerUpdateBody.name !== undefined) {
  formData.append(`name`, productCategoryControllerUpdateBody.name);
  }
@@ -2510,25 +2577,27 @@ if(productCategoryControllerUpdateBody.image !== undefined) {
  formData.append(`image`, productCategoryControllerUpdateBody.image);
  }
 
-    return axios.patch(
-      `/product-category/${id}`,
-      formData,options
-    );
-  }
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCategoryControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['productCategoryControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -2536,7 +2605,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, {id: string;data: ProductCategoryControllerUpdateBody}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  productCategoryControllerUpdate(id,data,axiosOptions)
+          return  productCategoryControllerUpdate(id,data,)
         }
 
 
@@ -2548,13 +2617,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCategoryControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerUpdate>>>
     export type ProductCategoryControllerUpdateMutationBody = ProductCategoryControllerUpdateBody
-    export type ProductCategoryControllerUpdateMutationError = AxiosError<unknown>
+    export type ProductCategoryControllerUpdateMutationError = unknown
 
     /**
  * @summary Update product category
  */
-export const useProductCategoryControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCategoryControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCategoryControllerUpdate>>,
         TError,
@@ -2568,14 +2637,16 @@ export const useProductCategoryControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get product category by id
  */
 export const productCategoryControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category/${id}`,options
-    );
-  }
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -2587,16 +2658,16 @@ export const getProductCategoryControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getProductCategoryControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetById>>> = ({ signal }) => productCategoryControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetById>>> = ({ signal }) => productCategoryControllerGetById(id, signal);
 
 
 
@@ -2606,39 +2677,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetById>>>
-export type ProductCategoryControllerGetByIdQueryError = AxiosError<unknown>
+export type ProductCategoryControllerGetByIdQueryError = unknown
 
 
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product category by id
  */
 
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2659,28 +2730,30 @@ export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<t
  * @summary Delete product category by id
  */
 export const productCategoryControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteProductCategoryResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product-category/${id}`,options
-    );
-  }
+      return customInstance<DeleteProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCategoryControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productCategoryControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -2688,7 +2761,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productCategoryControllerDelete(id,axiosOptions)
+          return  productCategoryControllerDelete(id,)
         }
 
 
@@ -2700,13 +2773,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCategoryControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerDelete>>>
 
-    export type ProductCategoryControllerDeleteMutationError = AxiosError<unknown>
+    export type ProductCategoryControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete product category by id
  */
-export const useProductCategoryControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCategoryControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCategoryControllerDelete>>,
         TError,
@@ -2720,16 +2793,17 @@ export const useProductCategoryControllerDelete = <TError = AxiosError<unknown>,
  * @summary Find product categories
  */
 export const productCategoryControllerFindCategories = (
-    params?: ProductCategoryControllerFindCategoriesParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindProductCategoriesResponseDTO>> => {
+    params?: ProductCategoryControllerFindCategoriesParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category/categories`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindProductCategoriesResponseDTO>(
+      {url: `/product-category/categories`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -2741,16 +2815,16 @@ export const getProductCategoryControllerFindCategoriesQueryKey = (params?: Prod
     }
 
 
-export const getProductCategoryControllerFindCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = AxiosError<unknown>>(params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerFindCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindCategoriesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>> = ({ signal }) => productCategoryControllerFindCategories(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>> = ({ signal }) => productCategoryControllerFindCategories(params, signal);
 
 
 
@@ -2760,39 +2834,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerFindCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>>
-export type ProductCategoryControllerFindCategoriesQueryError = AxiosError<unknown>
+export type ProductCategoryControllerFindCategoriesQueryError = unknown
 
 
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
  params: undefined |  ProductCategoryControllerFindCategoriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
  params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = AxiosError<unknown>>(
- params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find product categories
  */
 
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = AxiosError<unknown>>(
- params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2813,14 +2887,16 @@ export function useProductCategoryControllerFindCategories<TData = Awaited<Retur
  * @summary Get By Store Id
  */
 export const productCategoryControllerGetByStoreId = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryListResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category/store/${id}`,options
-    );
-  }
+      return customInstance<ProductCategoryListResponseDTO>(
+      {url: `/product-category/store/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -2832,16 +2908,16 @@ export const getProductCategoryControllerGetByStoreIdQueryKey = (id: string,) =>
     }
 
 
-export const getProductCategoryControllerGetByStoreIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerGetByStoreIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByStoreIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>> = ({ signal }) => productCategoryControllerGetByStoreId(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>> = ({ signal }) => productCategoryControllerGetByStoreId(id, signal);
 
 
 
@@ -2851,39 +2927,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerGetByStoreIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>>
-export type ProductCategoryControllerGetByStoreIdQueryError = AxiosError<unknown>
+export type ProductCategoryControllerGetByStoreIdQueryError = unknown
 
 
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get By Store Id
  */
 
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2904,14 +2980,16 @@ export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnT
  * @summary Get By Text
  */
 export const productCategoryControllerGetByText = (
-    text: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryListResponseDTO>> => {
+    text: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category/categories/${text}`,options
-    );
-  }
+      return customInstance<ProductCategoryListResponseDTO>(
+      {url: `/product-category/categories/${text}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -2923,16 +3001,16 @@ export const getProductCategoryControllerGetByTextQueryKey = (text: string,) => 
     }
 
 
-export const getProductCategoryControllerGetByTextQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = AxiosError<unknown>>(text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerGetByTextQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByTextQueryKey(text);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByText>>> = ({ signal }) => productCategoryControllerGetByText(text, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByText>>> = ({ signal }) => productCategoryControllerGetByText(text, signal);
 
 
 
@@ -2942,39 +3020,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerGetByTextQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByText>>>
-export type ProductCategoryControllerGetByTextQueryError = AxiosError<unknown>
+export type ProductCategoryControllerGetByTextQueryError = unknown
 
 
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
  text: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetByText>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
  text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetByText>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = AxiosError<unknown>>(
- text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get By Text
  */
 
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = AxiosError<unknown>>(
- text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2995,14 +3073,16 @@ export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType
  * @summary Get product category by slug
  */
 export const productCategoryControllerGetBySlug = (
-    slug: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<ProductCategoryResponseDTO>> => {
+    slug: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-category/category/${slug}`,options
-    );
-  }
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/category/${slug}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -3014,16 +3094,16 @@ export const getProductCategoryControllerGetBySlugQueryKey = (slug: string,) => 
     }
 
 
-export const getProductCategoryControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = AxiosError<unknown>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCategoryControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetBySlugQueryKey(slug);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>> = ({ signal }) => productCategoryControllerGetBySlug(slug, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>> = ({ signal }) => productCategoryControllerGetBySlug(slug, signal);
 
 
 
@@ -3033,39 +3113,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCategoryControllerGetBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>>
-export type ProductCategoryControllerGetBySlugQueryError = AxiosError<unknown>
+export type ProductCategoryControllerGetBySlugQueryError = unknown
 
 
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
  slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = AxiosError<unknown>>(
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
           TError,
           Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = AxiosError<unknown>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product category by slug
  */
 
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = AxiosError<unknown>>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3087,29 +3167,32 @@ export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType
  * @summary Create a category attribute type
  */
 export const categoryAttributeTypeControllerCreate = (
-    createCategoryAttributeTypeDTO: CreateCategoryAttributeTypeDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCategoryAttributeTypeResponseDTO>> => {
+    createCategoryAttributeTypeDTO: CreateCategoryAttributeTypeDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/category-attribute-type`,
-      createCategoryAttributeTypeDTO,options
-    );
-  }
+      return customInstance<CreateCategoryAttributeTypeResponseDTO>(
+      {url: `/category-attribute-type`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createCategoryAttributeTypeDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getCategoryAttributeTypeControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, TError,{data: CreateCategoryAttributeTypeDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getCategoryAttributeTypeControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, TError,{data: CreateCategoryAttributeTypeDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, TError,{data: CreateCategoryAttributeTypeDTO}, TContext> => {
 
 const mutationKey = ['categoryAttributeTypeControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3117,7 +3200,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, {data: CreateCategoryAttributeTypeDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  categoryAttributeTypeControllerCreate(data,axiosOptions)
+          return  categoryAttributeTypeControllerCreate(data,)
         }
 
 
@@ -3129,13 +3212,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CategoryAttributeTypeControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>>
     export type CategoryAttributeTypeControllerCreateMutationBody = CreateCategoryAttributeTypeDTO
-    export type CategoryAttributeTypeControllerCreateMutationError = AxiosError<unknown>
+    export type CategoryAttributeTypeControllerCreateMutationError = unknown
 
     /**
  * @summary Create a category attribute type
  */
-export const useCategoryAttributeTypeControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, TError,{data: CreateCategoryAttributeTypeDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useCategoryAttributeTypeControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>, TError,{data: CreateCategoryAttributeTypeDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof categoryAttributeTypeControllerCreate>>,
         TError,
@@ -3149,16 +3232,17 @@ export const useCategoryAttributeTypeControllerCreate = <TError = AxiosError<unk
  * @summary Find category attributes type
  */
 export const categoryAttributeTypeControllerFind = (
-    params?: CategoryAttributeTypeControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<QueryCategoryAttributeTypeResponseDTO>> => {
+    params?: CategoryAttributeTypeControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/category-attribute-type`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<QueryCategoryAttributeTypeResponseDTO>(
+      {url: `/category-attribute-type`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -3170,16 +3254,16 @@ export const getCategoryAttributeTypeControllerFindQueryKey = (params?: Category
     }
 
 
-export const getCategoryAttributeTypeControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = AxiosError<unknown>>(params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getCategoryAttributeTypeControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = unknown>(params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCategoryAttributeTypeControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>> = ({ signal }) => categoryAttributeTypeControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>> = ({ signal }) => categoryAttributeTypeControllerFind(params, signal);
 
 
 
@@ -3189,39 +3273,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type CategoryAttributeTypeControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>>
-export type CategoryAttributeTypeControllerFindQueryError = AxiosError<unknown>
+export type CategoryAttributeTypeControllerFindQueryError = unknown
 
 
-export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = AxiosError<unknown>>(
+export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = unknown>(
  params: undefined |  CategoryAttributeTypeControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>,
           TError,
           Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = AxiosError<unknown>>(
+export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = unknown>(
  params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>,
           TError,
           Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = AxiosError<unknown>>(
- params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = unknown>(
+ params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find category attributes type
  */
 
-export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = AxiosError<unknown>>(
- params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError = unknown>(
+ params?: CategoryAttributeTypeControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3243,29 +3327,32 @@ export function useCategoryAttributeTypeControllerFind<TData = Awaited<ReturnTyp
  */
 export const categoryAttributeTypeControllerUpdate = (
     id: string,
-    updateCategoryAttributeTypeDTO: UpdateCategoryAttributeTypeDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdateCategoryAttributeTypeResponseDTO>> => {
+    updateCategoryAttributeTypeDTO: UpdateCategoryAttributeTypeDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/category-attribute-type/${id}`,
-      updateCategoryAttributeTypeDTO,options
-    );
-  }
+      return customInstance<UpdateCategoryAttributeTypeResponseDTO>(
+      {url: `/category-attribute-type/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCategoryAttributeTypeDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getCategoryAttributeTypeControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, TError,{id: string;data: UpdateCategoryAttributeTypeDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getCategoryAttributeTypeControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, TError,{id: string;data: UpdateCategoryAttributeTypeDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, TError,{id: string;data: UpdateCategoryAttributeTypeDTO}, TContext> => {
 
 const mutationKey = ['categoryAttributeTypeControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3273,7 +3360,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, {id: string;data: UpdateCategoryAttributeTypeDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  categoryAttributeTypeControllerUpdate(id,data,axiosOptions)
+          return  categoryAttributeTypeControllerUpdate(id,data,)
         }
 
 
@@ -3285,13 +3372,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CategoryAttributeTypeControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>>
     export type CategoryAttributeTypeControllerUpdateMutationBody = UpdateCategoryAttributeTypeDTO
-    export type CategoryAttributeTypeControllerUpdateMutationError = AxiosError<unknown>
+    export type CategoryAttributeTypeControllerUpdateMutationError = unknown
 
     /**
  * @summary Update category attribute type
  */
-export const useCategoryAttributeTypeControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, TError,{id: string;data: UpdateCategoryAttributeTypeDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useCategoryAttributeTypeControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>, TError,{id: string;data: UpdateCategoryAttributeTypeDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof categoryAttributeTypeControllerUpdate>>,
         TError,
@@ -3305,14 +3392,16 @@ export const useCategoryAttributeTypeControllerUpdate = <TError = AxiosError<unk
  * @summary Get category attribute type by ID
  */
 export const categoryAttributeTypeControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCategoryAttributeTypeResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/category-attribute-type/${id}`,options
-    );
-  }
+      return customInstance<CreateCategoryAttributeTypeResponseDTO>(
+      {url: `/category-attribute-type/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -3324,16 +3413,16 @@ export const getCategoryAttributeTypeControllerGetByIdQueryKey = (id: string,) =
     }
 
 
-export const getCategoryAttributeTypeControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getCategoryAttributeTypeControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCategoryAttributeTypeControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>> = ({ signal }) => categoryAttributeTypeControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>> = ({ signal }) => categoryAttributeTypeControllerGetById(id, signal);
 
 
 
@@ -3343,39 +3432,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type CategoryAttributeTypeControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>>
-export type CategoryAttributeTypeControllerGetByIdQueryError = AxiosError<unknown>
+export type CategoryAttributeTypeControllerGetByIdQueryError = unknown
 
 
-export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = AxiosError<unknown>>(
+export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = AxiosError<unknown>>(
+export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get category attribute type by ID
  */
 
-export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCategoryAttributeTypeControllerGetById<TData = Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3396,28 +3485,30 @@ export function useCategoryAttributeTypeControllerGetById<TData = Awaited<Return
  * @summary Delete category attribute type
  */
 export const categoryAttributeTypeControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/category-attribute-type/${id}`,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/category-attribute-type/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getCategoryAttributeTypeControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getCategoryAttributeTypeControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['categoryAttributeTypeControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3425,7 +3516,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  categoryAttributeTypeControllerDelete(id,axiosOptions)
+          return  categoryAttributeTypeControllerDelete(id,)
         }
 
 
@@ -3437,13 +3528,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CategoryAttributeTypeControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>>
 
-    export type CategoryAttributeTypeControllerDeleteMutationError = AxiosError<unknown>
+    export type CategoryAttributeTypeControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete category attribute type
  */
-export const useCategoryAttributeTypeControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useCategoryAttributeTypeControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof categoryAttributeTypeControllerDelete>>,
         TError,
@@ -3457,10 +3548,11 @@ export const useCategoryAttributeTypeControllerDelete = <TError = AxiosError<unk
  * @summary Create product
  */
 export const productControllerCreate = (
-    productControllerCreateBody: ProductControllerCreateBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateProductResponseDTO>> => {
+    productControllerCreateBody: ProductControllerCreateBody,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`categoryId`, productControllerCreateBody.categoryId);
 formData.append(`name`, productControllerCreateBody.name);
 if(productControllerCreateBody.description !== undefined) {
@@ -3471,25 +3563,27 @@ formData.append(`isActive`, productControllerCreateBody.isActive.toString())
 formData.append(`storeId`, productControllerCreateBody.storeId);
 productControllerCreateBody.files.forEach(value => formData.append(`files`, value));
 
-    return axios.post(
-      `/product`,
-      formData,options
-    );
-  }
+      return customInstance<CreateProductResponseDTO>(
+      {url: `/product`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerCreate>>, TError,{data: ProductControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const getProductControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerCreate>>, TError,{data: ProductControllerCreateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productControllerCreate>>, TError,{data: ProductControllerCreateBody}, TContext> => {
 
 const mutationKey = ['productControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3497,7 +3591,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerCreate>>, {data: ProductControllerCreateBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  productControllerCreate(data,axiosOptions)
+          return  productControllerCreate(data,)
         }
 
 
@@ -3509,13 +3603,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productControllerCreate>>>
     export type ProductControllerCreateMutationBody = ProductControllerCreateBody
-    export type ProductControllerCreateMutationError = AxiosError<unknown>
+    export type ProductControllerCreateMutationError = unknown
 
     /**
  * @summary Create product
  */
-export const useProductControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerCreate>>, TError,{data: ProductControllerCreateBody}, TContext>, axios?: AxiosRequestConfig}
+export const useProductControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerCreate>>, TError,{data: ProductControllerCreateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productControllerCreate>>,
         TError,
@@ -3529,16 +3623,17 @@ export const useProductControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find products by params
  */
 export const productControllerFind = (
-    params?: ProductControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindProductsResponseDTO>> => {
+    params?: ProductControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindProductsResponseDTO>(
+      {url: `/product`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -3550,16 +3645,16 @@ export const getProductControllerFindQueryKey = (params?: ProductControllerFindP
     }
 
 
-export const getProductControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productControllerFind>>, TError = AxiosError<unknown>>(params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productControllerFind>>, TError = unknown>(params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerFind>>> = ({ signal }) => productControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerFind>>> = ({ signal }) => productControllerFind(params, signal);
 
 
 
@@ -3569,39 +3664,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productControllerFind>>>
-export type ProductControllerFindQueryError = AxiosError<unknown>
+export type ProductControllerFindQueryError = unknown
 
 
-export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = unknown>(
  params: undefined |  ProductControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = unknown>(
  params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = unknown>(
+ params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find products by params
  */
 
-export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerFind<TData = Awaited<ReturnType<typeof productControllerFind>>, TError = unknown>(
+ params?: ProductControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3623,29 +3718,32 @@ export function useProductControllerFind<TData = Awaited<ReturnType<typeof produ
  */
 export const productControllerUpdate = (
     id: string,
-    updateProductDTO: UpdateProductDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdateProductResponseDTO>> => {
+    updateProductDTO: UpdateProductDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/product/${id}`,
-      updateProductDTO,options
-    );
-  }
+      return customInstance<UpdateProductResponseDTO>(
+      {url: `/product/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProductDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext> => {
 
 const mutationKey = ['productControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3653,7 +3751,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerUpdate>>, {id: string;data: UpdateProductDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  productControllerUpdate(id,data,axiosOptions)
+          return  productControllerUpdate(id,data,)
         }
 
 
@@ -3665,13 +3763,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productControllerUpdate>>>
     export type ProductControllerUpdateMutationBody = UpdateProductDTO
-    export type ProductControllerUpdateMutationError = AxiosError<unknown>
+    export type ProductControllerUpdateMutationError = unknown
 
     /**
  * @summary Update product
  */
-export const useProductControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productControllerUpdate>>,
         TError,
@@ -3685,14 +3783,16 @@ export const useProductControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get product by Id
  */
 export const productControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateProductResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product/${id}`,options
-    );
-  }
+      return customInstance<CreateProductResponseDTO>(
+      {url: `/product/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -3704,16 +3804,16 @@ export const getProductControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getProductControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerGetById>>> = ({ signal }) => productControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerGetById>>> = ({ signal }) => productControllerGetById(id, signal);
 
 
 
@@ -3723,39 +3823,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productControllerGetById>>>
-export type ProductControllerGetByIdQueryError = AxiosError<unknown>
+export type ProductControllerGetByIdQueryError = unknown
 
 
-export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product by Id
  */
 
-export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerGetById<TData = Awaited<ReturnType<typeof productControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3776,28 +3876,30 @@ export function useProductControllerGetById<TData = Awaited<ReturnType<typeof pr
  * @summary Delete product
  */
 export const productControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteProductResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product/${id}`,options
-    );
-  }
+      return customInstance<DeleteProductResponseDTO>(
+      {url: `/product/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -3805,7 +3907,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productControllerDelete(id,axiosOptions)
+          return  productControllerDelete(id,)
         }
 
 
@@ -3817,13 +3919,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productControllerDelete>>>
 
-    export type ProductControllerDeleteMutationError = AxiosError<unknown>
+    export type ProductControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete product
  */
-export const useProductControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productControllerDelete>>,
         TError,
@@ -3837,14 +3939,16 @@ export const useProductControllerDelete = <TError = AxiosError<unknown>,
  * @summary Get product details by ID
  */
 export const productControllerGetByDetails = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<GetProductDetailsResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product/${id}/details`,options
-    );
-  }
+      return customInstance<GetProductDetailsResponseDTO>(
+      {url: `/product/${id}/details`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -3856,16 +3960,16 @@ export const getProductControllerGetByDetailsQueryKey = (id: string,) => {
     }
 
 
-export const getProductControllerGetByDetailsQueryOptions = <TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductControllerGetByDetailsQueryOptions = <TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductControllerGetByDetailsQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerGetByDetails>>> = ({ signal }) => productControllerGetByDetails(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerGetByDetails>>> = ({ signal }) => productControllerGetByDetails(id, signal);
 
 
 
@@ -3875,39 +3979,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductControllerGetByDetailsQueryResult = NonNullable<Awaited<ReturnType<typeof productControllerGetByDetails>>>
-export type ProductControllerGetByDetailsQueryError = AxiosError<unknown>
+export type ProductControllerGetByDetailsQueryError = unknown
 
 
-export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = AxiosError<unknown>>(
+export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerGetByDetails>>,
           TError,
           Awaited<ReturnType<typeof productControllerGetByDetails>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = AxiosError<unknown>>(
+export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productControllerGetByDetails>>,
           TError,
           Awaited<ReturnType<typeof productControllerGetByDetails>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product details by ID
  */
 
-export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductControllerGetByDetails<TData = Awaited<ReturnType<typeof productControllerGetByDetails>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerGetByDetails>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -3929,16 +4033,17 @@ export function useProductControllerGetByDetails<TData = Awaited<ReturnType<type
  */
 export const productControllerFindSimilar = (
     id: string,
-    params?: ProductControllerFindSimilarParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindProductsResponseDTO>> => {
+    params?: ProductControllerFindSimilarParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product/${id}/recommendations`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindProductsResponseDTO>(
+      {url: `/product/${id}/recommendations`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -3951,17 +4056,17 @@ export const getProductControllerFindSimilarQueryKey = (id: string,
     }
 
 
-export const getProductControllerFindSimilarQueryOptions = <TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = AxiosError<unknown>>(id: string,
-    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductControllerFindSimilarQueryOptions = <TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = unknown>(id: string,
+    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductControllerFindSimilarQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerFindSimilar>>> = ({ signal }) => productControllerFindSimilar(id,params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerFindSimilar>>> = ({ signal }) => productControllerFindSimilar(id,params, signal);
 
 
 
@@ -3971,10 +4076,10 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductControllerFindSimilarQueryResult = NonNullable<Awaited<ReturnType<typeof productControllerFindSimilar>>>
-export type ProductControllerFindSimilarQueryError = AxiosError<unknown>
+export type ProductControllerFindSimilarQueryError = unknown
 
 
-export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = AxiosError<unknown>>(
+export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = unknown>(
  id: string,
     params: undefined |  ProductControllerFindSimilarParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3982,10 +4087,10 @@ export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeo
           TError,
           Awaited<ReturnType<typeof productControllerFindSimilar>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = AxiosError<unknown>>(
+export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = unknown>(
  id: string,
     params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3993,21 +4098,21 @@ export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeo
           TError,
           Awaited<ReturnType<typeof productControllerFindSimilar>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = AxiosError<unknown>>(
+export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = unknown>(
  id: string,
-    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find recommended products by product
  */
 
-export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = AxiosError<unknown>>(
+export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeof productControllerFindSimilar>>, TError = unknown>(
  id: string,
-    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params?: ProductControllerFindSimilarParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindSimilar>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4028,34 +4133,37 @@ export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeo
  * @summary Create product file
  */
 export const productFileControllerCreate = (
-    createProductFileDTO: CreateProductFileDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    createProductFileDTO: CreateProductFileDTO,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`productId`, createProductFileDTO.productId);
 formData.append(`variantId`, createProductFileDTO.variantId);
 formData.append(`isPrimary`, createProductFileDTO.isPrimary.toString())
 formData.append(`order`, createProductFileDTO.order.toString())
 
-    return axios.post(
-      `/product-file`,
-      formData,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-file`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductFileControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerCreate>>, TError,{data: CreateProductFileDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductFileControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerCreate>>, TError,{data: CreateProductFileDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productFileControllerCreate>>, TError,{data: CreateProductFileDTO}, TContext> => {
 
 const mutationKey = ['productFileControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4063,7 +4171,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productFileControllerCreate>>, {data: CreateProductFileDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  productFileControllerCreate(data,axiosOptions)
+          return  productFileControllerCreate(data,)
         }
 
 
@@ -4075,13 +4183,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductFileControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productFileControllerCreate>>>
     export type ProductFileControllerCreateMutationBody = CreateProductFileDTO
-    export type ProductFileControllerCreateMutationError = AxiosError<unknown>
+    export type ProductFileControllerCreateMutationError = unknown
 
     /**
  * @summary Create product file
  */
-export const useProductFileControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerCreate>>, TError,{data: CreateProductFileDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductFileControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerCreate>>, TError,{data: CreateProductFileDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productFileControllerCreate>>,
         TError,
@@ -4095,16 +4203,17 @@ export const useProductFileControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find product files by params
  */
 export const productFileControllerFind = (
-    params?: ProductFileControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    params?: ProductFileControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-file`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-file`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -4116,16 +4225,16 @@ export const getProductFileControllerFindQueryKey = (params?: ProductFileControl
     }
 
 
-export const getProductFileControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = AxiosError<unknown>>(params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductFileControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = unknown>(params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductFileControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productFileControllerFind>>> = ({ signal }) => productFileControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productFileControllerFind>>> = ({ signal }) => productFileControllerFind(params, signal);
 
 
 
@@ -4135,39 +4244,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductFileControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productFileControllerFind>>>
-export type ProductFileControllerFindQueryError = AxiosError<unknown>
+export type ProductFileControllerFindQueryError = unknown
 
 
-export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = unknown>(
  params: undefined |  ProductFileControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productFileControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productFileControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = unknown>(
  params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productFileControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productFileControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = unknown>(
+ params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find product files by params
  */
 
-export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = AxiosError<unknown>>(
- params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof productFileControllerFind>>, TError = unknown>(
+ params?: ProductFileControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4188,29 +4297,32 @@ export function useProductFileControllerFind<TData = Awaited<ReturnType<typeof p
  * @summary Reorder product files
  */
 export const productFileControllerUpdate = (
-    reorderProductFilesDTO: ReorderProductFilesDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    reorderProductFilesDTO: ReorderProductFilesDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/product-file/reorder`,
-      reorderProductFilesDTO,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-file/reorder`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: reorderProductFilesDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductFileControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerUpdate>>, TError,{data: ReorderProductFilesDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductFileControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerUpdate>>, TError,{data: ReorderProductFilesDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productFileControllerUpdate>>, TError,{data: ReorderProductFilesDTO}, TContext> => {
 
 const mutationKey = ['productFileControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4218,7 +4330,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productFileControllerUpdate>>, {data: ReorderProductFilesDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  productFileControllerUpdate(data,axiosOptions)
+          return  productFileControllerUpdate(data,)
         }
 
 
@@ -4230,13 +4342,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductFileControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productFileControllerUpdate>>>
     export type ProductFileControllerUpdateMutationBody = ReorderProductFilesDTO
-    export type ProductFileControllerUpdateMutationError = AxiosError<unknown>
+    export type ProductFileControllerUpdateMutationError = unknown
 
     /**
  * @summary Reorder product files
  */
-export const useProductFileControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerUpdate>>, TError,{data: ReorderProductFilesDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductFileControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerUpdate>>, TError,{data: ReorderProductFilesDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productFileControllerUpdate>>,
         TError,
@@ -4250,14 +4362,16 @@ export const useProductFileControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get product file by ID
  */
 export const productFileControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-file/${id}`,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-file/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -4269,16 +4383,16 @@ export const getProductFileControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getProductFileControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductFileControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductFileControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productFileControllerGetById>>> = ({ signal }) => productFileControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productFileControllerGetById>>> = ({ signal }) => productFileControllerGetById(id, signal);
 
 
 
@@ -4288,39 +4402,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductFileControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productFileControllerGetById>>>
-export type ProductFileControllerGetByIdQueryError = AxiosError<unknown>
+export type ProductFileControllerGetByIdQueryError = unknown
 
 
-export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productFileControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productFileControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productFileControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productFileControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product file by ID
  */
 
-export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeof productFileControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productFileControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4341,28 +4455,30 @@ export function useProductFileControllerGetById<TData = Awaited<ReturnType<typeo
  * @summary Delete product file by ID
  */
 export const productFileControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product-file/${id}`,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-file/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductFileControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductFileControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productFileControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productFileControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4370,7 +4486,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productFileControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productFileControllerDelete(id,axiosOptions)
+          return  productFileControllerDelete(id,)
         }
 
 
@@ -4382,13 +4498,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductFileControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productFileControllerDelete>>>
 
-    export type ProductFileControllerDeleteMutationError = AxiosError<unknown>
+    export type ProductFileControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete product file by ID
  */
-export const useProductFileControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductFileControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productFileControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productFileControllerDelete>>,
         TError,
@@ -4402,10 +4518,11 @@ export const useProductFileControllerDelete = <TError = AxiosError<unknown>,
  * @summary Create product variant
  */
 export const productVariantControllerCreate = (
-    createProductVariantDTO: CreateProductVariantDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    createProductVariantDTO: CreateProductVariantDTO,
+ signal?: AbortSignal
+) => {
 
-    const formData = new FormData();
+      const formData = new FormData();
 formData.append(`productId`, createProductVariantDTO.productId);
 formData.append(`price`, createProductVariantDTO.price);
 formData.append(`isActive`, createProductVariantDTO.isActive.toString())
@@ -4413,25 +4530,27 @@ formData.append(`stock`, createProductVariantDTO.stock.toString())
 formData.append(`order`, createProductVariantDTO.order);
 createProductVariantDTO.attributes.forEach(value => formData.append(`attributes`, JSON.stringify(value)));
 
-    return axios.post(
-      `/product-variant`,
-      formData,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-variant`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductVariantControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerCreate>>, TError,{data: CreateProductVariantDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductVariantControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerCreate>>, TError,{data: CreateProductVariantDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerCreate>>, TError,{data: CreateProductVariantDTO}, TContext> => {
 
 const mutationKey = ['productVariantControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4439,7 +4558,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productVariantControllerCreate>>, {data: CreateProductVariantDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  productVariantControllerCreate(data,axiosOptions)
+          return  productVariantControllerCreate(data,)
         }
 
 
@@ -4451,13 +4570,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductVariantControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productVariantControllerCreate>>>
     export type ProductVariantControllerCreateMutationBody = CreateProductVariantDTO
-    export type ProductVariantControllerCreateMutationError = AxiosError<unknown>
+    export type ProductVariantControllerCreateMutationError = unknown
 
     /**
  * @summary Create product variant
  */
-export const useProductVariantControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerCreate>>, TError,{data: CreateProductVariantDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductVariantControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerCreate>>, TError,{data: CreateProductVariantDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productVariantControllerCreate>>,
         TError,
@@ -4471,16 +4590,17 @@ export const useProductVariantControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find product variant by params
  */
 export const productVariantControllerFind = (
-    params: ProductVariantControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    params: ProductVariantControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-variant`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-variant`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -4492,16 +4612,16 @@ export const getProductVariantControllerFindQueryKey = (params?: ProductVariantC
     }
 
 
-export const getProductVariantControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = AxiosError<unknown>>(params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductVariantControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = unknown>(params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductVariantControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productVariantControllerFind>>> = ({ signal }) => productVariantControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productVariantControllerFind>>> = ({ signal }) => productVariantControllerFind(params, signal);
 
 
 
@@ -4511,39 +4631,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductVariantControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productVariantControllerFind>>>
-export type ProductVariantControllerFindQueryError = AxiosError<unknown>
+export type ProductVariantControllerFindQueryError = unknown
 
 
-export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = unknown>(
  params: ProductVariantControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productVariantControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productVariantControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = unknown>(
  params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productVariantControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productVariantControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = AxiosError<unknown>>(
- params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = unknown>(
+ params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find product variant by params
  */
 
-export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = AxiosError<unknown>>(
- params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeof productVariantControllerFind>>, TError = unknown>(
+ params: ProductVariantControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4565,29 +4685,32 @@ export function useProductVariantControllerFind<TData = Awaited<ReturnType<typeo
  */
 export const productVariantControllerUpdate = (
     id: string,
-    updateProductVariantDTO: UpdateProductVariantDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    updateProductVariantDTO: UpdateProductVariantDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/product-variant/${id}`,
-      updateProductVariantDTO,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-variant/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProductVariantDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductVariantControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerUpdate>>, TError,{id: string;data: UpdateProductVariantDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductVariantControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerUpdate>>, TError,{id: string;data: UpdateProductVariantDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerUpdate>>, TError,{id: string;data: UpdateProductVariantDTO}, TContext> => {
 
 const mutationKey = ['productVariantControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4595,7 +4718,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productVariantControllerUpdate>>, {id: string;data: UpdateProductVariantDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  productVariantControllerUpdate(id,data,axiosOptions)
+          return  productVariantControllerUpdate(id,data,)
         }
 
 
@@ -4607,13 +4730,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductVariantControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productVariantControllerUpdate>>>
     export type ProductVariantControllerUpdateMutationBody = UpdateProductVariantDTO
-    export type ProductVariantControllerUpdateMutationError = AxiosError<unknown>
+    export type ProductVariantControllerUpdateMutationError = unknown
 
     /**
  * @summary Update product variant by ID
  */
-export const useProductVariantControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerUpdate>>, TError,{id: string;data: UpdateProductVariantDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductVariantControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerUpdate>>, TError,{id: string;data: UpdateProductVariantDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productVariantControllerUpdate>>,
         TError,
@@ -4627,14 +4750,16 @@ export const useProductVariantControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get product variant by ID
  */
 export const productVariantControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-variant/${id}`,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-variant/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -4646,16 +4771,16 @@ export const getProductVariantControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getProductVariantControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductVariantControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductVariantControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productVariantControllerGetById>>> = ({ signal }) => productVariantControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productVariantControllerGetById>>> = ({ signal }) => productVariantControllerGetById(id, signal);
 
 
 
@@ -4665,39 +4790,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductVariantControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productVariantControllerGetById>>>
-export type ProductVariantControllerGetByIdQueryError = AxiosError<unknown>
+export type ProductVariantControllerGetByIdQueryError = unknown
 
 
-export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productVariantControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productVariantControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = AxiosError<unknown>>(
+export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productVariantControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof productVariantControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get product variant by ID
  */
 
-export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductVariantControllerGetById<TData = Awaited<ReturnType<typeof productVariantControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productVariantControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4718,28 +4843,30 @@ export function useProductVariantControllerGetById<TData = Awaited<ReturnType<ty
  * @summary Delete product variant by ID
  */
 export const productVariantControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product-variant/${id}`,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/product-variant/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductVariantControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductVariantControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productVariantControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4747,7 +4874,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productVariantControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productVariantControllerDelete(id,axiosOptions)
+          return  productVariantControllerDelete(id,)
         }
 
 
@@ -4759,13 +4886,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductVariantControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productVariantControllerDelete>>>
 
-    export type ProductVariantControllerDeleteMutationError = AxiosError<unknown>
+    export type ProductVariantControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete product variant by ID
  */
-export const useProductVariantControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductVariantControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productVariantControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productVariantControllerDelete>>,
         TError,
@@ -4779,29 +4906,32 @@ export const useProductVariantControllerDelete = <TError = AxiosError<unknown>,
  * @summary Add or remove a product from the user favorites list
  */
 export const favoriteControllerSave = (
-    saveFavoriteDTO: SaveFavoriteDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    saveFavoriteDTO: SaveFavoriteDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.put(
-      `/favorites`,
-      saveFavoriteDTO,options
-    );
-  }
+      return customInstance<void>(
+      {url: `/favorites`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: saveFavoriteDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getFavoriteControllerSaveMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerSave>>, TError,{data: SaveFavoriteDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getFavoriteControllerSaveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerSave>>, TError,{data: SaveFavoriteDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerSave>>, TError,{data: SaveFavoriteDTO}, TContext> => {
 
 const mutationKey = ['favoriteControllerSave'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4809,7 +4939,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof favoriteControllerSave>>, {data: SaveFavoriteDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  favoriteControllerSave(data,axiosOptions)
+          return  favoriteControllerSave(data,)
         }
 
 
@@ -4821,13 +4951,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type FavoriteControllerSaveMutationResult = NonNullable<Awaited<ReturnType<typeof favoriteControllerSave>>>
     export type FavoriteControllerSaveMutationBody = SaveFavoriteDTO
-    export type FavoriteControllerSaveMutationError = AxiosError<unknown>
+    export type FavoriteControllerSaveMutationError = unknown
 
     /**
  * @summary Add or remove a product from the user favorites list
  */
-export const useFavoriteControllerSave = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerSave>>, TError,{data: SaveFavoriteDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useFavoriteControllerSave = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerSave>>, TError,{data: SaveFavoriteDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof favoriteControllerSave>>,
         TError,
@@ -4841,28 +4971,32 @@ export const useFavoriteControllerSave = <TError = AxiosError<unknown>,
  * @summary Remove multiple favorites from the authenticated user
  */
 export const favoriteControllerDelete = (
-    deleteFavoriteBulkDTO: DeleteFavoriteBulkDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
+    deleteFavoriteBulkDTO: DeleteFavoriteBulkDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/favorites`,{data: deleteFavoriteBulkDTO,...options}
-    );
-  }
+      return customInstance<void>(
+      {url: `/favorites`, method: 'DELETE',
+      headers: {'Content-Type': 'application/json', },
+      data: deleteFavoriteBulkDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getFavoriteControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerDelete>>, TError,{data: DeleteFavoriteBulkDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getFavoriteControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerDelete>>, TError,{data: DeleteFavoriteBulkDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerDelete>>, TError,{data: DeleteFavoriteBulkDTO}, TContext> => {
 
 const mutationKey = ['favoriteControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -4870,7 +5004,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof favoriteControllerDelete>>, {data: DeleteFavoriteBulkDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  favoriteControllerDelete(data,axiosOptions)
+          return  favoriteControllerDelete(data,)
         }
 
 
@@ -4882,13 +5016,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type FavoriteControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof favoriteControllerDelete>>>
     export type FavoriteControllerDeleteMutationBody = DeleteFavoriteBulkDTO
-    export type FavoriteControllerDeleteMutationError = AxiosError<unknown>
+    export type FavoriteControllerDeleteMutationError = unknown
 
     /**
  * @summary Remove multiple favorites from the authenticated user
  */
-export const useFavoriteControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerDelete>>, TError,{data: DeleteFavoriteBulkDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useFavoriteControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof favoriteControllerDelete>>, TError,{data: DeleteFavoriteBulkDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof favoriteControllerDelete>>,
         TError,
@@ -4902,16 +5036,17 @@ export const useFavoriteControllerDelete = <TError = AxiosError<unknown>,
  * @summary Find multiple favorites from the authenticated user
  */
 export const favoriteControllerGet = (
-    params?: FavoriteControllerGetParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FavoriteListResponseDTO>> => {
+    params?: FavoriteControllerGetParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/favorites`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FavoriteListResponseDTO>(
+      {url: `/favorites`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -4923,16 +5058,16 @@ export const getFavoriteControllerGetQueryKey = (params?: FavoriteControllerGetP
     }
 
 
-export const getFavoriteControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = AxiosError<unknown>>(params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getFavoriteControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = unknown>(params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getFavoriteControllerGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof favoriteControllerGet>>> = ({ signal }) => favoriteControllerGet(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof favoriteControllerGet>>> = ({ signal }) => favoriteControllerGet(params, signal);
 
 
 
@@ -4942,39 +5077,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type FavoriteControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof favoriteControllerGet>>>
-export type FavoriteControllerGetQueryError = AxiosError<unknown>
+export type FavoriteControllerGetQueryError = unknown
 
 
-export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = AxiosError<unknown>>(
+export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = unknown>(
  params: undefined |  FavoriteControllerGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof favoriteControllerGet>>,
           TError,
           Awaited<ReturnType<typeof favoriteControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = AxiosError<unknown>>(
+export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = unknown>(
  params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof favoriteControllerGet>>,
           TError,
           Awaited<ReturnType<typeof favoriteControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = AxiosError<unknown>>(
- params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = unknown>(
+ params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find multiple favorites from the authenticated user
  */
 
-export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = AxiosError<unknown>>(
- params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favoriteControllerGet>>, TError = unknown>(
+ params?: FavoriteControllerGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof favoriteControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -4995,29 +5130,32 @@ export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favor
  * @summary Create a new address for the authenticated user
  */
 export const addressControllerCreate = (
-    createAddressDTO: CreateAddressDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<AddressResponseDTO>> => {
+    createAddressDTO: CreateAddressDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/address`,
-      createAddressDTO,options
-    );
-  }
+      return customInstance<AddressResponseDTO>(
+      {url: `/address`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAddressDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAddressControllerCreateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAddressControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext> => {
 
 const mutationKey = ['addressControllerCreate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5025,7 +5163,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerCreate>>, {data: CreateAddressDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  addressControllerCreate(data,axiosOptions)
+          return  addressControllerCreate(data,)
         }
 
 
@@ -5037,13 +5175,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AddressControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerCreate>>>
     export type AddressControllerCreateMutationBody = CreateAddressDTO
-    export type AddressControllerCreateMutationError = AxiosError<unknown>
+    export type AddressControllerCreateMutationError = unknown
 
     /**
  * @summary Create a new address for the authenticated user
  */
-export const useAddressControllerCreate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAddressControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addressControllerCreate>>,
         TError,
@@ -5057,14 +5195,16 @@ export const useAddressControllerCreate = <TError = AxiosError<unknown>,
  * @summary Find all addresses of the authenticated user
  */
 export const addressControllerFindByUser = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<AddressResponseDTO[]>> => {
+
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/address`,options
-    );
-  }
+      return customInstance<AddressResponseDTO[]>(
+      {url: `/address`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -5076,16 +5216,16 @@ export const getAddressControllerFindByUserQueryKey = () => {
     }
 
 
-export const getAddressControllerFindByUserQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getAddressControllerFindByUserQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getAddressControllerFindByUserQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerFindByUser>>> = ({ signal }) => addressControllerFindByUser({ signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerFindByUser>>> = ({ signal }) => addressControllerFindByUser(signal);
 
 
 
@@ -5095,39 +5235,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type AddressControllerFindByUserQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerFindByUser>>>
-export type AddressControllerFindByUserQueryError = AxiosError<unknown>
+export type AddressControllerFindByUserQueryError = unknown
 
 
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = AxiosError<unknown>>(
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof addressControllerFindByUser>>,
           TError,
           Awaited<ReturnType<typeof addressControllerFindByUser>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = AxiosError<unknown>>(
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof addressControllerFindByUser>>,
           TError,
           Awaited<ReturnType<typeof addressControllerFindByUser>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find all addresses of the authenticated user
  */
 
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5149,29 +5289,32 @@ export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof
  */
 export const addressControllerUpdate = (
     id: string,
-    updateAddressDTO: UpdateAddressDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<AddressResponseDTO>> => {
+    updateAddressDTO: UpdateAddressDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/address/${id}`,
-      updateAddressDTO,options
-    );
-  }
+      return customInstance<AddressResponseDTO>(
+      {url: `/address/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateAddressDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getAddressControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getAddressControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext> => {
 
 const mutationKey = ['addressControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5179,7 +5322,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerUpdate>>, {id: string;data: UpdateAddressDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  addressControllerUpdate(id,data,axiosOptions)
+          return  addressControllerUpdate(id,data,)
         }
 
 
@@ -5191,13 +5334,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AddressControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerUpdate>>>
     export type AddressControllerUpdateMutationBody = UpdateAddressDTO
-    export type AddressControllerUpdateMutationError = AxiosError<unknown>
+    export type AddressControllerUpdateMutationError = unknown
 
     /**
  * @summary Update an existing address
  */
-export const useAddressControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useAddressControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addressControllerUpdate>>,
         TError,
@@ -5211,14 +5354,16 @@ export const useAddressControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Find a specific address by ID
  */
 export const addressControllerGetById = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<AddressResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/address/${id}`,options
-    );
-  }
+      return customInstance<AddressResponseDTO>(
+      {url: `/address/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -5230,16 +5375,16 @@ export const getAddressControllerGetByIdQueryKey = (id: string,) => {
     }
 
 
-export const getAddressControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getAddressControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getAddressControllerGetByIdQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerGetById>>> = ({ signal }) => addressControllerGetById(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerGetById>>> = ({ signal }) => addressControllerGetById(id, signal);
 
 
 
@@ -5249,39 +5394,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type AddressControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerGetById>>>
-export type AddressControllerGetByIdQueryError = AxiosError<unknown>
+export type AddressControllerGetByIdQueryError = unknown
 
 
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = AxiosError<unknown>>(
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof addressControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof addressControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = AxiosError<unknown>>(
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof addressControllerGetById>>,
           TError,
           Awaited<ReturnType<typeof addressControllerGetById>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Find a specific address by ID
  */
 
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5302,28 +5447,30 @@ export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof ad
  * @summary Delete an address by ID
  */
 export const addressControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteAddressResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/address/${id}`,options
-    );
-  }
+      return customInstance<DeleteAddressResponseDTO>(
+      {url: `/address/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getAddressControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getAddressControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['addressControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5331,7 +5478,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  addressControllerDelete(id,axiosOptions)
+          return  addressControllerDelete(id,)
         }
 
 
@@ -5343,13 +5490,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type AddressControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerDelete>>>
 
-    export type AddressControllerDeleteMutationError = AxiosError<unknown>
+    export type AddressControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete an address by ID
  */
-export const useAddressControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useAddressControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof addressControllerDelete>>,
         TError,
@@ -5363,29 +5510,32 @@ export const useAddressControllerDelete = <TError = AxiosError<unknown>,
  * @summary Add products to user cart
  */
 export const cartControllerSave = (
-    saveCartDTO: SaveCartDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCartResponseDTO>> => {
+    saveCartDTO: SaveCartDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/cart`,
-      saveCartDTO,options
-    );
-  }
+      return customInstance<CreateCartResponseDTO>(
+      {url: `/cart`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: saveCartDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getCartControllerSaveMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerSave>>, TError,{data: SaveCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getCartControllerSaveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerSave>>, TError,{data: SaveCartDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof cartControllerSave>>, TError,{data: SaveCartDTO}, TContext> => {
 
 const mutationKey = ['cartControllerSave'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5393,7 +5543,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof cartControllerSave>>, {data: SaveCartDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  cartControllerSave(data,axiosOptions)
+          return  cartControllerSave(data,)
         }
 
 
@@ -5405,13 +5555,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CartControllerSaveMutationResult = NonNullable<Awaited<ReturnType<typeof cartControllerSave>>>
     export type CartControllerSaveMutationBody = SaveCartDTO
-    export type CartControllerSaveMutationError = AxiosError<unknown>
+    export type CartControllerSaveMutationError = unknown
 
     /**
  * @summary Add products to user cart
  */
-export const useCartControllerSave = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerSave>>, TError,{data: SaveCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useCartControllerSave = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerSave>>, TError,{data: SaveCartDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cartControllerSave>>,
         TError,
@@ -5425,16 +5575,17 @@ export const useCartControllerSave = <TError = AxiosError<unknown>,
  * @summary Search carts with filters
  */
 export const cartControllerFind = (
-    params: CartControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindCartResponseDTO>> => {
+    params: CartControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/cart`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindCartResponseDTO>(
+      {url: `/cart`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -5446,16 +5597,16 @@ export const getCartControllerFindQueryKey = (params?: CartControllerFindParams,
     }
 
 
-export const getCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = AxiosError<unknown>>(params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = unknown>(params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCartControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerFind>>> = ({ signal }) => cartControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerFind>>> = ({ signal }) => cartControllerFind(params, signal);
 
 
 
@@ -5465,39 +5616,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type CartControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof cartControllerFind>>>
-export type CartControllerFindQueryError = AxiosError<unknown>
+export type CartControllerFindQueryError = unknown
 
 
-export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = AxiosError<unknown>>(
+export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = unknown>(
  params: CartControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerFind>>,
           TError,
           Awaited<ReturnType<typeof cartControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = AxiosError<unknown>>(
+export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = unknown>(
  params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerFind>>,
           TError,
           Awaited<ReturnType<typeof cartControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = AxiosError<unknown>>(
- params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = unknown>(
+ params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Search carts with filters
  */
 
-export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = AxiosError<unknown>>(
- params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartControllerFind>>, TError = unknown>(
+ params: CartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5519,29 +5670,32 @@ export function useCartControllerFind<TData = Awaited<ReturnType<typeof cartCont
  */
 export const cartControllerUpdate = (
     id: string,
-    updateCartDTO: UpdateCartDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCartResponseDTO>> => {
+    updateCartDTO: UpdateCartDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/cart/${id}`,
-      updateCartDTO,options
-    );
-  }
+      return customInstance<CreateCartResponseDTO>(
+      {url: `/cart/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCartDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getCartControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerUpdate>>, TError,{id: string;data: UpdateCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getCartControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerUpdate>>, TError,{id: string;data: UpdateCartDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof cartControllerUpdate>>, TError,{id: string;data: UpdateCartDTO}, TContext> => {
 
 const mutationKey = ['cartControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5549,7 +5703,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof cartControllerUpdate>>, {id: string;data: UpdateCartDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  cartControllerUpdate(id,data,axiosOptions)
+          return  cartControllerUpdate(id,data,)
         }
 
 
@@ -5561,13 +5715,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CartControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof cartControllerUpdate>>>
     export type CartControllerUpdateMutationBody = UpdateCartDTO
-    export type CartControllerUpdateMutationError = AxiosError<unknown>
+    export type CartControllerUpdateMutationError = unknown
 
     /**
  * @summary Update cart by ID
  */
-export const useCartControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerUpdate>>, TError,{id: string;data: UpdateCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useCartControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerUpdate>>, TError,{id: string;data: UpdateCartDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cartControllerUpdate>>,
         TError,
@@ -5581,14 +5735,16 @@ export const useCartControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get cart by ID
  */
 export const cartControllerGet = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCartResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/cart/${id}`,options
-    );
-  }
+      return customInstance<CreateCartResponseDTO>(
+      {url: `/cart/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -5600,16 +5756,16 @@ export const getCartControllerGetQueryKey = (id: string,) => {
     }
 
 
-export const getCartControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getCartControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCartControllerGetQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerGet>>> = ({ signal }) => cartControllerGet(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerGet>>> = ({ signal }) => cartControllerGet(id, signal);
 
 
 
@@ -5619,39 +5775,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type CartControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof cartControllerGet>>>
-export type CartControllerGetQueryError = AxiosError<unknown>
+export type CartControllerGetQueryError = unknown
 
 
-export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = AxiosError<unknown>>(
+export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerGet>>,
           TError,
           Awaited<ReturnType<typeof cartControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = AxiosError<unknown>>(
+export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerGet>>,
           TError,
           Awaited<ReturnType<typeof cartControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get cart by ID
  */
 
-export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5672,29 +5828,30 @@ export function useCartControllerGet<TData = Awaited<ReturnType<typeof cartContr
  * @summary Assign authenticated user to cart
  */
 export const cartControllerAddUser = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCartResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/cart/${id}/user`,
-      undefined,options
-    );
-  }
+      return customInstance<CreateCartResponseDTO>(
+      {url: `/cart/${id}/user`, method: 'PATCH', signal
+    },
+      );
+    }
 
 
 
 
-export const getCartControllerAddUserMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerAddUser>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getCartControllerAddUserMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerAddUser>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof cartControllerAddUser>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['cartControllerAddUser'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5702,7 +5859,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof cartControllerAddUser>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  cartControllerAddUser(id,axiosOptions)
+          return  cartControllerAddUser(id,)
         }
 
 
@@ -5714,13 +5871,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type CartControllerAddUserMutationResult = NonNullable<Awaited<ReturnType<typeof cartControllerAddUser>>>
 
-    export type CartControllerAddUserMutationError = AxiosError<unknown>
+    export type CartControllerAddUserMutationError = unknown
 
     /**
  * @summary Assign authenticated user to cart
  */
-export const useCartControllerAddUser = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerAddUser>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useCartControllerAddUser = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cartControllerAddUser>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cartControllerAddUser>>,
         TError,
@@ -5734,14 +5891,16 @@ export const useCartControllerAddUser = <TError = AxiosError<unknown>,
  * @summary Get last active cart of authenticated user
  */
 export const cartControllerGetLast = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateCartResponseDTO>> => {
+
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/cart/user/last`,options
-    );
-  }
+      return customInstance<CreateCartResponseDTO>(
+      {url: `/cart/user/last`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -5753,16 +5912,16 @@ export const getCartControllerGetLastQueryKey = () => {
     }
 
 
-export const getCartControllerGetLastQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = AxiosError<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getCartControllerGetLastQueryOptions = <TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getCartControllerGetLastQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerGetLast>>> = ({ signal }) => cartControllerGetLast({ signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cartControllerGetLast>>> = ({ signal }) => cartControllerGetLast(signal);
 
 
 
@@ -5772,39 +5931,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type CartControllerGetLastQueryResult = NonNullable<Awaited<ReturnType<typeof cartControllerGetLast>>>
-export type CartControllerGetLastQueryError = AxiosError<unknown>
+export type CartControllerGetLastQueryError = unknown
 
 
-export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = AxiosError<unknown>>(
+export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerGetLast>>,
           TError,
           Awaited<ReturnType<typeof cartControllerGetLast>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = AxiosError<unknown>>(
+export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cartControllerGetLast>>,
           TError,
           Awaited<ReturnType<typeof cartControllerGetLast>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get last active cart of authenticated user
  */
 
-export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = AxiosError<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartControllerGetLast>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cartControllerGetLast>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5825,29 +5984,32 @@ export function useCartControllerGetLast<TData = Awaited<ReturnType<typeof cartC
  * @summary Add a product variant to a cart
  */
 export const productCartControllerSave = (
-    createProductCartDTO: CreateProductCartDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateProductCartResponseDTO>> => {
+    createProductCartDTO: CreateProductCartDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.post(
-      `/product-cart`,
-      createProductCartDTO,options
-    );
-  }
+      return customInstance<CreateProductCartResponseDTO>(
+      {url: `/product-cart`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProductCartDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCartControllerSaveMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerSave>>, TError,{data: CreateProductCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCartControllerSaveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerSave>>, TError,{data: CreateProductCartDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCartControllerSave>>, TError,{data: CreateProductCartDTO}, TContext> => {
 
 const mutationKey = ['productCartControllerSave'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -5855,7 +6017,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCartControllerSave>>, {data: CreateProductCartDTO}> = (props) => {
           const {data} = props ?? {};
 
-          return  productCartControllerSave(data,axiosOptions)
+          return  productCartControllerSave(data,)
         }
 
 
@@ -5867,13 +6029,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCartControllerSaveMutationResult = NonNullable<Awaited<ReturnType<typeof productCartControllerSave>>>
     export type ProductCartControllerSaveMutationBody = CreateProductCartDTO
-    export type ProductCartControllerSaveMutationError = AxiosError<unknown>
+    export type ProductCartControllerSaveMutationError = unknown
 
     /**
  * @summary Add a product variant to a cart
  */
-export const useProductCartControllerSave = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerSave>>, TError,{data: CreateProductCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCartControllerSave = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerSave>>, TError,{data: CreateProductCartDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCartControllerSave>>,
         TError,
@@ -5887,16 +6049,17 @@ export const useProductCartControllerSave = <TError = AxiosError<unknown>,
  * @summary Search cart items using filters
  */
 export const productCartControllerFind = (
-    params: ProductCartControllerFindParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<FindProductCartResponseDTO>> => {
+    params: ProductCartControllerFindParams,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-cart`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
+      return customInstance<FindProductCartResponseDTO>(
+      {url: `/product-cart`, method: 'GET',
+        params, signal
+    },
+      );
+    }
 
 
 
@@ -5908,16 +6071,16 @@ export const getProductCartControllerFindQueryKey = (params?: ProductCartControl
     }
 
 
-export const getProductCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = AxiosError<unknown>>(params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCartControllerFindQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCartControllerFind>>> = ({ signal }) => productCartControllerFind(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCartControllerFind>>> = ({ signal }) => productCartControllerFind(params, signal);
 
 
 
@@ -5927,39 +6090,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCartControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productCartControllerFind>>>
-export type ProductCartControllerFindQueryError = AxiosError<unknown>
+export type ProductCartControllerFindQueryError = unknown
 
 
-export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
  params: ProductCartControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productCartControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = AxiosError<unknown>>(
+export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
  params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerFind>>,
           TError,
           Awaited<ReturnType<typeof productCartControllerFind>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = AxiosError<unknown>>(
- params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
+ params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Search cart items using filters
  */
 
-export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = AxiosError<unknown>>(
- params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
+ params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -5981,29 +6144,32 @@ export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof p
  */
 export const productCartControllerUpdate = (
     id: string,
-    updateProductCartDTO: UpdateProductCartDTO, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateProductCartResponseDTO>> => {
+    updateProductCartDTO: UpdateProductCartDTO,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.patch(
-      `/product-cart/${id}`,
-      updateProductCartDTO,options
-    );
-  }
+      return customInstance<CreateProductCartResponseDTO>(
+      {url: `/product-cart/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProductCartDTO, signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCartControllerUpdateMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerUpdate>>, TError,{id: string;data: UpdateProductCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCartControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerUpdate>>, TError,{id: string;data: UpdateProductCartDTO}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCartControllerUpdate>>, TError,{id: string;data: UpdateProductCartDTO}, TContext> => {
 
 const mutationKey = ['productCartControllerUpdate'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -6011,7 +6177,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCartControllerUpdate>>, {id: string;data: UpdateProductCartDTO}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  productCartControllerUpdate(id,data,axiosOptions)
+          return  productCartControllerUpdate(id,data,)
         }
 
 
@@ -6023,13 +6189,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCartControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productCartControllerUpdate>>>
     export type ProductCartControllerUpdateMutationBody = UpdateProductCartDTO
-    export type ProductCartControllerUpdateMutationError = AxiosError<unknown>
+    export type ProductCartControllerUpdateMutationError = unknown
 
     /**
  * @summary Update the quantity of a cart item
  */
-export const useProductCartControllerUpdate = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerUpdate>>, TError,{id: string;data: UpdateProductCartDTO}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCartControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerUpdate>>, TError,{id: string;data: UpdateProductCartDTO}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCartControllerUpdate>>,
         TError,
@@ -6043,14 +6209,16 @@ export const useProductCartControllerUpdate = <TError = AxiosError<unknown>,
  * @summary Get a cart item by ID
  */
 export const productCartControllerGet = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CreateProductCartResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.get(
-      `/product-cart/${id}`,options
-    );
-  }
+      return customInstance<CreateProductCartResponseDTO>(
+      {url: `/product-cart/${id}`, method: 'GET', signal
+    },
+      );
+    }
 
 
 
@@ -6062,16 +6230,16 @@ export const getProductCartControllerGetQueryKey = (id: string,) => {
     }
 
 
-export const getProductCartControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = AxiosError<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getProductCartControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getProductCartControllerGetQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCartControllerGet>>> = ({ signal }) => productCartControllerGet(id, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCartControllerGet>>> = ({ signal }) => productCartControllerGet(id, signal);
 
 
 
@@ -6081,39 +6249,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type ProductCartControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof productCartControllerGet>>>
-export type ProductCartControllerGetQueryError = AxiosError<unknown>
+export type ProductCartControllerGetQueryError = unknown
 
 
-export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = AxiosError<unknown>>(
+export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerGet>>,
           TError,
           Awaited<ReturnType<typeof productCartControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = AxiosError<unknown>>(
+export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerGet>>,
           TError,
           Awaited<ReturnType<typeof productCartControllerGet>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get a cart item by ID
  */
 
-export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = AxiosError<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof productCartControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -6134,28 +6302,30 @@ export function useProductCartControllerGet<TData = Awaited<ReturnType<typeof pr
  * @summary Delete a cart item by ID
  */
 export const productCartControllerDelete = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteProductCartResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product-cart/${id}`,options
-    );
-  }
+      return customInstance<DeleteProductCartResponseDTO>(
+      {url: `/product-cart/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCartControllerDeleteMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCartControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDelete>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDelete>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productCartControllerDelete'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -6163,7 +6333,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCartControllerDelete>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productCartControllerDelete(id,axiosOptions)
+          return  productCartControllerDelete(id,)
         }
 
 
@@ -6175,13 +6345,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCartControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productCartControllerDelete>>>
 
-    export type ProductCartControllerDeleteMutationError = AxiosError<unknown>
+    export type ProductCartControllerDeleteMutationError = unknown
 
     /**
  * @summary Delete a cart item by ID
  */
-export const useProductCartControllerDelete = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDelete>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCartControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDelete>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCartControllerDelete>>,
         TError,
@@ -6195,28 +6365,30 @@ export const useProductCartControllerDelete = <TError = AxiosError<unknown>,
  * @summary Delete a cart items by CART ID
  */
 export const productCartControllerDeleteByCartId = (
-    id: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<DeleteManyProductCartResponseDTO>> => {
+    id: string,
+ signal?: AbortSignal
+) => {
 
 
-    return axios.delete(
-      `/product-cart/cart/${id}`,options
-    );
-  }
+      return customInstance<DeleteManyProductCartResponseDTO>(
+      {url: `/product-cart/cart/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
 
 
 
 
-export const getProductCartControllerDeleteByCartIdMutationOptions = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const getProductCartControllerDeleteByCartIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, TError,{id: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['productCartControllerDeleteByCartId'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }};
 
 
 
@@ -6224,7 +6396,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  productCartControllerDeleteByCartId(id,axiosOptions)
+          return  productCartControllerDeleteByCartId(id,)
         }
 
 
@@ -6236,13 +6408,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type ProductCartControllerDeleteByCartIdMutationResult = NonNullable<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>>
 
-    export type ProductCartControllerDeleteByCartIdMutationError = AxiosError<unknown>
+    export type ProductCartControllerDeleteByCartIdMutationError = unknown
 
     /**
  * @summary Delete a cart items by CART ID
  */
-export const useProductCartControllerDeleteByCartId = <TError = AxiosError<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, TError,{id: string}, TContext>, axios?: AxiosRequestConfig}
+export const useProductCartControllerDeleteByCartId = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productCartControllerDeleteByCartId>>,
         TError,

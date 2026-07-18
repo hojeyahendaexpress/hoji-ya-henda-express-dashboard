@@ -9,6 +9,12 @@ export default defineConfig({
       client: 'react-query',
       mode: 'split',
       httpClient: 'axios',
+      override: {
+        mutator: {
+          path: './src/services/api/custom-instance.ts',
+          name: 'customInstance',
+        },
+      },
     },
   },
   apiSchemas: {
