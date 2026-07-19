@@ -3,7 +3,7 @@ import Image from 'next/image';
 
 export default function Auth() {
   return (
-    <main className='flex items-center justify-between'>
+    <div className='flex items-center justify-between'>
       <div className='w-full max-w-120'>
         <div className='max-w-110 px-8 m-auto'>
           <div className='mb-12'>
@@ -58,6 +58,6 @@ export default function Auth() {
           className='h-full w-full object-cover'
         />
       </div>
-    </main>
+    </div>
   );
 }
