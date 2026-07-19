@@ -5,6 +5,7 @@ import {
   LockPasswordIcon,
   Mail01Icon,
   ViewIcon,
+  ViewOffSlashIcon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useForm } from 'react-hook-form';
@@ -21,6 +22,7 @@ import {
   FormMessage,
 } from '@/components/ui/Form';
 import { Input } from '@/components/ui/Input';
+import { useState } from 'react';
 
 const authSchema = z.object({
   email: z.email('Escreva um email válido'),
@@ -30,6 +32,8 @@ const authSchema = z.object({
 type AuthFormData = z.infer<typeof authSchema>;
 
 export function AuthForm() {
+  const [showPassword, setShowPassword] = useState(false);
+
   const form = useForm<AuthFormData>({
     resolver: zodResolver(authSchema),
     defaultValues: {
@@ -88,13 +92,19 @@ export function AuthForm() {
                     />
                   }
                   rightItem={
-                    <HugeiconsIcon
-                      icon={ViewIcon}
-                      size={24}
-                      color='currentColor'
-                    />
+                    <button
+                      type='button'
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className='flex items-center justify-center'
+                    >
+                      <HugeiconsIcon
+                        icon={showPassword ? ViewOffSlashIcon : ViewIcon}
+                        size={24}
+                        color='currentColor'
+                      />
+                    </button>
                   }
-                  type='password'
+                  type={showPassword ? 'text' : 'password'}
                   placeholder='Escreva a sua senha'
                   {...field}
                 />
