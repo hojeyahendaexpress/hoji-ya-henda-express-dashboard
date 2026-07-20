@@ -21,7 +21,7 @@ export function DashboardNotificationButton({
       type='button'
       onClick={onClick}
       className={cn(
-        'relative flex size-10.5 items-center justify-center rounded-full border border-border bg-input text-icon transition-colors hover:bg-accent hover:text-accent-foreground',
+        'relative flex size-10.5 items-center justify-center rounded-full border border-border bg-input text-icon transition-colors hover:bg-white hover:text-text-secondary',
         className
       )}
     >
