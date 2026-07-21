@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ThemeProvider } from 'next-themes';
 import { Poppins } from 'next/font/google';
 
 import { cn } from '@/lib/utils';
@@ -23,16 +22,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' className={cn('h-full', 'antialiased', poppins.variable)}>
-      <ThemeProvider
-        attribute='class'
-        defaultTheme='light'
-        forcedTheme='light'
-        enableSystem={false}
-        disableTransitionOnChange
-      >
-        <body className='min-h-full flex flex-col'>{children}</body>
-      </ThemeProvider>
+    <html
+      lang='en'
+      className={cn('h-full', 'antialiased', poppins.variable, 'light')}
+      style={{ colorScheme: 'light' }}
+    >
+      <body className='min-h-full flex flex-col'>{children}</body>
     </html>
   );
 }

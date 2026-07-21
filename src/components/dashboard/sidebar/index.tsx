@@ -24,9 +24,10 @@ export default function DashboardSidebar() {
             <Image
               src='/logo.svg'
               alt='logo'
+              loading='eager'
               width={206}
               height={45.00065994262695}
-              className='object-cover'
+              className='object-cover w-auto'
             />
           </div>
         </SidebarHeader>

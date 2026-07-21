@@ -55,7 +55,12 @@ export function Avatar({ src, alt, name, size, className }: AvatarProps) {
   }, [name]);
 
   const showImage = Boolean(src && !imageError);
-
+  const imageSizes = {
+    sm: '32px',
+    md: '42px',
+    lg: '56px',
+    xl: '80px',
+  } as const;
   return (
     <div className={cn(avatarVariants({ size }), className)}>
       {showImage ? (
@@ -64,6 +69,7 @@ export function Avatar({ src, alt, name, size, className }: AvatarProps) {
           alt={alt ?? name ?? 'Avatar'}
           fill
           className='object-cover'
+          sizes={imageSizes[size ?? 'md']}
           onError={() => setImageError(true)}
         />
       ) : initials ? (
