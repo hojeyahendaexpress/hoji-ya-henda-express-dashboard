@@ -15,8 +15,8 @@ const end = { name: 'Taladona', lng: 13.1844, lat: -8.9147 };
 
 interface RouteData {
   coordinates: [number, number][];
-  duration: number; // seconds
-  distance: number; // meters
+  duration: number;
+  distance: number;
 }
 
 export function MapView() {
@@ -65,7 +65,7 @@ export function MapView() {
     });
 
   return (
-    <div className='h-125 w-full relative'>
+    <div className='h-full w-full relative'>
       <Map center={[13.234, -8.838]} zoom={11}>
         {sortedRoutes.map(({ route, index }) => {
           const isSelected = index === selectedIndex;

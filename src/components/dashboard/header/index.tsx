@@ -6,7 +6,7 @@ import DashboardHeaderUserProfile from './user';
 
 export default function HeaderDashboard() {
   return (
-    <header className='bg-white p-4 px-8 flex items-center justify-between'>
+    <header className='bg-white p-4 px-4 flex items-center justify-between'>
       <SearchAreaHeader />
 
       <div className='flex gap-7 items-center'>

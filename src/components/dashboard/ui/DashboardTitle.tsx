@@ -3,5 +3,5 @@ interface DashboardTitleProps {
 }
 
 export default function DashboardTitle({ title }: DashboardTitleProps) {
-  return <h3 className='text-base font-medium'>{title}</h3>;
+  return <h3 className='text-base font-medium my-8'>{title}</h3>;
 }

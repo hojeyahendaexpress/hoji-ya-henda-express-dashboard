@@ -3,9 +3,9 @@ import { MapView } from '@/components/dashboard/map/Map';
 import { DashboardSquare03Icon } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-export default function Map() {
+export default function MapPage() {
   return (
-    <div className='flex gap-2'>
+    <div className='flex  h-full gap-2'>
       <div className='bg-white px-3 py-8 rounded-[18px] min-w-93'>
         <span className='text-text-primary font-medium mb-5.5 block'>Mapa</span>
         <div className='w-full border-b border-border flex items-center gap-5.5'>
