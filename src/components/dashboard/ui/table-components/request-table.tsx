@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   Table,
   TableBody,
@@ -11,54 +9,30 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-import { orders } from '@/data/orders';
 import {
   TableCheckbox,
   TableDateTime,
   TableProductsImages,
   TableStatus,
   TableText,
-} from '.';
-import TableActions from './table-actions';
-import TableAdvancedFilterButton from './table-advanced-filter-button';
-import TableCountLabel from './table-count-label';
-import TableDownloadButton from './table-download-button';
-import DashboardTableHeader from './table-header';
-import TableStatusSelect from './table-status-select';
-import TableTitle from './table-title';
+} from '@/components/dashboard/ui/table-components';
+import TableActions from '@/components/dashboard/ui/table-components/table-actions';
+import TableAdvancedFilterButton from '@/components/dashboard/ui/table-components/table-advanced-filter-button';
+import TableContainer from '@/components/dashboard/ui/table-components/table-container';
+import TableCountLabel from '@/components/dashboard/ui/table-components/table-count-label';
+import TableDownloadButton from '@/components/dashboard/ui/table-components/table-download-button';
+import DashboardTableHeader from '@/components/dashboard/ui/table-components/table-header';
+import { TableFilterSelect } from '@/components/dashboard/ui/table-components/table-status-select';
+import TableTitle from '@/components/dashboard/ui/table-components/table-title';
+import { fakeTableItems } from '@/data/fake-table-items';
+import { orders } from '@/data/orders';
+import useTableSelect from '@/hooks/table/use-table-select';
 
-const items = [
-  { label: 'All Statuses', value: 'all' },
-  { label: 'Pending', value: 'pending' },
-  { label: 'Processing', value: 'processing' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Cancelled', value: 'cancelled' },
-];
 export default function RequestTable() {
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
-
-  const allSelected =
-    orders.length > 0 && orders.every((order) => selected[order.id]);
-
-  function toggleAll(checked: boolean) {
-    const next: Record<string, boolean> = {};
-
-    orders.forEach((order) => {
-      next[order.id] = checked;
-    });
-
-    setSelected(next);
-  }
-
-  function toggleRow(id: string, checked: boolean) {
-    setSelected((prev) => ({
-      ...prev,
-      [id]: checked,
-    }));
-  }
+  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect();
 
   return (
-    <div className='overflow-x-auto rounded-[12px] bg-background'>
+    <TableContainer>
       <DashboardTableHeader
         title={
           <div className='flex items-center gap-2'>
@@ -68,7 +42,14 @@ export default function RequestTable() {
         }
         actions={
           <TableActions>
-            <TableStatusSelect items={items} />
+            <TableFilterSelect
+              placeholder='Filtrar por usuários'
+              items={fakeTableItems}
+            />
+            <TableFilterSelect
+              placeholder='Filtrar por estado'
+              items={fakeTableItems}
+            />
             <TableAdvancedFilterButton />
             <TableDownloadButton />
           </TableActions>
@@ -99,11 +80,13 @@ export default function RequestTable() {
         <TableBody>
           {orders.map((order) => (
             <TableRow key={order.id}>
-              <TableCell>
-                <TableCheckbox
-                  checked={selected[order.id] ?? false}
-                  onCheckedChange={(checked) => toggleRow(order.id, checked)}
-                />
+              <TableCell className='p-0!'>
+                <div className='p-2'>
+                  <TableCheckbox
+                    checked={selected[order.id] ?? false}
+                    onCheckedChange={(checked) => toggleRow(order.id, checked)}
+                  />
+                </div>
               </TableCell>
 
               <TableCell>
@@ -153,6 +136,6 @@ export default function RequestTable() {
           ))}
         </TableBody>
       </Table>
-    </div>
+    </TableContainer>
   );
 }

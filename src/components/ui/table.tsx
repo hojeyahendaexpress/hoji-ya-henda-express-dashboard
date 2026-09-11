@@ -47,7 +47,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
     <tfoot
       data-slot='table-footer'
       className={cn(
-        'border-t bg-muted/50 font-medium [&>tr]:last:border-b-0',
+        'border-t bg-muted/50 font-medium border-[#F0F8FF] [&>tr]:last:border-b-0',
         className
       )}
       {...props}
@@ -86,7 +86,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot='table-cell'
       className={cn(
-        'p-4 align-middle whitespace-nowrap border-r border-[#F0F8FF] last:border-r-0 has-[[role=checkbox]]:pr-0',
+        'p-4 align-middle whitespace-nowrap border-r border-[#eaf5ff] last:border-r-0 has-[[role=checkbox]]:pr-0',
         className
       )}
       {...props}

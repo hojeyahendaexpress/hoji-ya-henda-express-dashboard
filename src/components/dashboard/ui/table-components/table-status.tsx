@@ -2,7 +2,13 @@
 
 import { cn } from '@/lib/utils';
 
-export type OrderStatus = 'pending' | 'delivering' | 'completed' | 'cancelled';
+export type OrderStatus =
+  | 'pending'
+  | 'delivering'
+  | 'completed'
+  | 'cancelled'
+  | 'active'
+  | 'inactive';
 
 interface StatusConfig {
   label: string;
@@ -25,6 +31,16 @@ const STATUS_MAP: Record<OrderStatus, StatusConfig> = {
     label: 'Concluído',
     dot: 'bg-[#0AD08B]',
     badge: 'bg-[#DFF7E4] text-[#00C853]',
+  },
+  active: {
+    label: 'Ativo',
+    dot: 'bg-[#0AD08B]',
+    badge: 'bg-[#DFF7E4] text-[#00C853]',
+  },
+  inactive: {
+    label: 'Inative',
+    dot: 'bg-[#FFC609]',
+    badge: 'bg-[#FFF3D2] text-[#FFC609]',
   },
   cancelled: {
     label: 'Cancelado',

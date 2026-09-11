@@ -1,4 +1,4 @@
-import { OrderStatus } from '@/components/dashboard/ui/tableComponents';
+import { OrderStatus } from '@/components/dashboard/ui/table-components';
 
 export interface Order {
   id: string;
@@ -107,3 +107,5 @@ export const orders: Order[] = [
     status: 'completed',
   },
 ];
+
+

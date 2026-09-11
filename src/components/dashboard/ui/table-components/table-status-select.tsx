@@ -14,13 +14,17 @@ type Item = {
 
 type TableStatusSelectProps = {
   items: Item[];
+  placeholder?: string;
 };
 
-export default function TableStatusSelect({ items }: TableStatusSelectProps) {
+export function TableFilterSelect({
+  items,
+  placeholder = 'Sem placeholder',
+}: TableStatusSelectProps) {
   return (
     <Select items={items}>
       <SelectTrigger className='w-45'>
-        <SelectValue placeholder='Estado' />
+        <SelectValue placeholder={placeholder} />
       </SelectTrigger>
 
       <SelectContent alignItemWithTrigger={false}>

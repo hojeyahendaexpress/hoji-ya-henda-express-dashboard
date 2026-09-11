@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Avatar } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
-const productImagesVariants = cva('', {
+export const productImagesVariants = cva('', {
   variants: {
     size: {
       sm: 'h-7 w-7',
