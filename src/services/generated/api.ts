@@ -26,6 +26,9 @@ import type {
 
 import type {
   AddressResponseDTO,
+  AdminForgotPasswordDTO,
+  AdminLoginDTO,
+  AdminResetPasswordDTO,
   BannerControllerCreateBody,
   BannerControllerFindParams,
   BannerControllerUpdateBody,
@@ -34,12 +37,15 @@ import type {
   ConfirmOtpToResetPasswordDTO,
   ConfirmOtpToResetPasswordResponseDTO,
   CreateAddressDTO,
+  CreateAdminDTO,
   CreateBannerResponseDTO,
   CreateCartResponseDTO,
   CreateCategoryAttributeTypeDTO,
   CreateCategoryAttributeTypeResponseDTO,
   CreateOpeningHoursDTO,
   CreateOpeningHoursResponseDTO,
+  CreatePaymentDTO,
+  CreatePaymentResponseDTO,
   CreateProductCartDTO,
   CreateProductCartResponseDTO,
   CreateProductFileDTO,
@@ -56,10 +62,12 @@ import type {
   DeleteProductCategoryResponseDTO,
   DeleteProductResponseDTO,
   DeleteStoreResponseDTO,
+  DeliveryControllerFindAllParams,
   FavoriteControllerGetParams,
   FavoriteListResponseDTO,
   FindBannerResponseDTO,
   FindCartResponseDTO,
+  FindDeliveryResponseDTO,
   FindOpeningHoursResponseDTO,
   FindProductCartResponseDTO,
   FindProductCategoriesResponseDTO,
@@ -68,6 +76,7 @@ import type {
   ForgotPasswordDTO,
   ForgotPasswordResponseDTO,
   GetBannerByIdResponseDTO,
+  GetDeliveryDetailsResponseDTO,
   GetOpeningHoursByIdResponseDTO,
   GetProductDetailsResponseDTO,
   GetStoreByIdResponseDTO,
@@ -75,6 +84,9 @@ import type {
   LoginAuthResponseDTO,
   LoginDTO,
   OpeningHourControllerFindParams,
+  PaymentMethodControllerCreateBody,
+  PaymentMethodControllerFindParams,
+  PaymentMethodControllerUpdateBody,
   ProductCartControllerFindParams,
   ProductCategoryControllerCreateBody,
   ProductCategoryControllerFindCategoriesParams,
@@ -90,6 +102,7 @@ import type {
   ProfileControllerUpdateBody,
   QueryCategoryAttributeTypeResponseDTO,
   RecoverStoreResponseDTO,
+  RefreshTokenDTO,
   RegisterAuthResponseDTO,
   ReorderProductFilesDTO,
   ResendOtpDTO,
@@ -116,6 +129,7 @@ import type {
   UpdateStoreResponseDTO,
   UseProfileResponseDTO,
   UserControllerFindOneParams,
+  VerifyEmailDTO,
   VerifyPhoneNumberDTO,
   VerifyPhoneResponseDTO
 } from './model';
@@ -752,6 +766,461 @@ export const useAuthControllerConfirmOtpToResetPassword = <TError = unknown,
         TContext
       > => {
       return useMutation(getAuthControllerConfirmOtpToResetPasswordMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Refresh Token
+ */
+export const authControllerRefreshToken = (
+    refreshTokenDTO: RefreshTokenDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/refresh-token`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: refreshTokenDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerRefreshTokenMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,{data: RefreshTokenDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,{data: RefreshTokenDTO}, TContext> => {
+
+const mutationKey = ['authControllerRefreshToken'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerRefreshToken>>, {data: RefreshTokenDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerRefreshToken(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerRefreshTokenMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerRefreshToken>>>
+    export type AuthControllerRefreshTokenMutationBody = RefreshTokenDTO
+    export type AuthControllerRefreshTokenMutationError = unknown
+
+    /**
+ * @summary Refresh Token
+ */
+export const useAuthControllerRefreshToken = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,{data: RefreshTokenDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerRefreshToken>>,
+        TError,
+        {data: RefreshTokenDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerRefreshTokenMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Logout
+ */
+export const authControllerLogout = (
+    refreshTokenDTO: RefreshTokenDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/logout`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: refreshTokenDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerLogoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogout>>, TError,{data: RefreshTokenDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerLogout>>, TError,{data: RefreshTokenDTO}, TContext> => {
+
+const mutationKey = ['authControllerLogout'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerLogout>>, {data: RefreshTokenDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerLogout(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerLogout>>>
+    export type AuthControllerLogoutMutationBody = RefreshTokenDTO
+    export type AuthControllerLogoutMutationError = unknown
+
+    /**
+ * @summary Logout
+ */
+export const useAuthControllerLogout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerLogout>>, TError,{data: RefreshTokenDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerLogout>>,
+        TError,
+        {data: RefreshTokenDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerLogoutMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Admin Register
+ */
+export const authControllerAdminRegister = (
+    createAdminDTO: CreateAdminDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<RegisterAuthResponseDTO>(
+      {url: `/admin-register`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAdminDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerAdminRegisterMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminRegister>>, TError,{data: CreateAdminDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminRegister>>, TError,{data: CreateAdminDTO}, TContext> => {
+
+const mutationKey = ['authControllerAdminRegister'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerAdminRegister>>, {data: CreateAdminDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerAdminRegister(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerAdminRegisterMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerAdminRegister>>>
+    export type AuthControllerAdminRegisterMutationBody = CreateAdminDTO
+    export type AuthControllerAdminRegisterMutationError = unknown
+
+    /**
+ * @summary Admin Register
+ */
+export const useAuthControllerAdminRegister = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminRegister>>, TError,{data: CreateAdminDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerAdminRegister>>,
+        TError,
+        {data: CreateAdminDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerAdminRegisterMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Admin Login
+ */
+export const authControllerAdminLogin = (
+    adminLoginDTO: AdminLoginDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<LoginAuthResponseDTO>(
+      {url: `/admin-login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminLoginDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerAdminLoginMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminLogin>>, TError,{data: AdminLoginDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminLogin>>, TError,{data: AdminLoginDTO}, TContext> => {
+
+const mutationKey = ['authControllerAdminLogin'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerAdminLogin>>, {data: AdminLoginDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerAdminLogin(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerAdminLoginMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerAdminLogin>>>
+    export type AuthControllerAdminLoginMutationBody = AdminLoginDTO
+    export type AuthControllerAdminLoginMutationError = unknown
+
+    /**
+ * @summary Admin Login
+ */
+export const useAuthControllerAdminLogin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminLogin>>, TError,{data: AdminLoginDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerAdminLogin>>,
+        TError,
+        {data: AdminLoginDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerAdminLoginMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Admin verify account
+ */
+export const authControllerVerifyEmail = (
+    verifyEmailDTO: VerifyEmailDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<VerifyPhoneResponseDTO>(
+      {url: `/admin-verify-account`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: verifyEmailDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerVerifyEmailMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyEmail>>, TError,{data: VerifyEmailDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyEmail>>, TError,{data: VerifyEmailDTO}, TContext> => {
+
+const mutationKey = ['authControllerVerifyEmail'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerVerifyEmail>>, {data: VerifyEmailDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerVerifyEmail(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerVerifyEmailMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerVerifyEmail>>>
+    export type AuthControllerVerifyEmailMutationBody = VerifyEmailDTO
+    export type AuthControllerVerifyEmailMutationError = unknown
+
+    /**
+ * @summary Admin verify account
+ */
+export const useAuthControllerVerifyEmail = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerVerifyEmail>>, TError,{data: VerifyEmailDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerVerifyEmail>>,
+        TError,
+        {data: VerifyEmailDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerVerifyEmailMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Admin Forgot password
+ */
+export const authControllerAdminForgotPassword = (
+    adminForgotPasswordDTO: AdminForgotPasswordDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ForgotPasswordResponseDTO>(
+      {url: `/admin-forgot-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminForgotPasswordDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerAdminForgotPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminForgotPassword>>, TError,{data: AdminForgotPasswordDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminForgotPassword>>, TError,{data: AdminForgotPasswordDTO}, TContext> => {
+
+const mutationKey = ['authControllerAdminForgotPassword'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerAdminForgotPassword>>, {data: AdminForgotPasswordDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerAdminForgotPassword(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerAdminForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerAdminForgotPassword>>>
+    export type AuthControllerAdminForgotPasswordMutationBody = AdminForgotPasswordDTO
+    export type AuthControllerAdminForgotPasswordMutationError = unknown
+
+    /**
+ * @summary Admin Forgot password
+ */
+export const useAuthControllerAdminForgotPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminForgotPassword>>, TError,{data: AdminForgotPasswordDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerAdminForgotPassword>>,
+        TError,
+        {data: AdminForgotPasswordDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerAdminForgotPasswordMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Admin Reset password
+ */
+export const authControllerAdminResetPassword = (
+    adminResetPasswordDTO: AdminResetPasswordDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ResetPasswordResponseDTO>(
+      {url: `/admin-reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminResetPasswordDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerAdminResetPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminResetPassword>>, TError,{data: AdminResetPasswordDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminResetPassword>>, TError,{data: AdminResetPasswordDTO}, TContext> => {
+
+const mutationKey = ['authControllerAdminResetPassword'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerAdminResetPassword>>, {data: AdminResetPasswordDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerAdminResetPassword(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerAdminResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerAdminResetPassword>>>
+    export type AuthControllerAdminResetPasswordMutationBody = AdminResetPasswordDTO
+    export type AuthControllerAdminResetPasswordMutationError = unknown
+
+    /**
+ * @summary Admin Reset password
+ */
+export const useAuthControllerAdminResetPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerAdminResetPassword>>, TError,{data: AdminResetPasswordDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerAdminResetPassword>>,
+        TError,
+        {data: AdminResetPasswordDTO},
+        TContext
+      > => {
+      return useMutation(getAuthControllerAdminResetPasswordMutationOptions(options), queryClient);
     }
 
 /**
@@ -6049,7 +6518,7 @@ export const useProductCartControllerSave = <TError = unknown,
  * @summary Search cart items using filters
  */
 export const productCartControllerFind = (
-    params: ProductCartControllerFindParams,
+    params?: ProductCartControllerFindParams,
  signal?: AbortSignal
 ) => {
 
@@ -6071,7 +6540,7 @@ export const getProductCartControllerFindQueryKey = (params?: ProductCartControl
     }
 
 
-export const getProductCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
+export const getProductCartControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(params?: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -6094,7 +6563,7 @@ export type ProductCartControllerFindQueryError = unknown
 
 
 export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
- params: ProductCartControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
+ params: undefined |  ProductCartControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerFind>>,
           TError,
@@ -6104,7 +6573,7 @@ export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof p
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
- params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
+ params?: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof productCartControllerFind>>,
           TError,
@@ -6114,7 +6583,7 @@ export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof p
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
- params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
+ params?: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -6122,7 +6591,7 @@ export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof p
  */
 
 export function useProductCartControllerFind<TData = Awaited<ReturnType<typeof productCartControllerFind>>, TError = unknown>(
- params: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
+ params?: ProductCartControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCartControllerFind>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -6423,4 +6892,710 @@ export const useProductCartControllerDeleteByCartId = <TError = unknown,
       > => {
       return useMutation(getProductCartControllerDeleteByCartIdMutationOptions(options), queryClient);
     }
+
+export const paymentMethodControllerCreate = (
+    paymentMethodControllerCreateBody: PaymentMethodControllerCreateBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, paymentMethodControllerCreateBody.name);
+if(paymentMethodControllerCreateBody.file !== undefined) {
+ formData.append(`file`, paymentMethodControllerCreateBody.file);
+ }
+
+      return customInstance<void>(
+      {url: `/payment-method`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentMethodControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerCreate>>, TError,{data: PaymentMethodControllerCreateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerCreate>>, TError,{data: PaymentMethodControllerCreateBody}, TContext> => {
+
+const mutationKey = ['paymentMethodControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentMethodControllerCreate>>, {data: PaymentMethodControllerCreateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  paymentMethodControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentMethodControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof paymentMethodControllerCreate>>>
+    export type PaymentMethodControllerCreateMutationBody = PaymentMethodControllerCreateBody
+    export type PaymentMethodControllerCreateMutationError = unknown
+
+    export const usePaymentMethodControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerCreate>>, TError,{data: PaymentMethodControllerCreateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentMethodControllerCreate>>,
+        TError,
+        {data: PaymentMethodControllerCreateBody},
+        TContext
+      > => {
+      return useMutation(getPaymentMethodControllerCreateMutationOptions(options), queryClient);
+    }
+
+export const paymentMethodControllerFind = (
+    params?: PaymentMethodControllerFindParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/payment-method`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentMethodControllerFindQueryKey = (params?: PaymentMethodControllerFindParams,) => {
+    return [
+    `/payment-method`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getPaymentMethodControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError = unknown>(params?: PaymentMethodControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPaymentMethodControllerFindQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof paymentMethodControllerFind>>> = ({ signal }) => paymentMethodControllerFind(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PaymentMethodControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof paymentMethodControllerFind>>>
+export type PaymentMethodControllerFindQueryError = unknown
+
+
+export function usePaymentMethodControllerFind<TData = Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError = unknown>(
+ params: undefined |  PaymentMethodControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentMethodControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof paymentMethodControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentMethodControllerFind<TData = Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError = unknown>(
+ params?: PaymentMethodControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentMethodControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof paymentMethodControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentMethodControllerFind<TData = Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError = unknown>(
+ params?: PaymentMethodControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePaymentMethodControllerFind<TData = Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError = unknown>(
+ params?: PaymentMethodControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPaymentMethodControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const paymentMethodControllerUpdate = (
+    id: string,
+    paymentMethodControllerUpdateBody: PaymentMethodControllerUpdateBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, paymentMethodControllerUpdateBody.name);
+if(paymentMethodControllerUpdateBody.file !== undefined) {
+ formData.append(`file`, paymentMethodControllerUpdateBody.file);
+ }
+
+      return customInstance<void>(
+      {url: `/payment-method/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentMethodControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerUpdate>>, TError,{id: string;data: PaymentMethodControllerUpdateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerUpdate>>, TError,{id: string;data: PaymentMethodControllerUpdateBody}, TContext> => {
+
+const mutationKey = ['paymentMethodControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentMethodControllerUpdate>>, {id: string;data: PaymentMethodControllerUpdateBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  paymentMethodControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentMethodControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof paymentMethodControllerUpdate>>>
+    export type PaymentMethodControllerUpdateMutationBody = PaymentMethodControllerUpdateBody
+    export type PaymentMethodControllerUpdateMutationError = unknown
+
+    export const usePaymentMethodControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerUpdate>>, TError,{id: string;data: PaymentMethodControllerUpdateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentMethodControllerUpdate>>,
+        TError,
+        {id: string;data: PaymentMethodControllerUpdateBody},
+        TContext
+      > => {
+      return useMutation(getPaymentMethodControllerUpdateMutationOptions(options), queryClient);
+    }
+
+export const paymentMethodControllerGet = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/payment-method/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentMethodControllerGetQueryKey = (id: string,) => {
+    return [
+    `/payment-method/${id}`
+    ] as const;
+    }
+
+
+export const getPaymentMethodControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPaymentMethodControllerGetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof paymentMethodControllerGet>>> = ({ signal }) => paymentMethodControllerGet(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PaymentMethodControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof paymentMethodControllerGet>>>
+export type PaymentMethodControllerGetQueryError = unknown
+
+
+export function usePaymentMethodControllerGet<TData = Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentMethodControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof paymentMethodControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentMethodControllerGet<TData = Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof paymentMethodControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof paymentMethodControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePaymentMethodControllerGet<TData = Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function usePaymentMethodControllerGet<TData = Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentMethodControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPaymentMethodControllerGetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const paymentMethodControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/payment-method/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentMethodControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerDelete>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerDelete>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['paymentMethodControllerDelete'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentMethodControllerDelete>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  paymentMethodControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentMethodControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof paymentMethodControllerDelete>>>
+
+    export type PaymentMethodControllerDeleteMutationError = unknown
+
+    export const usePaymentMethodControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentMethodControllerDelete>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentMethodControllerDelete>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getPaymentMethodControllerDeleteMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Pay cart
+ */
+export const paymentControllerCreate = (
+    createPaymentDTO: CreatePaymentDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<CreatePaymentResponseDTO>(
+      {url: `/payment`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createPaymentDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getPaymentControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentControllerCreate>>, TError,{data: CreatePaymentDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof paymentControllerCreate>>, TError,{data: CreatePaymentDTO}, TContext> => {
+
+const mutationKey = ['paymentControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentControllerCreate>>, {data: CreatePaymentDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  paymentControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof paymentControllerCreate>>>
+    export type PaymentControllerCreateMutationBody = CreatePaymentDTO
+    export type PaymentControllerCreateMutationError = unknown
+
+    /**
+ * @summary Pay cart
+ */
+export const usePaymentControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentControllerCreate>>, TError,{data: CreatePaymentDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentControllerCreate>>,
+        TError,
+        {data: CreatePaymentDTO},
+        TContext
+      > => {
+      return useMutation(getPaymentControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get a delivery by its identifier
+ */
+export const deliveryControllerGet = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/delivery/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getDeliveryControllerGetQueryKey = (id: string,) => {
+    return [
+    `/delivery/${id}`
+    ] as const;
+    }
+
+
+export const getDeliveryControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof deliveryControllerGet>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDeliveryControllerGetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof deliveryControllerGet>>> = ({ signal }) => deliveryControllerGet(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeliveryControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof deliveryControllerGet>>>
+export type DeliveryControllerGetQueryError = unknown
+
+
+export function useDeliveryControllerGet<TData = Awaited<ReturnType<typeof deliveryControllerGet>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerGet<TData = Awaited<ReturnType<typeof deliveryControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerGet<TData = Awaited<ReturnType<typeof deliveryControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a delivery by its identifier
+ */
+
+export function useDeliveryControllerGet<TData = Awaited<ReturnType<typeof deliveryControllerGet>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDeliveryControllerGetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get complete delivery details by identifier
+ */
+export const deliveryControllerGetDetails = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetDeliveryDetailsResponseDTO>(
+      {url: `/delivery/${id}/details`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getDeliveryControllerGetDetailsQueryKey = (id: string,) => {
+    return [
+    `/delivery/${id}/details`
+    ] as const;
+    }
+
+
+export const getDeliveryControllerGetDetailsQueryOptions = <TData = Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDeliveryControllerGetDetailsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof deliveryControllerGetDetails>>> = ({ signal }) => deliveryControllerGetDetails(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeliveryControllerGetDetailsQueryResult = NonNullable<Awaited<ReturnType<typeof deliveryControllerGetDetails>>>
+export type DeliveryControllerGetDetailsQueryError = unknown
+
+
+export function useDeliveryControllerGetDetails<TData = Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerGetDetails>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerGetDetails>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerGetDetails<TData = Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerGetDetails>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerGetDetails>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerGetDetails<TData = Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get complete delivery details by identifier
+ */
+
+export function useDeliveryControllerGetDetails<TData = Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerGetDetails>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDeliveryControllerGetDetailsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Retrieve deliveries with filters and pagination
+ */
+export const deliveryControllerFindAll = (
+    params?: DeliveryControllerFindAllParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<FindDeliveryResponseDTO>(
+      {url: `/delivery`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getDeliveryControllerFindAllQueryKey = (params?: DeliveryControllerFindAllParams,) => {
+    return [
+    `/delivery`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getDeliveryControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError = unknown>(params?: DeliveryControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDeliveryControllerFindAllQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof deliveryControllerFindAll>>> = ({ signal }) => deliveryControllerFindAll(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeliveryControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof deliveryControllerFindAll>>>
+export type DeliveryControllerFindAllQueryError = unknown
+
+
+export function useDeliveryControllerFindAll<TData = Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError = unknown>(
+ params: undefined |  DeliveryControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerFindAll<TData = Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError = unknown>(
+ params?: DeliveryControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliveryControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof deliveryControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDeliveryControllerFindAll<TData = Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError = unknown>(
+ params?: DeliveryControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Retrieve deliveries with filters and pagination
+ */
+
+export function useDeliveryControllerFindAll<TData = Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError = unknown>(
+ params?: DeliveryControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof deliveryControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDeliveryControllerFindAllQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

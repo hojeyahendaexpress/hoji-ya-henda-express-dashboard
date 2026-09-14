@@ -9,12 +9,13 @@ export default function DashboardLayout({
 }>) {
   return (
     <SidebarProvider>
-      <div className='flex min-h-dvh w-dwh bg-secondary-background'>
+      <div className='flex min-h-dvh w-full bg-secondary-background'>
         <DashboardSidebar />
 
-        <div className='flex flex-1 flex-col'>
+        <div className='flex min-w-0 flex-1 flex-col'>
           <HeaderDashboard />
-          <main className='flex-1 p-5'>{children}</main>
+
+          <main className='min-w-0 flex-1 p-5'>{children}</main>
         </div>
       </div>
     </SidebarProvider>

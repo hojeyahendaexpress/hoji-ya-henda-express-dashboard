@@ -1,4 +1,5 @@
 import {
+  ArrowBigDownDashIcon,
   ArrowBigUpDashIcon,
   Wallet02Icon,
 } from '@hugeicons-pro/core-solid-rounded';
@@ -12,73 +13,91 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { IconSvgObject } from '@/types/icons';
 
 interface DashboardStatCardProps {
   icon?: IconSvgObject;
   title: string;
-}
-
-interface DashboardStatCardProps {
-  icon?: IconSvgObject;
-  title: string;
+  value: string;
+  percentage: string;
+  isIncrease: boolean;
+  comparisonText?: string;
+  period?: string;
 }
 
 export default function DashboardStatCard({
   icon = Wallet02Icon,
-  title = 'Sem titulo',
+  title,
+  value,
+  percentage,
+  isIncrease,
+  comparisonText = 'Em relação a semana passada',
+  period = 'Últimos 10 dias',
 }: DashboardStatCardProps) {
+  const indicatorColor = isIncrease ? 'bg-[#00FF66]' : 'bg-[#FF0004]';
+  const IndicatorIcon = isIncrease ? ArrowBigUpDashIcon : ArrowBigDownDashIcon;
+
   return (
-    <div className='bg-white rounded-[8px] py-3 px-2 border border-border'>
+    <div className='rounded-[8px] border border-border bg-white px-2 py-3'>
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-3'>
-          <div className='rounded-full border border-border text-icon p-2 bg-[#F7F7FF]'>
+          <div className='rounded-full border border-border bg-[#F7F7FF] p-2 text-icon'>
             <HugeiconsIcon icon={icon} size={24} color='currentColor' />
           </div>
-          <h3 className='text-text-primary font-medium'>{title}</h3>
-        </div>
-        <div>
-          <Select>
-            <SelectTrigger className='w-35 border-none bg-transparent! text-text-secondary hidden'>
-              <SelectValue placeholder='Últimos 10 dias' />
-            </SelectTrigger>
 
-            <SelectContent alignItemWithTrigger={false}>
-              <SelectGroup>
-                <SelectItem key={'sans'} value={'Sans-serif'}>
-                  Últimos 8 dias
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <h3 className='font-medium text-text-primary'>{title}</h3>
         </div>
+
+        <Select>
+          <SelectTrigger className='hidden w-35 border-none bg-transparent! text-text-secondary'>
+            <SelectValue placeholder={period} />
+          </SelectTrigger>
+
+          <SelectContent alignItemWithTrigger={false}>
+            <SelectGroup>
+              <SelectItem value='8-days'>Últimos 8 dias</SelectItem>
+              <SelectItem value='10-days'>Últimos 10 dias</SelectItem>
+              <SelectItem value='30-days'>Últimos 30 dias</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
 
-      <span className='text-[22px] font-semibold text-text-primary my-3 block'>
-        340.465 Kz
+      <span className='my-3 block text-[22px] font-semibold text-text-primary'>
+        {value}
       </span>
+
       <div className='flex items-center justify-between gap-2'>
-        <p className='text-text-secondary font-medium text-xs'>
-          Em relação a semana passada
+        <p className='text-xs font-medium text-text-secondary'>
+          {comparisonText}
         </p>
-        <div className='relative shadow-sm rounded-full'>
-          <div className='text-transparent relative top-0 right-0  flex items-center gap-0.5 rounded-full py-0.5 px-2 '>
+
+        <div className='relative rounded-full shadow-sm'>
+          <div className='flex items-center gap-0.5 rounded-full px-2 py-0.5 text-transparent'>
             <HugeiconsIcon
-              icon={ArrowBigUpDashIcon}
+              icon={IndicatorIcon}
               size={18}
               color='currentColor'
-              className='opacity-0'
             />
-            <span className='font-bold opacity-0'>48%</span>
-            <div className='absolute w-14 h-4 top-1 rounded-full bg-[#00FF66]'></div>
+
+            <span className='font-bold'>{percentage}</span>
+            <div
+              className={cn(
+                'absolute w-14 h-4 top-1 rounded-full',
+                indicatorColor
+              )}
+            ></div>
           </div>
-          <div className='text-white top-0  right-0 absolute bg-transparent backdrop-blur-sm   flex items-center gap-0.5 rounded-full py-0.5 px-2 '>
+
+          <div className='absolute right-0 top-0 flex items-center gap-0.5 rounded-full bg-transparent px-2 py-0.5 text-white backdrop-blur-sm'>
             <HugeiconsIcon
-              icon={ArrowBigUpDashIcon}
+              icon={IndicatorIcon}
               size={18}
               color='currentColor'
             />
-            <span className='font-bold'>48%</span>
+
+            <span className='font-bold'>{percentage}</span>
           </div>
         </div>
       </div>

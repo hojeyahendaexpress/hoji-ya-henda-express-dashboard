@@ -15,5 +15,13 @@ export interface FindProductCartResponseDTO {
   totalPages: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
+  /** Value of the IVA tax applied to the purchase */
+  IVA: number;
+  /** Delivery fee charged for the purchase */
+  deliveryFee: number;
+  /** Total price of all products in the cart */
+  totalProductsPrice: number;
+  /** Final purchase price including products, taxes, and fees */
+  totalPrice: number;
   productCarts: ProductCartResponseDTO[];
 }

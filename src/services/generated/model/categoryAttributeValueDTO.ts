@@ -7,6 +7,7 @@
  */
 
 export interface CategoryAttributeValueDTO {
+  id: string;
   /** @nullable */
   value: string | null;
   /** @nullable */

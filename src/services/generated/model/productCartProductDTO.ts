@@ -12,5 +12,6 @@ export interface ProductCartProductDTO {
   name: string;
   price: string;
   imageUrl: string;
+  parentId: string;
   attributes: ProductCartProductAttributeDTO[];
 }

@@ -41,6 +41,9 @@ export const AuthControllerRegisterResponse = zod.object({
   "email": zod.looseObject({
 
 }).nullable(),
+  "temporaryPassword": zod.looseObject({
+
+}).nullable(),
   "profile": zod.object({
   "id": zod.string(),
   "avatarUrl": zod.looseObject({
@@ -77,6 +80,9 @@ export const AuthControllerLoginResponse = zod.object({
   "phoneNumber": zod.string(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
+
+}).nullable(),
+  "temporaryPassword": zod.looseObject({
 
 }).nullable(),
   "profile": zod.object({
@@ -157,6 +163,9 @@ export const AuthControllerVerifyPhoneNumberResponse = zod.object({
   "email": zod.looseObject({
 
 }).nullable(),
+  "temporaryPassword": zod.looseObject({
+
+}).nullable(),
   "profile": zod.object({
   "id": zod.string(),
   "avatarUrl": zod.looseObject({
@@ -200,6 +209,176 @@ export const AuthControllerConfirmOtpToResetPasswordBody = zod.object({
 
 export const AuthControllerConfirmOtpToResetPasswordResponse = zod.object({
   "resetToken": zod.string()
+})
+
+
+/**
+ * @summary Refresh Token
+ */
+export const AuthControllerRefreshTokenBody = zod.looseObject({
+
+})
+
+export const AuthControllerRefreshTokenResponse = zod.void()
+
+
+/**
+ * @summary Logout
+ */
+export const AuthControllerLogoutBody = zod.looseObject({
+
+})
+
+export const AuthControllerLogoutResponse = zod.void()
+
+
+/**
+ * @summary Admin Register
+ */
+export const AuthControllerAdminRegisterBody = zod.object({
+  "name": zod.string().describe('User full name'),
+  "email": zod.string().describe('User email'),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN'])
+})
+
+export const AuthControllerAdminRegisterResponse = zod.object({
+  "message": zod.string(),
+  "user": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "phoneNumber": zod.string(),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
+  "email": zod.looseObject({
+
+}).nullable(),
+  "temporaryPassword": zod.looseObject({
+
+}).nullable(),
+  "profile": zod.object({
+  "id": zod.string(),
+  "avatarUrl": zod.looseObject({
+
+}).nullable(),
+  "bio": zod.looseObject({
+
+}).nullable(),
+  "rating": zod.number(),
+  "totalRatings": zod.number(),
+  "isOnline": zod.boolean(),
+  "lastSeenAt": zod.iso.datetime({"offset":true}),
+  "userId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+})
+})
+
+
+/**
+ * @summary Admin Login
+ */
+export const AuthControllerAdminLoginBody = zod.object({
+  "email": zod.string().describe('User email'),
+  "password": zod.string().describe('User password')
+})
+
+export const AuthControllerAdminLoginResponse = zod.object({
+  "accessToken": zod.string(),
+  "user": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "phoneNumber": zod.string(),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
+  "email": zod.looseObject({
+
+}).nullable(),
+  "temporaryPassword": zod.looseObject({
+
+}).nullable(),
+  "profile": zod.object({
+  "id": zod.string(),
+  "avatarUrl": zod.looseObject({
+
+}).nullable(),
+  "bio": zod.looseObject({
+
+}).nullable(),
+  "rating": zod.number(),
+  "totalRatings": zod.number(),
+  "isOnline": zod.boolean(),
+  "lastSeenAt": zod.iso.datetime({"offset":true}),
+  "userId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+})
+})
+
+
+/**
+ * @summary Admin verify account
+ */
+export const AuthControllerVerifyEmailBody = zod.object({
+  "email": zod.string().describe('User email'),
+  "otpCode": zod.string().describe('OTP code sent from the user mobile phone.')
+})
+
+export const AuthControllerVerifyEmailResponse = zod.object({
+  "message": zod.string(),
+  "accessToken": zod.string(),
+  "user": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "phoneNumber": zod.string(),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
+  "email": zod.looseObject({
+
+}).nullable(),
+  "temporaryPassword": zod.looseObject({
+
+}).nullable(),
+  "profile": zod.object({
+  "id": zod.string(),
+  "avatarUrl": zod.looseObject({
+
+}).nullable(),
+  "bio": zod.looseObject({
+
+}).nullable(),
+  "rating": zod.number(),
+  "totalRatings": zod.number(),
+  "isOnline": zod.boolean(),
+  "lastSeenAt": zod.iso.datetime({"offset":true}),
+  "userId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+})
+})
+
+
+/**
+ * @summary Admin Forgot password
+ */
+export const AuthControllerAdminForgotPasswordBody = zod.object({
+  "email": zod.string().describe('User email')
+})
+
+export const AuthControllerAdminForgotPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Admin Reset password
+ */
+export const AuthControllerAdminResetPasswordBody = zod.object({
+  "email": zod.string().describe('User email'),
+  "otpCode": zod.string().describe('OTP code sent from the user mobile phone.')
+})
+
+export const AuthControllerAdminResetPasswordResponse = zod.object({
+  "message": zod.string()
 })
 
 
@@ -1362,6 +1541,7 @@ export const ProductControllerGetByDetailsResponse = zod.object({
   "name": zod.string(),
   "label": zod.string(),
   "values": zod.array(zod.object({
+  "id": zod.string(),
   "value": zod.string().nullable(),
   "imageUrl": zod.string().nullable(),
   "variantId": zod.string().nullable()
@@ -1967,7 +2147,7 @@ export const AddressControllerDeleteResponse = zod.object({
 export const CartControllerSaveBody = zod.object({
   "productVariantId": zod.string().describe('ID of the product variant to be added to the cart.'),
   "qtd": zod.number().describe('Quantity of the product variant to be added to the cart.'),
-  "size": zod.string().describe('ID of the selected product size.')
+  "selectedAttributes": zod.array(zod.string()).optional().describe('IDs of the selected product attributes.')
 })
 
 export const CartControllerSaveResponse = zod.object({
@@ -2080,7 +2260,7 @@ export const ProductCartControllerSaveBody = zod.object({
   "productVariantId": zod.string().describe('ID of the product variant to be added to the cart.'),
   "cartId": zod.string().describe('ID of the cart where the product will be added.'),
   "qtd": zod.number().describe('Quantity of the product variant to be added to the cart.'),
-  "size": zod.string().describe('ID of the selected product size.')
+  "selectedAttributes": zod.array(zod.string()).optional().describe('IDs of the selected product attributes.')
 })
 
 export const ProductCartControllerSaveResponse = zod.object({
@@ -2102,8 +2282,8 @@ export const productCartControllerFindQueryLimitDefault = 20;
 export const ProductCartControllerFindQueryParams = zod.object({
   "page": zod.number().default(productCartControllerFindQueryPageDefault).describe('Page number for pagination.'),
   "limit": zod.number().default(productCartControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "cartId": zod.string().describe('ID of the cart where the product will be added.'),
-  "qtd": zod.number().describe('Quantity of the product variant to be added to the cart.')
+  "cartId": zod.string().optional().describe('ID of the cart where the product will be added.'),
+  "qtd": zod.number().optional().describe('Quantity of the product variant to be added to the cart.')
 })
 
 export const ProductCartControllerFindResponse = zod.object({
@@ -2114,6 +2294,10 @@ export const ProductCartControllerFindResponse = zod.object({
   "totalPages": zod.number(),
   "hasNextPage": zod.boolean(),
   "hasPreviousPage": zod.boolean(),
+  "IVA": zod.number().describe('Value of the IVA tax applied to the purchase'),
+  "deliveryFee": zod.number().describe('Delivery fee charged for the purchase'),
+  "totalProductsPrice": zod.number().describe('Total price of all products in the cart'),
+  "totalPrice": zod.number().describe('Final purchase price including products, taxes, and fees'),
   "productCarts": zod.array(zod.object({
   "id": zod.string(),
   "qtd": zod.number(),
@@ -2123,8 +2307,10 @@ export const ProductCartControllerFindResponse = zod.object({
   "name": zod.string(),
   "price": zod.string(),
   "imageUrl": zod.string(),
+  "parentId": zod.string(),
   "attributes": zod.array(zod.object({
   "name": zod.string(),
+  "label": zod.string(),
   "value": zod.string()
 }))
 })
@@ -2191,6 +2377,193 @@ export const ProductCartControllerDeleteByCartIdParams = zod.object({
 
 export const ProductCartControllerDeleteByCartIdResponse = zod.object({
   "message": zod.string()
+})
+
+
+export const PaymentMethodControllerCreateBody = zod.object({
+  "name": zod.string().describe('Name of the payment method.'),
+  "file": zod.instanceof(File).optional()
+})
+
+export const PaymentMethodControllerCreateResponse = zod.void()
+
+
+export const paymentMethodControllerFindQueryPageDefault = 1;
+export const paymentMethodControllerFindQueryLimitDefault = 20;
+
+export const PaymentMethodControllerFindQueryParams = zod.object({
+  "page": zod.number().default(paymentMethodControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(paymentMethodControllerFindQueryLimitDefault).describe('Number of items per page.')
+})
+
+export const PaymentMethodControllerFindResponse = zod.unknown()
+
+
+export const PaymentMethodControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const PaymentMethodControllerUpdateBody = zod.object({
+  "name": zod.string().describe('Name of the payment method.'),
+  "file": zod.instanceof(File).optional()
+})
+
+export const PaymentMethodControllerUpdateResponse = zod.unknown()
+
+
+export const PaymentMethodControllerGetParams = zod.object({
+  "id": zod.string()
+})
+
+export const PaymentMethodControllerGetResponse = zod.unknown()
+
+
+export const PaymentMethodControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const PaymentMethodControllerDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Pay cart
+ */
+export const PaymentControllerCreateBody = zod.object({
+  "paymentMethodId": zod.string().describe('ID of the payment method'),
+  "cartId": zod.string().describe('ID of the cart'),
+  "locationId": zod.string().describe('ID of the user location')
+})
+
+export const PaymentControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "subTotal": zod.string(),
+  "iva": zod.string(),
+  "deliveryValue": zod.string(),
+  "total": zod.string(),
+  "paymentMethodId": zod.string(),
+  "cartId": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a delivery by its identifier
+ */
+export const DeliveryControllerGetParams = zod.object({
+  "id": zod.string()
+})
+
+export const DeliveryControllerGetResponse = zod.unknown()
+
+
+/**
+ * @summary Get complete delivery details by identifier
+ */
+export const DeliveryControllerGetDetailsParams = zod.object({
+  "id": zod.string()
+})
+
+export const DeliveryControllerGetDetailsResponse = zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "order": zod.number(),
+  "code": zod.string(),
+  "productsQuantity": zod.number(),
+  "deliveryManId": zod.looseObject({
+
+}).nullable(),
+  "paymentId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "address": zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "complement": zod.looseObject({
+
+}).nullable(),
+  "confirmedAddress": zod.string()
+}).nullable(),
+  "cart": zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "payment": zod.object({
+  "subTotal": zod.string(),
+  "total": zod.string(),
+  "deliveryValue": zod.string(),
+  "iva": zod.string()
+}),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "quantity": zod.number(),
+  "price": zod.string(),
+  "attributes": zod.array(zod.object({
+  "id": zod.string(),
+  "value": zod.string(),
+  "name": zod.string(),
+  "label": zod.string()
+}))
+}))
+}))
+})
+})
+
+
+/**
+ * @summary Retrieve deliveries with filters and pagination
+ */
+export const deliveryControllerFindAllQueryPageDefault = 1;
+export const deliveryControllerFindAllQueryLimitDefault = 20;
+
+export const DeliveryControllerFindAllQueryParams = zod.object({
+  "page": zod.number().default(deliveryControllerFindAllQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(deliveryControllerFindAllQueryLimitDefault).describe('Number of items per page.'),
+  "deliveryManId": zod.string().optional().describe('Delivery man identifier'),
+  "cartId": zod.string().optional().describe('Cart identifier'),
+  "status": zod.enum(['PENDING', 'CANCELED', 'CONFIRMED', 'COMPLETED']).optional().describe('Delivery status filter'),
+  "paymentId": zod.string().optional().describe('Payment identifier')
+})
+
+export const DeliveryControllerFindAllResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "deliveries": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "order": zod.number(),
+  "code": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "address": zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "complement": zod.looseObject({
+
+}).nullable(),
+  "confirmedAddress": zod.string()
+}),
+  "cart": zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "productsQuantity": zod.number(),
+  "payment": zod.object({
+  "subTotal": zod.string(),
+  "total": zod.string(),
+  "deliveryValue": zod.string(),
+  "iva": zod.string()
+})
+})
+}))
 })
 
 

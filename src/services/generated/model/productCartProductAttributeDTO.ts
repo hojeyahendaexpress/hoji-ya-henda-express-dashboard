@@ -8,5 +8,6 @@
 
 export interface ProductCartProductAttributeDTO {
   name: string;
+  label: string;
   value: string;
 }

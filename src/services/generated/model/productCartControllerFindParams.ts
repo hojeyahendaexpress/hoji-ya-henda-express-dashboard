@@ -18,9 +18,9 @@ limit?: number;
 /**
  * ID of the cart where the product will be added.
  */
-cartId: string;
+cartId?: string;
 /**
  * Quantity of the product variant to be added to the cart.
  */
-qtd: number;
+qtd?: number;
 };

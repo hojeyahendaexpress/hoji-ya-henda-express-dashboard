@@ -11,6 +11,6 @@ export interface SaveCartDTO {
   productVariantId: string;
   /** Quantity of the product variant to be added to the cart. */
   qtd: number;
-  /** ID of the selected product size. */
-  size: string;
+  /** IDs of the selected product attributes. */
+  selectedAttributes?: string[];
 }

@@ -19,25 +19,42 @@ export default function ProdutosPage() {
       <div className='flex justify-between items-center my-8'>
         <DashboardTitle title='Produtos' />
         <Button size='sm'>
-          Adicionar Produto{' '}
+          Adicionar Produto
           <HugeiconsIcon icon={Plus} size={16} color='currentColor' />
         </Button>
       </div>
 
       <div className='my-10 flex gap-3 flex-wrap'>
-        <DashboardStatCard title='Total de Produtos'></DashboardStatCard>
+        <DashboardStatCard
+          title='Total de Produtos'
+          value='340.465 Kz'
+          percentage='48%'
+          isIncrease
+        />
+
         <DashboardStatCard
           icon={PackageIcon}
           title='Total de Vendas'
-        ></DashboardStatCard>
+          value='120.450 Kz'
+          percentage='24%'
+          isIncrease
+        />
+
         <DashboardStatCard
           icon={Store01Icon}
           title='Vendidas Hoje'
-        ></DashboardStatCard>
+          value='8.450 Kz'
+          percentage='12%'
+          isIncrease={false}
+        />
+
         <DashboardStatCard
           icon={UserGroup02Icon}
           title='Ativos/Inativo'
-        ></DashboardStatCard>
+          value='1.240'
+          percentage='88%'
+          isIncrease
+        />
       </div>
 
       <ProductsTable />

@@ -12,16 +12,36 @@ export default function DashboardPage() {
       <DashboardTitle title='Dashboard' />
 
       <div className='my-10 flex gap-3 flex-wrap'>
-        <DashboardStatCard title='Receitas'></DashboardStatCard>
+        <DashboardStatCard
+          title='Receitas'
+          value='340.465 Kz'
+          percentage='48%'
+          isIncrease
+        />
+
         <DashboardStatCard
           icon={PackageIcon}
           title='Pedidos'
-        ></DashboardStatCard>
-        <DashboardStatCard icon={Store01Icon} title='Lojas'></DashboardStatCard>
+          value='1.245'
+          percentage='24%'
+          isIncrease
+        />
+
+        <DashboardStatCard
+          icon={Store01Icon}
+          title='Lojas'
+          value='86'
+          percentage='12%'
+          isIncrease={false}
+        />
+
         <DashboardStatCard
           icon={UserGroup02Icon}
           title='Usuários'
-        ></DashboardStatCard>
+          value='4.320'
+          percentage='18%'
+          isIncrease
+        />
       </div>
       <RequestTable />
     </main>

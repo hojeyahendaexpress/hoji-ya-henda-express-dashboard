@@ -7,6 +7,7 @@
  */
 import type { AuthUserResponseDTOEmail } from './authUserResponseDTOEmail';
 import type { AuthUserResponseDTORole } from './authUserResponseDTORole';
+import type { AuthUserResponseDTOTemporaryPassword } from './authUserResponseDTOTemporaryPassword';
 import type { ProfileResponseDTO } from './profileResponseDTO';
 
 export interface AuthUserResponseDTO {
@@ -16,5 +17,7 @@ export interface AuthUserResponseDTO {
   role: AuthUserResponseDTORole;
   /** @nullable */
   email: AuthUserResponseDTOEmail;
+  /** @nullable */
+  temporaryPassword: AuthUserResponseDTOTemporaryPassword;
   profile: ProfileResponseDTO;
 }
