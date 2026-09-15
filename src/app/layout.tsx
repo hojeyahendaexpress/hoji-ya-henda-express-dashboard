@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 
+import { Providers } from '@/components/global/providers';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
@@ -27,7 +28,9 @@ export default function RootLayout({
       className={cn('h-full', 'antialiased', poppins.variable, 'light')}
       style={{ colorScheme: 'light' }}
     >
-      <body className='min-h-full flex flex-col'>{children}</body>
+      <body className='min-h-full flex flex-col'>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

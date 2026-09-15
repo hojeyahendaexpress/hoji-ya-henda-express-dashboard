@@ -1,4 +1,4 @@
-import { getErrorMessage } from '@/lib/utils/errorHandler';
+import { getErrorMessage } from '@/lib/utils/error-handler';
 import axios from 'axios';
 import qs from 'qs';
 

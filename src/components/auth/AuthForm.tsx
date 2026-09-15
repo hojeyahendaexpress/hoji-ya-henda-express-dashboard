@@ -1,6 +1,5 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import {
   LockPasswordIcon,
   Mail01Icon,
@@ -8,9 +7,6 @@ import {
   ViewOffSlashIcon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useForm } from 'react-hook-form';
-
-import { z } from 'zod';
 
 import { Button } from '@/components/ui/Button';
 import {
@@ -22,29 +18,11 @@ import {
   FormMessage,
 } from '@/components/ui/Form';
 import { Input } from '@/components/ui/Input';
-import { useState } from 'react';
-
-const authSchema = z.object({
-  email: z.email('Escreva um email válido'),
-  password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
-});
-
-type AuthFormData = z.infer<typeof authSchema>;
+import { useLoginForm } from '@/hooks/auth/use-login-form';
 
 export function AuthForm() {
-  const [showPassword, setShowPassword] = useState(false);
-
-  const form = useForm<AuthFormData>({
-    resolver: zodResolver(authSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  });
-
-  function onSubmit(data: AuthFormData) {
-    console.log(data);
-  }
+  const { form, onSubmit, isLoggingIn, showPassword, toggleShowPassword } =
+    useLoginForm();
 
   return (
     <Form {...form}>
@@ -94,7 +72,7 @@ export function AuthForm() {
                   rightItem={
                     <button
                       type='button'
-                      onClick={() => setShowPassword((prev) => !prev)}
+                      onClick={toggleShowPassword}
                       className='flex items-center justify-center'
                     >
                       <HugeiconsIcon
@@ -115,7 +93,12 @@ export function AuthForm() {
           )}
         />
 
-        <Button type='submit' className='w-full mt-4'>
+        <Button
+          type='submit'
+          className='w-full mt-4'
+          isLoading={isLoggingIn}
+          disabled={isLoggingIn}
+        >
           Confirmar
         </Button>
       </form>

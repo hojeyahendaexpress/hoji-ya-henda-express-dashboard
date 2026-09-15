@@ -1,5 +1,8 @@
 export const KEYS = {
-  ACCESS_TOKEN: '847291635102748392',
-  REFRESH_TOKEN: '562910478321950184',
-  USER_DATA: '193847562910384756',
+  TOKEN_COOKIE_NAME: 'secure_token',
+  ADMIN_PATH_PREFIX: '/dashboard',
+  LOGIN_PATH: '/auth',
+  ACCESS_TOKEN: 'access_token',
+  REFRESH_TOKEN: 'refresh_token',
+  USER_DATA: 'user_data',
 } as const;
