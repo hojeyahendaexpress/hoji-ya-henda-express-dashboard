@@ -22,7 +22,6 @@ export function useAuth() {
   return {
     accessToken,
     isAuthenticated,
-
     logout,
   };
 }

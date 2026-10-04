@@ -1,4 +1,7 @@
+'use client';
+
 import DashboardStatCard from '@/components/dashboard/dashboard-stat-card';
+import { CreateStoreModal } from '@/components/dashboard/stores/create-store-modal';
 import StoresTable from '@/components/dashboard/stores/stores-table';
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
 import { Button } from '@/components/ui/Button';
@@ -9,12 +12,17 @@ import {
   Store01Icon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
+
+import { useStoreModal } from '@/hooks/dashboard/stores/use-store-modal';
+
 export default function StoresPage() {
+  const { isOpen, openModal, closeModal } = useStoreModal();
+
   return (
     <main>
       <div className='flex justify-between items-center my-8'>
         <DashboardTitle title='Lojas' />
-        <Button size='sm'>
+        <Button size='sm' onClick={openModal}>
           Cadastrar Lojas
           <HugeiconsIcon icon={Plus} size={16} color='currentColor' />
         </Button>
@@ -53,7 +61,9 @@ export default function StoresPage() {
         />
       </div>
 
-      <StoresTable></StoresTable>
+      <StoresTable />
+
+      <CreateStoreModal isOpen={isOpen} onClose={closeModal} />
     </main>
   );
 }

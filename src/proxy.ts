@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = request.cookies.get(KEYS.TOKEN_COOKIE_NAME)?.value;
+  const token = request.cookies.get(KEYS.ACCESS_TOKEN)?.value;
 
   if (!token) {
     const loginUrl = new URL(KEYS.LOGIN_PATH, request.url);

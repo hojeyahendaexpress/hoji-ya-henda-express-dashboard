@@ -7,9 +7,12 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { useToast } from '@/hooks/use-toast';
+import { KEYS } from '@/constants/keys';
+import { useToast } from '@/hooks/ui/use-toast';
 import { getErrorMessage } from '@/lib/error-handler';
+import { setCookie } from '@/lib/utils/set-cookie';
 import { useAuthControllerAdminLogin } from '@/services/generated/api';
+import { useAuthStore } from '@/store/auth/auth-store';
 import { ApiError } from '@/types/api-error';
 
 const loginSchema = z.object({
@@ -24,6 +27,8 @@ export function useLoginForm() {
   const searchParams = useSearchParams();
   const toast = useToast();
 
+  const { setAuth } = useAuthStore();
+
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginFormValues>({
@@ -37,7 +42,13 @@ export function useLoginForm() {
   const { mutate: login, isPending: isLoggingIn } = useAuthControllerAdminLogin(
     {
       mutation: {
-        onSuccess: () => {
+        onSuccess: ({ accessToken }) => {
+          setAuth({ accessToken });
+          setCookie({
+            key: KEYS.ACCESS_TOKEN,
+            value: accessToken,
+          });
+
           const redirectTo = searchParams.get('redirect') || '/dashboard';
           router.replace(redirectTo);
         },

@@ -1,7 +1,9 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
+
 import { CloseButton } from './close-button';
 
 interface ModalContentProps {
@@ -18,12 +20,13 @@ export function ModalContent({
   return (
     <div
       className={cn(
-        'relative min-w-100 max-w-full bg-white p-8 shadow-xl rounded-[12px]',
+        'relative flex max-h-[90vh] min-w-100 max-w-full flex-col overflow-hidden rounded-[12px] bg-white p-8 shadow-xl',
         className
       )}
       onClick={(e) => e.stopPropagation()}
     >
       <CloseButton onClose={onClose} />
+
       {children}
     </div>
   );
