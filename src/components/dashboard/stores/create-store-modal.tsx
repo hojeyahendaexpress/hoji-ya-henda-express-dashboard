@@ -21,7 +21,7 @@ export function CreateStoreModal({ isOpen, onClose }: CreateStoreModalProps) {
         />
 
         <ModalScrollbar>
-          <StoreForm />
+          <StoreForm onCancel={onClose} />
         </ModalScrollbar>
       </ModalContent>
     </Modal>

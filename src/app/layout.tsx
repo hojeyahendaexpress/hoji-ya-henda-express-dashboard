@@ -28,6 +28,12 @@ export default function RootLayout({
       className={cn('h-full', 'antialiased', poppins.variable, 'light')}
       style={{ colorScheme: 'light' }}
     >
+      <head>
+        <link
+          rel='stylesheet'
+          href='https://sets.hugeicons.com/p5rsta6m0t.css'
+        />
+      </head>
       <body className='min-h-full flex flex-col'>
         <Providers>{children}</Providers>
       </body>

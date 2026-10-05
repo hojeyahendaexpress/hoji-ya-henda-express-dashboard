@@ -33,7 +33,9 @@ import { TableProductStore } from '../ui/table-components/table-product-store';
 import TableScrollbar from '../ui/table-components/table-scrollbar';
 
 export default function ProductsTable() {
-  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect();
+  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect(
+    products.map((product) => product.id)
+  );
   const {
     currentPage,
     pages,

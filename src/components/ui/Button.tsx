@@ -11,6 +11,7 @@ const buttonVariants = cva(
         primary: 'shadow-primary bg-primary-gradient text-white',
         secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
         outline: 'border border-primary hover:bg-primary/10 text-primary',
+        tertiary: 'btn-tertiary rounded-[12px]',
       },
       size: {
         sm: 'h-[36px] px-3 text-sm rounded-[8px] font-medium',

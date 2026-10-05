@@ -28,7 +28,11 @@ import {
   useStoreForm,
 } from '@/hooks/dashboard/stores/use-store-form';
 
-export function StoreForm() {
+interface StoreFormProps {
+  onCancel: () => void;
+}
+
+export function StoreForm({ onCancel }: StoreFormProps) {
   const { form, onSubmit, isCreating, images, setImages } = useStoreForm();
 
   return (
@@ -295,7 +299,10 @@ export function StoreForm() {
           )}
         />
 
-        <div className='flex items-center justify-end my-8 gap-4'>
+        <div className='flex items-center justify-end my-6 gap-4'>
+          <Button onClick={onCancel} className='' variant={'tertiary'}>
+            Cancelar
+          </Button>
           <Button
             type='submit'
             className=''

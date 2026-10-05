@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 
 export interface SelectWithIconOption {
@@ -29,6 +30,7 @@ type SelectWithIconProps = {
     eventDetails: SelectRootChangeEventDetails
   ) => void;
   disabled?: boolean;
+  isLoading?: boolean;
   className?: string;
   name?: string;
 };
@@ -40,25 +42,27 @@ export function SelectWithIcon({
   value,
   onValueChange,
   disabled,
+  isLoading = false,
   className,
   name,
 }: SelectWithIconProps) {
   return (
     <Select
       name={name}
-      value={value}
+      items={options}
+      value={value || null}
       onValueChange={onValueChange}
       disabled={disabled}
     >
       <SelectPrimitive.Trigger
         className={cn(
-          'flex h-[52px] w-full items-center gap-2 rounded-lg',
+          'flex h-13 w-full items-center gap-2 rounded-lg',
           'border border-border bg-input px-3',
           'text-sm text-foreground',
           'transition-colors outline-none select-none',
           'focus-visible:border-primary focus-visible:ring focus-visible:ring-primary-light',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          'data-placeholder:[&>[data-slot=select-value]]:text-text-secondary',
+          'data-placeholder:*:data-[slot=select-value]:text-text-secondary',
           className
         )}
       >
@@ -71,12 +75,16 @@ export function SelectWithIcon({
         <SelectValue placeholder={placeholder} className='flex-1 text-left' />
 
         <SelectPrimitive.Icon className='flex shrink-0 items-center text-icon'>
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
-            size={20}
-            color='currentColor'
-            strokeWidth={1.5}
-          />
+          {isLoading ? (
+            <Spinner size={18} />
+          ) : (
+            <HugeiconsIcon
+              icon={ArrowDown01Icon}
+              size={20}
+              color='currentColor'
+              strokeWidth={1.5}
+            />
+          )}
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 

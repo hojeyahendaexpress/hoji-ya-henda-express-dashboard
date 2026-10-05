@@ -31,7 +31,9 @@ import useTableSelect from '@/hooks/table/use-table-select';
 import TableDownloadButton from '../ui/table-components/table-download-button';
 
 export default function StoresTable() {
-  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect();
+  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect(
+    stores.map((store) => store.id)
+  );
 
   const {
     currentPage,

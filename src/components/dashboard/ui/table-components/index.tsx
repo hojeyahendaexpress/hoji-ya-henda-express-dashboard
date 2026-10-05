@@ -1,4 +1,5 @@
 export { TableCheckbox } from './table-checkbox';
+export { TableCircleImage } from './table-circle-image';
 export { TableDateTime } from './table-date-time';
 export { TableProductsImages } from './table-products-images';
 export { TableStatus } from './table-status';

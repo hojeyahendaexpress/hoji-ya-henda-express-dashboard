@@ -1,27 +1,29 @@
-import { orders } from '@/data/orders';
 import { useState } from 'react';
 
-export default function useTableSelect() {
+export default function useTableSelect(visibleIds: string[]) {
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
   const allSelected =
-    orders.length > 0 && orders.every((order) => selected[order.id]);
+    visibleIds.length > 0 && visibleIds.every((id) => selected[id]);
 
   function toggleAll(checked: boolean) {
-    const next: Record<string, boolean> = {};
-
-    orders.forEach((order) => {
-      next[order.id] = checked;
+    setSelected((previous) => {
+      const next = { ...previous };
+      visibleIds.forEach((id) => {
+        if (checked) next[id] = true;
+        else delete next[id];
+      });
+      return next;
     });
-
-    setSelected(next);
   }
 
   function toggleRow(id: string, checked: boolean) {
-    setSelected((prev) => ({
-      ...prev,
-      [id]: checked,
-    }));
+    setSelected((previous) => {
+      if (checked) return { ...previous, [id]: true };
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
   }
 
   return {

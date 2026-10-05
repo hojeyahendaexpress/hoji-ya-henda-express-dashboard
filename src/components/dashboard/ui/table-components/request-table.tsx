@@ -29,7 +29,9 @@ import { orders } from '@/data/orders';
 import useTableSelect from '@/hooks/table/use-table-select';
 
 export default function RequestTable() {
-  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect();
+  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect(
+    orders.map((order) => order.id)
+  );
 
   return (
     <TableContainer>

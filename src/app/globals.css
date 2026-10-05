@@ -32,7 +32,7 @@
   --card: #ffffff;
   --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
+  --popover-foreground: #5e718d;
   --primary-foreground: #fafafa;
   --secondary: #f5f5f5;
   --secondary-foreground: #171717;
@@ -104,4 +104,14 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+.btn-tertiary {
+  background-image:
+    linear-gradient(to bottom, #c5c6ff, #7476ed),
+    linear-gradient(#dcddff, #dcddff);
+  background-clip: text, border-box;
+  -webkit-background-clip: text, border-box;
+  -webkit-text-fill-color: transparent;
+  color: #7476ed;
+  box-shadow: 0px 10px 22px 0px #7476ed70;
 }
