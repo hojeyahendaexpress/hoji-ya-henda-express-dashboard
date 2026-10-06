@@ -36,7 +36,7 @@ export function TableRowActions({
             <HugeiconsIcon
               icon={MoreHorizontalCircle01Icon}
               size={18}
-              color='#5E718D'
+              color='#A4BAD9'
               strokeWidth={1.4}
             />
           </button>
@@ -85,7 +85,7 @@ export function TableRowActionSwitch({
       className={cn('flex items-center justify-between gap-4', className)}
     >
       <span className='flex items-center gap-1.5'>
-        {icon && <HugeiconsIcon icon={icon} size={20} color='#5E718D' />}
+        {icon && <HugeiconsIcon icon={icon} size={20} color='#A4BAD9' />}
         {label}
       </span>
       <Switch
@@ -111,7 +111,7 @@ export function TableRowActionItem({
   children,
 }: TableRowActionItemProps) {
   const color =
-    iconColor ?? (variant === 'destructive' ? '#FF383C' : '#5E718D');
+    iconColor ?? (variant === 'destructive' ? '#FF383C' : '#A4BAD9');
 
   return (
     <DropdownMenuItem

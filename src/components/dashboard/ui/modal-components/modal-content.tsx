@@ -9,6 +9,7 @@ import { CloseButton } from './close-button';
 interface ModalContentProps {
   onClose: () => void;
   children: ReactNode;
+  showCloseButton?: boolean;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export function ModalContent({
   onClose,
   children,
   className,
+  showCloseButton = true,
 }: ModalContentProps) {
   return (
     <div
@@ -25,7 +27,7 @@ export function ModalContent({
       )}
       onClick={(e) => e.stopPropagation()}
     >
-      <CloseButton onClose={onClose} />
+      {showCloseButton && <CloseButton onClose={onClose} />}
 
       {children}
     </div>

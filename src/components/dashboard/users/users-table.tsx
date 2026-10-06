@@ -70,15 +70,11 @@ export default function UsersTable() {
     pagination.currentPage * 10
   );
 
-  const changeStatus = (id: string) => {
-    setUsers((current) =>
-      current.map((user) =>
-        user.id === id
-          ? { ...user, status: user.status === 'active' ? 'blocked' : 'active' }
-          : user
-      )
+  const changeStatus = (id: string, blocked: boolean) =>
+    console.info(
+      `Ação de ${blocked ? 'bloquear' : 'desbloquear'} usuário ainda não implementada`,
+      id
     );
-  };
   const removeUser = (id: string) => {
     setUsers((current) => current.filter((user) => user.id !== id));
   };
@@ -180,7 +176,9 @@ export default function UsersTable() {
                           ? 'Desbloquear usuário'
                           : 'Bloquear usuário'
                       }
-                      onClick={() => changeStatus(user.id)}
+                      onClick={() =>
+                        changeStatus(user.id, user.status !== 'blocked')
+                      }
                     />
 
                     <TableRowActionSeparator />

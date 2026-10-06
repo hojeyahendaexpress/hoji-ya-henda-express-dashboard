@@ -57,7 +57,7 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
     selected,
   } = useCategoriesTable();
   const [query, setQuery] = useState('');
-  const [activeById, setActiveById] = useState<Record<string, boolean>>({});
+  const [activeById] = useState<Record<string, boolean>>({});
   const visibleRows = rows.filter((category) =>
     category.name.toLowerCase().includes(query.toLowerCase())
   );
@@ -147,7 +147,12 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
                             icon={CustomizeIcon}
                             label='Estado'
                             checked={activeById[category.id] !== false}
-                            onChange={(active) => setActiveById((current) => ({ ...current, [category.id]: active }))}
+                            onChange={(active) =>
+                              console.info(
+                                `Ação de ${active ? 'ativar' : 'desativar'} categoria ainda não implementada`,
+                                category.id
+                              )
+                            }
                           />
                           <TableRowActionItem
                             icon={Edit01Icon}

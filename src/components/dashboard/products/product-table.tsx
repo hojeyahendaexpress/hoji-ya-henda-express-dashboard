@@ -24,17 +24,35 @@ import { TableFilterSelect } from '@/components/dashboard/ui/table-components/ta
 import TableTitle from '@/components/dashboard/ui/table-components/table-title';
 import { fakeTableItems } from '@/data/fake-table-items';
 import { products } from '@/data/products';
+import type { Product } from '@/data/products';
 import useTableSelect from '@/hooks/table/use-table-select';
+import { useAlert } from '@/hooks/alert/use-alert';
 
 import usePagination from '@/hooks/table/use-pagination';
 import TablePagination from '../ui/table-components/table-pagination';
 import { TableProduct } from '../ui/table-components/table-product';
 import { TableProductStore } from '../ui/table-components/table-product-store';
 import TableScrollbar from '../ui/table-components/table-scrollbar';
+import {
+  TableRowActionItem,
+  TableRowActionSeparator,
+  TableRowActionSwitch,
+  TableRowActions,
+} from '../ui/table-components/table-row-actions';
+import {
+  Chart02Icon,
+  CustomizeIcon,
+  Delete03Icon,
+  Edit01Icon,
+  InformationCircleIcon,
+} from '@hugeicons-pro/core-solid-rounded';
+import { useState } from 'react';
 
 export default function ProductsTable() {
+  const [productRows, setProductRows] = useState<Product[]>(products);
+  const { alert } = useAlert();
   const { allSelected, toggleAll, toggleRow, selected } = useTableSelect(
-    products.map((product) => product.id)
+    productRows.map((product) => product.id)
   );
   const {
     currentPage,
@@ -97,7 +115,7 @@ export default function ProductsTable() {
           </TableHeader>
 
           <TableBody>
-            {products.map((product) => (
+            {productRows.map((product) => (
               <TableRow key={product.id}>
                 <TableCell className='p-0!'>
                   <div className='p-2'>
@@ -157,6 +175,43 @@ export default function ProductsTable() {
                 </TableCell>
                 <TableCell>
                   <TableStatus status={product.status} />
+                </TableCell>
+                <TableCell>
+                  <TableRowActions>
+                    <TableRowActionItem
+                      icon={InformationCircleIcon}
+                      label='Detalhes do produto'
+                      onClick={() => {}}
+                    />
+                    <TableRowActionItem
+                      icon={Chart02Icon}
+                      label='Histórico do produto'
+                      onClick={() => {}}
+                    />
+                    <TableRowActionSwitch
+                      icon={CustomizeIcon}
+                      label='Estado'
+                      checked={product.status === 'active'}
+                      onChange={(active) =>
+                        console.info(
+                          `Ação de ${active ? 'ativar' : 'desativar'} produto ainda não implementada`,
+                          product.id
+                        )
+                      }
+                    />
+                    <TableRowActionItem
+                      icon={Edit01Icon}
+                      label='Editar produto'
+                      onClick={() => {}}
+                    />
+                    <TableRowActionSeparator />
+                    <TableRowActionItem
+                      icon={Delete03Icon}
+                      label='Remover produto'
+                      variant='destructive'
+                      onClick={() => alert({ title: 'Remover produto?', description: `O produto ${product.name} será removido. Esta ação não pode ser desfeita.`, primaryAction: { label: 'Remover produto', onClick: () => setProductRows((current) => current.filter((item) => item.id !== product.id)) }, cancelAction: { label: 'Cancelar' } })}
+                    />
+                  </TableRowActions>
                 </TableCell>
               </TableRow>
             ))}

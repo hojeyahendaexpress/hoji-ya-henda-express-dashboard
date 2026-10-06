@@ -1,6 +1,7 @@
 import HeaderDashboard from '@/components/dashboard/header';
 import DashboardSidebar from '@/components/dashboard/sidebar';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { AlertProvider } from '@/providers/alert-provider';
 
 export default function DashboardLayout({
   children,
@@ -8,16 +9,18 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <SidebarProvider>
-      <div className='flex min-h-dvh w-full bg-secondary-background'>
-        <DashboardSidebar />
+    <AlertProvider>
+      <SidebarProvider>
+        <div className='flex min-h-dvh w-full bg-secondary-background'>
+          <DashboardSidebar />
 
-        <div className='flex min-w-0 flex-1 flex-col'>
-          <HeaderDashboard />
+          <div className='flex min-w-0 flex-1 flex-col'>
+            <HeaderDashboard />
 
-          <main className='min-w-0 flex-1 p-5'>{children}</main>
+            <main className='min-w-0 flex-1 p-5'>{children}</main>
+          </div>
         </div>
-      </div>
-    </SidebarProvider>
+      </SidebarProvider>
+    </AlertProvider>
   );
 }

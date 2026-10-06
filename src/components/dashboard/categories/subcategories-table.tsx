@@ -19,9 +19,9 @@ import {
   TableRowActions,
 } from '@/components/dashboard/ui/table-components/table-row-actions';
 import TableScrollbar from '@/components/dashboard/ui/table-components/table-scrollbar';
+import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { TableFilterSelect } from '@/components/dashboard/ui/table-components/table-status-select';
 import TableTitle from '@/components/dashboard/ui/table-components/table-title';
-import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { Button } from '@/components/ui/Button';
 import {
   Table,
@@ -42,7 +42,6 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
-import ProductCount from './product-count';
 
 export default function SubcategoriesTable({
   onCreate,
@@ -51,7 +50,6 @@ export default function SubcategoriesTable({
 }) {
   const {
     rows,
-    total,
     isLoading,
     page,
     totalPages,
@@ -63,15 +61,12 @@ export default function SubcategoriesTable({
     toggleRow,
     selected,
   } = useSubcategoriesTable();
-  const [activeById, setActiveById] = useState<Record<string, boolean>>({});
+
+  const [activeById] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
   const visibleRows = rows.filter((subcategory) =>
     subcategory.name.toLowerCase().includes(query.toLowerCase())
   );
-
-  const setSubcategoryActive = (id: string, active: boolean) => {
-    setActiveById((current) => ({ ...current, [id]: active }));
-  };
 
   return (
     <>
@@ -87,7 +82,11 @@ export default function SubcategoriesTable({
           title={
             <div className='flex items-center gap-4'>
               <TableTitle title='Subcategorias' />
-              <TableSearchInput value={query} onChange={setQuery} placeholder='Pesquisar subcategorias' />
+              <TableSearchInput
+                value={query}
+                onChange={setQuery}
+                placeholder='Pesquisar subcategorias'
+              />
             </div>
           }
           actions={
@@ -151,11 +150,16 @@ export default function SubcategoriesTable({
                       <TableText value={getParentName()} />
                     </TableCell>
                     <TableCell>
-                      <ProductCount categoryId={category.id} />
+                      <TableText value={'0'} />
+                      {/* <ProductCount categoryId={category.id} /> */}
                     </TableCell>
                     <TableCell>
                       <TableStatus
-                        status={activeById[category.id] === false ? 'inactive' : 'active'}
+                        status={
+                          activeById[category.id] === false
+                            ? 'inactive'
+                            : 'active'
+                        }
                       />
                     </TableCell>
                     <TableCell>
@@ -165,7 +169,12 @@ export default function SubcategoriesTable({
                             icon={CustomizeIcon}
                             label='Estado'
                             checked={activeById[category.id] !== false}
-                            onChange={(active) => setSubcategoryActive(category.id, active)}
+                            onChange={(active) =>
+                              console.info(
+                                `Ação de ${active ? 'ativar' : 'desativar'} subcategoria ainda não implementada`,
+                                category.id
+                              )
+                            }
                           />
                           <TableRowActionItem
                             icon={Edit01Icon}

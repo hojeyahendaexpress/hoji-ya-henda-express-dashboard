@@ -30,15 +30,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { drivers as initialDrivers, type Driver } from '@/data/drivers';
+import { drivers as initialDrivers } from '@/data/drivers';
+import { useAlert } from '@/hooks/alert/use-alert';
 import usePagination from '@/hooks/table/use-pagination';
 import useTableSelect from '@/hooks/table/use-table-select';
 import {
+  CustomizeIcon,
   Delete03Icon,
   Edit01Icon,
   InformationCircleIcon,
   UserBlock02Icon,
-  UserCheck02Icon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { useMemo, useState } from 'react';
 
@@ -46,6 +47,7 @@ export default function DriversTable() {
   const [drivers, setDrivers] = useState(initialDrivers);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+
   const filteredDrivers = useMemo(
     () =>
       drivers.filter((driver) => {
@@ -60,35 +62,40 @@ export default function DriversTable() {
       }),
     [drivers, query, statusFilter]
   );
+
   const selection = useTableSelect(filteredDrivers.map((driver) => driver.id));
   const pagination = usePagination({
     totalPages: Math.max(1, Math.ceil(filteredDrivers.length / 10)),
   });
+
   const pageDrivers = filteredDrivers.slice(
     (pagination.currentPage - 1) * 10,
     pagination.currentPage * 10
   );
 
-  const setActive = (id: string, active: boolean) => {
-    setDrivers((current) =>
-      current.map((driver) =>
-        driver.id === id
-          ? { ...driver, status: active ? 'active' : 'inactive' }
-          : driver
-      )
+  const { alert } = useAlert();
+
+  const blockDriver = (id: string, blocked: boolean) =>
+    console.info(
+      `Ação de ${blocked ? 'bloquear' : 'desbloquear'} motorista ainda não implementada`,
+      id
     );
+  const removeDriver = (id: string) => {
+    const driver = drivers.find((item) => item.id === id);
+    if (!driver) return;
+    alert({
+      illustration: 'alert',
+      title: 'Remover motorista?',
+      description: `O motorista ${driver.name} será removido da lista. Esta ação não pode ser desfeita.`,
+      primaryAction: {
+        label: 'Remover motorista',
+        variant: 'primary',
+        onClick: () =>
+          setDrivers((current) => current.filter((item) => item.id !== id)),
+      },
+      cancelAction: { label: 'Cancelar' },
+    });
   };
-  const blockDriver = (id: string) => {
-    setDrivers((current) =>
-      current.map((driver) =>
-        driver.id === id ? { ...driver, status: 'blocked' } : driver
-      )
-    );
-  };
-  const removeDriver = (id: string) =>
-    setDrivers((current) => current.filter((driver) => driver.id !== id));
-  const toggleActive = (driver: Driver, active: boolean) =>
-    setActive(driver.id, active);
 
   return (
     <TableContainer>
@@ -182,16 +189,26 @@ export default function DriversTable() {
                       onClick={() => {}}
                     />
                     <TableRowActionSwitch
-                      icon={UserCheck02Icon}
+                      icon={CustomizeIcon}
                       label='Estado'
                       checked={driver.status === 'active'}
-                      onChange={(checked) => toggleActive(driver, checked)}
+                      onChange={(active) =>
+                        console.info(
+                          `Ação de ${active ? 'ativar' : 'desativar'} motorista ainda não implementada`,
+                          driver.id
+                        )
+                      }
                     />
                     <TableRowActionItem
                       icon={UserBlock02Icon}
-                      label='Bloquear motorista'
-                      onClick={() => blockDriver(driver.id)}
-                      disabled={driver.status === 'blocked'}
+                      label={
+                        driver.status === 'blocked'
+                          ? 'Desbloquear motorista'
+                          : 'Bloquear motorista'
+                      }
+                      onClick={() =>
+                        blockDriver(driver.id, driver.status !== 'blocked')
+                      }
                     />
                     <TableRowActionItem
                       icon={Edit01Icon}
