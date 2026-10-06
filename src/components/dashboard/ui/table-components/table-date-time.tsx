@@ -16,19 +16,17 @@ export function TableDateTime({ date, className }: TableDateTimeProps) {
     );
   }
 
-  const dateLabel = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
+  const dateLabel = new Intl.DateTimeFormat('pt-PT', {
     day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
   }).format(parsedDate);
 
-  const timeLabel = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
+  const timeLabel = new Intl.DateTimeFormat('pt-PT', {
+    hour: '2-digit',
     minute: '2-digit',
-    hour12: true,
-  })
-    .format(parsedDate)
-    .toLowerCase();
+    hour12: false,
+  }).format(parsedDate);
 
   return (
     <div className={cn('flex flex-col', className)}>

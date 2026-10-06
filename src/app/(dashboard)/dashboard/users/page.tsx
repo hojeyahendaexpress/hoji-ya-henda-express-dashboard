@@ -1,15 +1,16 @@
 'use client';
 
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
+import UsersTable from '@/components/dashboard/users/users-table';
 
 import DashboardStatCard from '@/components/dashboard/dashboard-stat-card';
-import { User03Icon } from '@hugeicons-pro/core-solid-rounded';
-
 import {
+  User03Icon,
   UserBlock02Icon,
   UserCheck02Icon,
-  UserMinus02Icon,
-} from '@hugeicons-pro/core-solid-sharp';
+} from '@hugeicons-pro/core-solid-rounded';
+
+import { UserMinus01Icon } from '@hugeicons-pro/core-solid-rounded';
 
 export default function UsersPage() {
   return (
@@ -34,7 +35,7 @@ export default function UsersPage() {
         />
 
         <DashboardStatCard
-          icon={UserMinus02Icon}
+          icon={UserMinus01Icon}
           title='Usuários Inativos'
           value='198'
           percentage='05%'
@@ -49,6 +50,8 @@ export default function UsersPage() {
           isIncrease={false}
         />
       </div>
+
+      <UsersTable />
     </main>
   );
 }

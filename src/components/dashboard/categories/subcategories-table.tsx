@@ -9,12 +9,19 @@ import {
 import TableActions from '@/components/dashboard/ui/table-components/table-actions';
 import TableAdvancedFilterButton from '@/components/dashboard/ui/table-components/table-advanced-filter-button';
 import TableContainer from '@/components/dashboard/ui/table-components/table-container';
-import TableCountLabel from '@/components/dashboard/ui/table-components/table-count-label';
 import DashboardTableHeader from '@/components/dashboard/ui/table-components/table-header';
 import TablePagination from '@/components/dashboard/ui/table-components/table-pagination';
+import {
+  TableRowActionGroup,
+  TableRowActionItem,
+  TableRowActionSeparator,
+  TableRowActionSwitch,
+  TableRowActions,
+} from '@/components/dashboard/ui/table-components/table-row-actions';
 import TableScrollbar from '@/components/dashboard/ui/table-components/table-scrollbar';
 import { TableFilterSelect } from '@/components/dashboard/ui/table-components/table-status-select';
 import TableTitle from '@/components/dashboard/ui/table-components/table-title';
+import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { Button } from '@/components/ui/Button';
 import {
   Table,
@@ -26,8 +33,14 @@ import {
 } from '@/components/ui/table';
 import { useSubcategoriesTable } from '@/hooks/categories/use-subcategories-table';
 import { toStringOrNull } from '@/lib/utils/to-string-or-null';
-import { Plus } from '@hugeicons-pro/core-solid-rounded';
+import {
+  CustomizeIcon,
+  Delete03Icon,
+  Edit01Icon,
+  Plus,
+} from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useState } from 'react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
 import ProductCount from './product-count';
 
@@ -50,6 +63,15 @@ export default function SubcategoriesTable({
     toggleRow,
     selected,
   } = useSubcategoriesTable();
+  const [activeById, setActiveById] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState('');
+  const visibleRows = rows.filter((subcategory) =>
+    subcategory.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const setSubcategoryActive = (id: string, active: boolean) => {
+    setActiveById((current) => ({ ...current, [id]: active }));
+  };
 
   return (
     <>
@@ -63,9 +85,9 @@ export default function SubcategoriesTable({
       <TableContainer>
         <DashboardTableHeader
           title={
-            <div className='flex items-center gap-2'>
+            <div className='flex items-center gap-4'>
               <TableTitle title='Subcategorias' />
-              <TableCountLabel label={`${total} subcategorias`} />
+              <TableSearchInput value={query} onChange={setQuery} placeholder='Pesquisar subcategorias' />
             </div>
           }
           actions={
@@ -104,7 +126,7 @@ export default function SubcategoriesTable({
               {isLoading ? (
                 <TableLoadingData colSpan={7} />
               ) : (
-                rows.map((category) => (
+                visibleRows.map((category) => (
                   <TableRow key={category.id}>
                     <TableCell className='p-0!'>
                       <div className='p-2'>
@@ -132,9 +154,34 @@ export default function SubcategoriesTable({
                       <ProductCount categoryId={category.id} />
                     </TableCell>
                     <TableCell>
-                      <TableStatus status='active' />
+                      <TableStatus
+                        status={activeById[category.id] === false ? 'inactive' : 'active'}
+                      />
                     </TableCell>
-                    <TableCell />
+                    <TableCell>
+                      <TableRowActions>
+                        <TableRowActionGroup>
+                          <TableRowActionSwitch
+                            icon={CustomizeIcon}
+                            label='Estado'
+                            checked={activeById[category.id] !== false}
+                            onChange={(active) => setSubcategoryActive(category.id, active)}
+                          />
+                          <TableRowActionItem
+                            icon={Edit01Icon}
+                            label='Editar Subcategoria'
+                            onClick={() => {}}
+                          />
+                        </TableRowActionGroup>
+                        <TableRowActionSeparator />
+                        <TableRowActionItem
+                          icon={Delete03Icon}
+                          label='Remover Subcategoria'
+                          variant='destructive'
+                          onClick={() => {}}
+                        />
+                      </TableRowActions>
+                    </TableCell>
                   </TableRow>
                 ))
               )}

@@ -9,18 +9,19 @@ import TableActions from '@/components/dashboard/ui/table-components/table-actio
 import TableAdvancedFilterButton from '@/components/dashboard/ui/table-components/table-advanced-filter-button';
 import { TableCategoryIcon } from '@/components/dashboard/ui/table-components/table-category-icon';
 import TableContainer from '@/components/dashboard/ui/table-components/table-container';
-import TableCountLabel from '@/components/dashboard/ui/table-components/table-count-label';
 import DashboardTableHeader from '@/components/dashboard/ui/table-components/table-header';
 import TablePagination from '@/components/dashboard/ui/table-components/table-pagination';
 import {
   TableRowActionGroup,
   TableRowActionItem,
+  TableRowActionSwitch,
   TableRowActions,
   TableRowActionSeparator,
 } from '@/components/dashboard/ui/table-components/table-row-actions';
 import TableScrollbar from '@/components/dashboard/ui/table-components/table-scrollbar';
 import { TableFilterSelect } from '@/components/dashboard/ui/table-components/table-status-select';
 import TableTitle from '@/components/dashboard/ui/table-components/table-title';
+import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { Button } from '@/components/ui/Button';
 import {
   Table,
@@ -40,11 +41,11 @@ import {
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
+import { useState } from 'react';
 
 export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
   const {
     rows,
-    total,
     isLoading,
     page,
     totalPages,
@@ -55,6 +56,11 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
     toggleRow,
     selected,
   } = useCategoriesTable();
+  const [query, setQuery] = useState('');
+  const [activeById, setActiveById] = useState<Record<string, boolean>>({});
+  const visibleRows = rows.filter((category) =>
+    category.name.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
     <>
@@ -68,9 +74,9 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
       <TableContainer>
         <DashboardTableHeader
           title={
-            <div className='flex items-center gap-2'>
+            <div className='flex items-center gap-4'>
               <TableTitle title='Categorias' />
-              <TableCountLabel label={`${total} categorias`} />
+              <TableSearchInput value={query} onChange={setQuery} placeholder='Pesquisar categorias' />
             </div>
           }
           actions={
@@ -108,7 +114,7 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
               {isLoading ? (
                 <TableLoadingData colSpan={6} />
               ) : (
-                rows.map((category) => (
+                visibleRows.map((category) => (
                   <TableRow key={category.id}>
                     <TableCell className='p-0!'>
                       <div className='p-2'>
@@ -132,15 +138,16 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
                       <TableText value='0' />
                     </TableCell>
                     <TableCell>
-                      <TableStatus status='active' />
+                      <TableStatus status={activeById[category.id] === false ? 'inactive' : 'active'} />
                     </TableCell>
                     <TableCell>
                       <TableRowActions>
                         <TableRowActionGroup>
-                          <TableRowActionItem
+                          <TableRowActionSwitch
                             icon={CustomizeIcon}
                             label='Estado'
-                            onClick={() => {}}
+                            checked={activeById[category.id] !== false}
+                            onChange={(active) => setActiveById((current) => ({ ...current, [category.id]: active }))}
                           />
                           <TableRowActionItem
                             icon={Edit01Icon}

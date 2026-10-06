@@ -15,14 +15,16 @@ type Item = {
 type TableStatusSelectProps = {
   items: Item[];
   placeholder?: string;
+  onValueChange?: (value: string) => void;
 };
 
 export function TableFilterSelect({
   items,
   placeholder = 'Sem placeholder',
+  onValueChange,
 }: TableStatusSelectProps) {
   return (
-    <Select items={items}>
+    <Select items={items} onValueChange={(value) => onValueChange?.(String(value ?? 'all'))}>
       <SelectTrigger className='w-45'>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

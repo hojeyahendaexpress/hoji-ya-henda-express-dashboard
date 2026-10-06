@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { Switch } from '@/components/ui/switch';
 
 interface TableRowActionsProps {
   children: ReactNode;
@@ -58,6 +59,44 @@ interface TableRowActionItemProps {
   disabled?: boolean;
   className?: string;
   children?: ReactNode;
+}
+
+interface TableRowActionSwitchProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  icon?: IconSvgElement;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function TableRowActionSwitch({
+  label,
+  checked,
+  onChange,
+  icon,
+  disabled,
+  className,
+}: TableRowActionSwitchProps) {
+  return (
+    <DropdownMenuItem
+      onClick={(event) => event.preventDefault()}
+      disabled={disabled}
+      className={cn('flex items-center justify-between gap-4', className)}
+    >
+      <span className='flex items-center gap-1.5'>
+        {icon && <HugeiconsIcon icon={icon} size={20} color='#5E718D' />}
+        {label}
+      </span>
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        disabled={disabled}
+        aria-label={label}
+        onClick={(event) => event.stopPropagation()}
+      />
+    </DropdownMenuItem>
+  );
 }
 
 export function TableRowActionItem({

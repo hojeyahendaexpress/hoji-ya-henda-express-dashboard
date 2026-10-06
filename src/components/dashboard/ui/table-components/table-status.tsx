@@ -8,6 +8,7 @@ export type OrderStatus =
   | 'completed'
   | 'cancelled'
   | 'active'
+  | 'blocked'
   | 'inactive';
 
 interface StatusConfig {
@@ -36,6 +37,11 @@ const STATUS_MAP: Record<OrderStatus, StatusConfig> = {
     label: 'Ativo',
     dot: 'bg-[#0AD08B]',
     badge: 'bg-[#DFF7E4] text-[#00C853]',
+  },
+  blocked: {
+    label: 'Bloqueado',
+    dot: 'bg-destructive',
+    badge: 'bg-destructive/10 text-destructive',
   },
   inactive: {
     label: 'Inative',
