@@ -32,6 +32,8 @@ import type {
   BannerControllerCreateBody,
   BannerControllerFindParams,
   BannerControllerUpdateBody,
+  BulkDeleteUserDTO,
+  BulkUpdateUserDTO,
   CartControllerFindParams,
   CategoryAttributeTypeControllerFindParams,
   ConfirmOtpToResetPasswordDTO,
@@ -72,6 +74,7 @@ import type {
   FindProductCartResponseDTO,
   FindProductCategoriesResponseDTO,
   FindProductsResponseDTO,
+  FindProductsResponseForAdminDTO,
   FindStoreResponseDTO,
   ForgotPasswordDTO,
   ForgotPasswordResponseDTO,
@@ -95,12 +98,15 @@ import type {
   ProductCategoryListResponseDTO,
   ProductCategoryResponseDTO,
   ProductControllerCreateBody,
+  ProductControllerFindForAdminParams,
   ProductControllerFindParams,
   ProductControllerFindSimilarParams,
+  ProductControllerUpdateBody,
   ProductFileControllerFindParams,
   ProductVariantControllerFindParams,
   ProfileControllerUpdateBody,
   QueryCategoryAttributeTypeResponseDTO,
+  QueryUserResponseDTO,
   RecoverStoreResponseDTO,
   RefreshTokenDTO,
   RegisterAuthResponseDTO,
@@ -123,12 +129,12 @@ import type {
   UpdateOpeningHoursResponseDTO,
   UpdatePasswordDTO,
   UpdateProductCartDTO,
-  UpdateProductDTO,
   UpdateProductResponseDTO,
   UpdateProductVariantDTO,
   UpdateStoreResponseDTO,
   UseProfileResponseDTO,
   UserControllerFindOneParams,
+  UserControllerFindParams,
   VerifyEmailDTO,
   VerifyPhoneNumberDTO,
   VerifyPhoneResponseDTO
@@ -247,6 +253,293 @@ export function useUserControllerFindOne<TData = Awaited<ReturnType<typeof userC
 
 
 
+
+/**
+ * @summary Find users by params
+ */
+export const userControllerFind = (
+    params: UserControllerFindParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<QueryUserResponseDTO>(
+      {url: `/users`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserControllerFindQueryKey = (params?: UserControllerFindParams,) => {
+    return [
+    `/users`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getUserControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof userControllerFind>>, TError = unknown>(params: UserControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserControllerFindQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userControllerFind>>> = ({ signal }) => userControllerFind(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof userControllerFind>>>
+export type UserControllerFindQueryError = unknown
+
+
+export function useUserControllerFind<TData = Awaited<ReturnType<typeof userControllerFind>>, TError = unknown>(
+ params: UserControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof userControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserControllerFind<TData = Awaited<ReturnType<typeof userControllerFind>>, TError = unknown>(
+ params: UserControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof userControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserControllerFind<TData = Awaited<ReturnType<typeof userControllerFind>>, TError = unknown>(
+ params: UserControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find users by params
+ */
+
+export function useUserControllerFind<TData = Awaited<ReturnType<typeof userControllerFind>>, TError = unknown>(
+ params: UserControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update users status
+ */
+export const userControllerBulkUpdate = (
+    bulkUpdateUserDTO: BulkUpdateUserDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<unknown>(
+      {url: `/users/update-status-bulk`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: bulkUpdateUserDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserControllerBulkUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkUpdate>>, TError,{data: BulkUpdateUserDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkUpdate>>, TError,{data: BulkUpdateUserDTO}, TContext> => {
+
+const mutationKey = ['userControllerBulkUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userControllerBulkUpdate>>, {data: BulkUpdateUserDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  userControllerBulkUpdate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserControllerBulkUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof userControllerBulkUpdate>>>
+    export type UserControllerBulkUpdateMutationBody = BulkUpdateUserDTO
+    export type UserControllerBulkUpdateMutationError = unknown
+
+    /**
+ * @summary Update users status
+ */
+export const useUserControllerBulkUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkUpdate>>, TError,{data: BulkUpdateUserDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userControllerBulkUpdate>>,
+        TError,
+        {data: BulkUpdateUserDTO},
+        TContext
+      > => {
+      return useMutation(getUserControllerBulkUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete users status
+ */
+export const userControllerBulkDelete = (
+    bulkDeleteUserDTO: BulkDeleteUserDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<unknown>(
+      {url: `/users/delete-status-bulk`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: bulkDeleteUserDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserControllerBulkDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext> => {
+
+const mutationKey = ['userControllerBulkDelete'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userControllerBulkDelete>>, {data: BulkDeleteUserDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  userControllerBulkDelete(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserControllerBulkDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof userControllerBulkDelete>>>
+    export type UserControllerBulkDeleteMutationBody = BulkDeleteUserDTO
+    export type UserControllerBulkDeleteMutationError = unknown
+
+    /**
+ * @summary Delete users status
+ */
+export const useUserControllerBulkDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userControllerBulkDelete>>,
+        TError,
+        {data: BulkDeleteUserDTO},
+        TContext
+      > => {
+      return useMutation(getUserControllerBulkDeleteMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete my account
+ */
+export const userControllerDeleteAccount = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<unknown>(
+      {url: `/users/delete-my-account`, method: 'PUT', signal
+    },
+      );
+    }
+
+
+
+
+export const getUserControllerDeleteAccountMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext> => {
+
+const mutationKey = ['userControllerDeleteAccount'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userControllerDeleteAccount>>, void> = () => {
+
+
+          return  userControllerDeleteAccount()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserControllerDeleteAccountMutationResult = NonNullable<Awaited<ReturnType<typeof userControllerDeleteAccount>>>
+
+    export type UserControllerDeleteAccountMutationError = unknown
+
+    /**
+ * @summary Delete my account
+ */
+export const useUserControllerDeleteAccount = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userControllerDeleteAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getUserControllerDeleteAccountMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Register users
@@ -1406,9 +1699,27 @@ export const storeControllerCreate = (
 formData.append(`name`, storeControllerCreateBody.name);
 formData.append(`primaryColor`, storeControllerCreateBody.primaryColor);
 formData.append(`status`, storeControllerCreateBody.status);
+if(storeControllerCreateBody.nif !== undefined && storeControllerCreateBody.nif !== null) {
+ formData.append(`nif`, storeControllerCreateBody.nif);
+ }
+if(storeControllerCreateBody.representativeName !== undefined && storeControllerCreateBody.representativeName !== null) {
+ formData.append(`representativeName`, storeControllerCreateBody.representativeName);
+ }
+if(storeControllerCreateBody.representativePhone !== undefined && storeControllerCreateBody.representativePhone !== null) {
+ formData.append(`representativePhone`, storeControllerCreateBody.representativePhone);
+ }
+if(storeControllerCreateBody.phoneNumber !== undefined && storeControllerCreateBody.phoneNumber !== null) {
+ formData.append(`phoneNumber`, storeControllerCreateBody.phoneNumber);
+ }
+if(storeControllerCreateBody.categoryId !== undefined && storeControllerCreateBody.categoryId !== null) {
+ formData.append(`categoryId`, storeControllerCreateBody.categoryId);
+ }
+if(storeControllerCreateBody.address !== undefined && storeControllerCreateBody.address !== null) {
+ formData.append(`address`, JSON.stringify(storeControllerCreateBody.address));
+ }
 formData.append(`thumbnail`, storeControllerCreateBody.thumbnail);
 formData.append(`cover`, storeControllerCreateBody.cover);
-if(storeControllerCreateBody.promotionalImage !== undefined) {
+if(storeControllerCreateBody.promotionalImage !== undefined && storeControllerCreateBody.promotionalImage !== null) {
  formData.append(`promotionalImage`, storeControllerCreateBody.promotionalImage);
  }
 
@@ -1580,6 +1891,24 @@ if(storeControllerUpdateBody.primaryColor !== undefined) {
  }
 if(storeControllerUpdateBody.status !== undefined) {
  formData.append(`status`, storeControllerUpdateBody.status);
+ }
+if(storeControllerUpdateBody.nif !== undefined && storeControllerUpdateBody.nif !== null) {
+ formData.append(`nif`, storeControllerUpdateBody.nif);
+ }
+if(storeControllerUpdateBody.representativeName !== undefined && storeControllerUpdateBody.representativeName !== null) {
+ formData.append(`representativeName`, storeControllerUpdateBody.representativeName);
+ }
+if(storeControllerUpdateBody.representativePhone !== undefined && storeControllerUpdateBody.representativePhone !== null) {
+ formData.append(`representativePhone`, storeControllerUpdateBody.representativePhone);
+ }
+if(storeControllerUpdateBody.phoneNumber !== undefined && storeControllerUpdateBody.phoneNumber !== null) {
+ formData.append(`phoneNumber`, storeControllerUpdateBody.phoneNumber);
+ }
+if(storeControllerUpdateBody.categoryId !== undefined && storeControllerUpdateBody.categoryId !== null) {
+ formData.append(`categoryId`, storeControllerUpdateBody.categoryId);
+ }
+if(storeControllerUpdateBody.address !== undefined && storeControllerUpdateBody.address !== null) {
+ formData.append(`address`, JSON.stringify(storeControllerUpdateBody.address));
  }
 if(storeControllerUpdateBody.thumbnail !== undefined) {
  formData.append(`thumbnail`, storeControllerUpdateBody.thumbnail);
@@ -2050,6 +2379,1164 @@ export const useStoreControllerRecover = <TError = unknown,
         TContext
       > => {
       return useMutation(getStoreControllerRecoverMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create product category
+ */
+export const productCategoryControllerCreate = (
+    productCategoryControllerCreateBody: ProductCategoryControllerCreateBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, productCategoryControllerCreateBody.name);
+if(productCategoryControllerCreateBody.parentId !== undefined && productCategoryControllerCreateBody.parentId !== null) {
+ formData.append(`parentId`, productCategoryControllerCreateBody.parentId);
+ }
+if(productCategoryControllerCreateBody.icon !== undefined) {
+ formData.append(`icon`, productCategoryControllerCreateBody.icon);
+ }
+if(productCategoryControllerCreateBody.image !== undefined) {
+ formData.append(`image`, productCategoryControllerCreateBody.image);
+ }
+
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext> => {
+
+const mutationKey = ['productCategoryControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerCreate>>, {data: ProductCategoryControllerCreateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  productCategoryControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductCategoryControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerCreate>>>
+    export type ProductCategoryControllerCreateMutationBody = ProductCategoryControllerCreateBody
+    export type ProductCategoryControllerCreateMutationError = unknown
+
+    /**
+ * @summary Create product category
+ */
+export const useProductCategoryControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof productCategoryControllerCreate>>,
+        TError,
+        {data: ProductCategoryControllerCreateBody},
+        TContext
+      > => {
+      return useMutation(getProductCategoryControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Find product categories and subcategories
+ */
+export const productCategoryControllerFind = (
+    params?: ProductCategoryControllerFindParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<FindProductCategoriesResponseDTO>(
+      {url: `/product-category`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerFindQueryKey = (params?: ProductCategoryControllerFindParams,) => {
+    return [
+    `/product-category`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFind>>> = ({ signal }) => productCategoryControllerFind(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFind>>>
+export type ProductCategoryControllerFindQueryError = unknown
+
+
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params: undefined |  ProductCategoryControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find product categories and subcategories
+ */
+
+export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
+ params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update product category
+ */
+export const productCategoryControllerUpdate = (
+    id: string,
+    productCategoryControllerUpdateBody: ProductCategoryControllerUpdateBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+if(productCategoryControllerUpdateBody.name !== undefined) {
+ formData.append(`name`, productCategoryControllerUpdateBody.name);
+ }
+if(productCategoryControllerUpdateBody.parentId !== undefined) {
+ formData.append(`parentId`, productCategoryControllerUpdateBody.parentId);
+ }
+if(productCategoryControllerUpdateBody.icon !== undefined) {
+ formData.append(`icon`, productCategoryControllerUpdateBody.icon);
+ }
+if(productCategoryControllerUpdateBody.image !== undefined) {
+ formData.append(`image`, productCategoryControllerUpdateBody.image);
+ }
+
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext> => {
+
+const mutationKey = ['productCategoryControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, {id: string;data: ProductCategoryControllerUpdateBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  productCategoryControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductCategoryControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerUpdate>>>
+    export type ProductCategoryControllerUpdateMutationBody = ProductCategoryControllerUpdateBody
+    export type ProductCategoryControllerUpdateMutationError = unknown
+
+    /**
+ * @summary Update product category
+ */
+export const useProductCategoryControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof productCategoryControllerUpdate>>,
+        TError,
+        {id: string;data: ProductCategoryControllerUpdateBody},
+        TContext
+      > => {
+      return useMutation(getProductCategoryControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get product category by id
+ */
+export const productCategoryControllerGetById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerGetByIdQueryKey = (id: string,) => {
+    return [
+    `/product-category/${id}`
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetById>>> = ({ signal }) => productCategoryControllerGetById(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetById>>>
+export type ProductCategoryControllerGetByIdQueryError = unknown
+
+
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetById>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetById>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get product category by id
+ */
+
+export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerGetByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Delete product category by id
+ */
+export const productCategoryControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteProductCategoryResponseDTO>(
+      {url: `/product-category/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['productCategoryControllerDelete'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerDelete>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  productCategoryControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductCategoryControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerDelete>>>
+
+    export type ProductCategoryControllerDeleteMutationError = unknown
+
+    /**
+ * @summary Delete product category by id
+ */
+export const useProductCategoryControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof productCategoryControllerDelete>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getProductCategoryControllerDeleteMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Find product categories
+ */
+export const productCategoryControllerFindCategories = (
+    params?: ProductCategoryControllerFindCategoriesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<FindProductCategoriesResponseDTO>(
+      {url: `/product-category/categories`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerFindCategoriesQueryKey = (params?: ProductCategoryControllerFindCategoriesParams,) => {
+    return [
+    `/product-category/categories`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerFindCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindCategoriesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>> = ({ signal }) => productCategoryControllerFindCategories(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerFindCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>>
+export type ProductCategoryControllerFindCategoriesQueryError = unknown
+
+
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params: undefined |  ProductCategoryControllerFindCategoriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find product categories
+ */
+
+export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
+ params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerFindCategoriesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get By Store Id
+ */
+export const productCategoryControllerGetByStoreId = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProductCategoryListResponseDTO>(
+      {url: `/product-category/store/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerGetByStoreIdQueryKey = (id: string,) => {
+    return [
+    `/product-category/store/${id}`
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerGetByStoreIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByStoreIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>> = ({ signal }) => productCategoryControllerGetByStoreId(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerGetByStoreIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>>
+export type ProductCategoryControllerGetByStoreIdQueryError = unknown
+
+
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get By Store Id
+ */
+
+export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerGetByStoreIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get By Text
+ */
+export const productCategoryControllerGetByText = (
+    text: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProductCategoryListResponseDTO>(
+      {url: `/product-category/categories/${text}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerGetByTextQueryKey = (text: string,) => {
+    return [
+    `/product-category/categories/${text}`
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerGetByTextQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByTextQueryKey(text);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByText>>> = ({ signal }) => productCategoryControllerGetByText(text, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: text !== null && text !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerGetByTextQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByText>>>
+export type ProductCategoryControllerGetByTextQueryError = unknown
+
+
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetByText>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetByText>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get By Text
+ */
+
+export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
+ text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerGetByTextQueryOptions(text,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get product category by slug
+ */
+export const productCategoryControllerGetBySlug = (
+    slug: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProductCategoryResponseDTO>(
+      {url: `/product-category/category/${slug}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductCategoryControllerGetBySlugQueryKey = (slug: string,) => {
+    return [
+    `/product-category/category/${slug}`
+    ] as const;
+    }
+
+
+export const getProductCategoryControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>> = ({ signal }) => productCategoryControllerGetBySlug(slug, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductCategoryControllerGetBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>>
+export type ProductCategoryControllerGetBySlugQueryError = unknown
+
+
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
+          TError,
+          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get product category by slug
+ */
+
+export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductCategoryControllerGetBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create a new address for the authenticated user
+ */
+export const addressControllerCreate = (
+    createAddressDTO: CreateAddressDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddressResponseDTO>(
+      {url: `/address`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAddressDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAddressControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext> => {
+
+const mutationKey = ['addressControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerCreate>>, {data: CreateAddressDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  addressControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddressControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerCreate>>>
+    export type AddressControllerCreateMutationBody = CreateAddressDTO
+    export type AddressControllerCreateMutationError = unknown
+
+    /**
+ * @summary Create a new address for the authenticated user
+ */
+export const useAddressControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addressControllerCreate>>,
+        TError,
+        {data: CreateAddressDTO},
+        TContext
+      > => {
+      return useMutation(getAddressControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Find all addresses of the authenticated user
+ */
+export const addressControllerFindByUser = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddressResponseDTO[]>(
+      {url: `/address`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getAddressControllerFindByUserQueryKey = () => {
+    return [
+    `/address`
+    ] as const;
+    }
+
+
+export const getAddressControllerFindByUserQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAddressControllerFindByUserQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerFindByUser>>> = ({ signal }) => addressControllerFindByUser(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AddressControllerFindByUserQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerFindByUser>>>
+export type AddressControllerFindByUserQueryError = unknown
+
+
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof addressControllerFindByUser>>,
+          TError,
+          Awaited<ReturnType<typeof addressControllerFindByUser>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof addressControllerFindByUser>>,
+          TError,
+          Awaited<ReturnType<typeof addressControllerFindByUser>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find all addresses of the authenticated user
+ */
+
+export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAddressControllerFindByUserQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update an existing address
+ */
+export const addressControllerUpdate = (
+    id: string,
+    updateAddressDTO: UpdateAddressDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddressResponseDTO>(
+      {url: `/address/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateAddressDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getAddressControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext> => {
+
+const mutationKey = ['addressControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerUpdate>>, {id: string;data: UpdateAddressDTO}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addressControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddressControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerUpdate>>>
+    export type AddressControllerUpdateMutationBody = UpdateAddressDTO
+    export type AddressControllerUpdateMutationError = unknown
+
+    /**
+ * @summary Update an existing address
+ */
+export const useAddressControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addressControllerUpdate>>,
+        TError,
+        {id: string;data: UpdateAddressDTO},
+        TContext
+      > => {
+      return useMutation(getAddressControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Find a specific address by ID
+ */
+export const addressControllerGetById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddressResponseDTO>(
+      {url: `/address/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getAddressControllerGetByIdQueryKey = (id: string,) => {
+    return [
+    `/address/${id}`
+    ] as const;
+    }
+
+
+export const getAddressControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAddressControllerGetByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerGetById>>> = ({ signal }) => addressControllerGetById(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AddressControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerGetById>>>
+export type AddressControllerGetByIdQueryError = unknown
+
+
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof addressControllerGetById>>,
+          TError,
+          Awaited<ReturnType<typeof addressControllerGetById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof addressControllerGetById>>,
+          TError,
+          Awaited<ReturnType<typeof addressControllerGetById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find a specific address by ID
+ */
+
+export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAddressControllerGetByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Delete an address by ID
+ */
+export const addressControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteAddressResponseDTO>(
+      {url: `/address/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getAddressControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['addressControllerDelete'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerDelete>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  addressControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddressControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerDelete>>>
+
+    export type AddressControllerDeleteMutationError = unknown
+
+    /**
+ * @summary Delete an address by ID
+ */
+export const useAddressControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addressControllerDelete>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getAddressControllerDeleteMutationOptions(options), queryClient);
     }
 
 /**
@@ -2854,784 +4341,6 @@ export const useBannerControllerDelete = <TError = unknown,
     }
 
 /**
- * @summary Create product category
- */
-export const productCategoryControllerCreate = (
-    productCategoryControllerCreateBody: ProductCategoryControllerCreateBody,
- signal?: AbortSignal
-) => {
-
-      const formData = new FormData();
-formData.append(`name`, productCategoryControllerCreateBody.name);
-if(productCategoryControllerCreateBody.parentId !== undefined && productCategoryControllerCreateBody.parentId !== null) {
- formData.append(`parentId`, productCategoryControllerCreateBody.parentId);
- }
-if(productCategoryControllerCreateBody.icon !== undefined) {
- formData.append(`icon`, productCategoryControllerCreateBody.icon);
- }
-if(productCategoryControllerCreateBody.image !== undefined) {
- formData.append(`image`, productCategoryControllerCreateBody.image);
- }
-
-      return customInstance<ProductCategoryResponseDTO>(
-      {url: `/product-category`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData, signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext> => {
-
-const mutationKey = ['productCategoryControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerCreate>>, {data: ProductCategoryControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
-
-          return  productCategoryControllerCreate(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProductCategoryControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerCreate>>>
-    export type ProductCategoryControllerCreateMutationBody = ProductCategoryControllerCreateBody
-    export type ProductCategoryControllerCreateMutationError = unknown
-
-    /**
- * @summary Create product category
- */
-export const useProductCategoryControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerCreate>>, TError,{data: ProductCategoryControllerCreateBody}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof productCategoryControllerCreate>>,
-        TError,
-        {data: ProductCategoryControllerCreateBody},
-        TContext
-      > => {
-      return useMutation(getProductCategoryControllerCreateMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Find product categories and subcategories
- */
-export const productCategoryControllerFind = (
-    params?: ProductCategoryControllerFindParams,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<FindProductCategoriesResponseDTO>(
-      {url: `/product-category`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerFindQueryKey = (params?: ProductCategoryControllerFindParams,) => {
-    return [
-    `/product-category`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFind>>> = ({ signal }) => productCategoryControllerFind(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFind>>>
-export type ProductCategoryControllerFindQueryError = unknown
-
-
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
- params: undefined |  ProductCategoryControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerFind>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerFind>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
- params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerFind>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerFind>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
- params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Find product categories and subcategories
- */
-
-export function useProductCategoryControllerFind<TData = Awaited<ReturnType<typeof productCategoryControllerFind>>, TError = unknown>(
- params?: ProductCategoryControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFind>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerFindQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Update product category
- */
-export const productCategoryControllerUpdate = (
-    id: string,
-    productCategoryControllerUpdateBody: ProductCategoryControllerUpdateBody,
- signal?: AbortSignal
-) => {
-
-      const formData = new FormData();
-if(productCategoryControllerUpdateBody.name !== undefined) {
- formData.append(`name`, productCategoryControllerUpdateBody.name);
- }
-if(productCategoryControllerUpdateBody.parentId !== undefined) {
- formData.append(`parentId`, productCategoryControllerUpdateBody.parentId);
- }
-if(productCategoryControllerUpdateBody.icon !== undefined) {
- formData.append(`icon`, productCategoryControllerUpdateBody.icon);
- }
-if(productCategoryControllerUpdateBody.image !== undefined) {
- formData.append(`image`, productCategoryControllerUpdateBody.image);
- }
-
-      return customInstance<ProductCategoryResponseDTO>(
-      {url: `/product-category/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData, signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext> => {
-
-const mutationKey = ['productCategoryControllerUpdate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, {id: string;data: ProductCategoryControllerUpdateBody}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  productCategoryControllerUpdate(id,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProductCategoryControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerUpdate>>>
-    export type ProductCategoryControllerUpdateMutationBody = ProductCategoryControllerUpdateBody
-    export type ProductCategoryControllerUpdateMutationError = unknown
-
-    /**
- * @summary Update product category
- */
-export const useProductCategoryControllerUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerUpdate>>, TError,{id: string;data: ProductCategoryControllerUpdateBody}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof productCategoryControllerUpdate>>,
-        TError,
-        {id: string;data: ProductCategoryControllerUpdateBody},
-        TContext
-      > => {
-      return useMutation(getProductCategoryControllerUpdateMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Get product category by id
- */
-export const productCategoryControllerGetById = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<ProductCategoryResponseDTO>(
-      {url: `/product-category/${id}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerGetByIdQueryKey = (id: string,) => {
-    return [
-    `/product-category/${id}`
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetById>>> = ({ signal }) => productCategoryControllerGetById(id, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetById>>>
-export type ProductCategoryControllerGetByIdQueryError = unknown
-
-
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetById>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetById>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get product category by id
- */
-
-export function useProductCategoryControllerGetById<TData = Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetById>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerGetByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Delete product category by id
- */
-export const productCategoryControllerDelete = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<DeleteProductCategoryResponseDTO>(
-      {url: `/product-category/${id}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerDeleteMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext> => {
-
-const mutationKey = ['productCategoryControllerDelete'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productCategoryControllerDelete>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  productCategoryControllerDelete(id,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProductCategoryControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerDelete>>>
-
-    export type ProductCategoryControllerDeleteMutationError = unknown
-
-    /**
- * @summary Delete product category by id
- */
-export const useProductCategoryControllerDelete = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productCategoryControllerDelete>>, TError,{id: string}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof productCategoryControllerDelete>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
-      return useMutation(getProductCategoryControllerDeleteMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Find product categories
- */
-export const productCategoryControllerFindCategories = (
-    params?: ProductCategoryControllerFindCategoriesParams,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<FindProductCategoriesResponseDTO>(
-      {url: `/product-category/categories`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerFindCategoriesQueryKey = (params?: ProductCategoryControllerFindCategoriesParams,) => {
-    return [
-    `/product-category/categories`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerFindCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerFindCategoriesQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>> = ({ signal }) => productCategoryControllerFindCategories(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerFindCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>>
-export type ProductCategoryControllerFindCategoriesQueryError = unknown
-
-
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
- params: undefined |  ProductCategoryControllerFindCategoriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
- params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerFindCategories>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
- params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Find product categories
- */
-
-export function useProductCategoryControllerFindCategories<TData = Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError = unknown>(
- params?: ProductCategoryControllerFindCategoriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerFindCategories>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerFindCategoriesQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Get By Store Id
- */
-export const productCategoryControllerGetByStoreId = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<ProductCategoryListResponseDTO>(
-      {url: `/product-category/store/${id}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerGetByStoreIdQueryKey = (id: string,) => {
-    return [
-    `/product-category/store/${id}`
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerGetByStoreIdQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByStoreIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>> = ({ signal }) => productCategoryControllerGetByStoreId(id, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerGetByStoreIdQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>>
-export type ProductCategoryControllerGetByStoreIdQueryError = unknown
-
-
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get By Store Id
- */
-
-export function useProductCategoryControllerGetByStoreId<TData = Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByStoreId>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerGetByStoreIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Get By Text
- */
-export const productCategoryControllerGetByText = (
-    text: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<ProductCategoryListResponseDTO>(
-      {url: `/product-category/categories/${text}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerGetByTextQueryKey = (text: string,) => {
-    return [
-    `/product-category/categories/${text}`
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerGetByTextQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetByTextQueryKey(text);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetByText>>> = ({ signal }) => productCategoryControllerGetByText(text, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: text !== null && text !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerGetByTextQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetByText>>>
-export type ProductCategoryControllerGetByTextQueryError = unknown
-
-
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
- text: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetByText>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
- text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetByText>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetByText>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
- text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get By Text
- */
-
-export function useProductCategoryControllerGetByText<TData = Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError = unknown>(
- text: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetByText>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerGetByTextQueryOptions(text,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Get product category by slug
- */
-export const productCategoryControllerGetBySlug = (
-    slug: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<ProductCategoryResponseDTO>(
-      {url: `/product-category/category/${slug}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getProductCategoryControllerGetBySlugQueryKey = (slug: string,) => {
-    return [
-    `/product-category/category/${slug}`
-    ] as const;
-    }
-
-
-export const getProductCategoryControllerGetBySlugQueryOptions = <TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getProductCategoryControllerGetBySlugQueryKey(slug);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>> = ({ signal }) => productCategoryControllerGetBySlug(slug, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ProductCategoryControllerGetBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>>
-export type ProductCategoryControllerGetBySlugQueryError = unknown
-
-
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
- slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>,
-          TError,
-          Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get product category by slug
- */
-
-export function useProductCategoryControllerGetBySlug<TData = Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError = unknown>(
- slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productCategoryControllerGetBySlug>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getProductCategoryControllerGetBySlugQueryOptions(slug,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
  * Creates a new attribute type that can be associated with products belonging to a specific category.
  * @summary Create a category attribute type
  */
@@ -4023,11 +4732,17 @@ export const productControllerCreate = (
 
       const formData = new FormData();
 formData.append(`categoryId`, productControllerCreateBody.categoryId);
+if(productControllerCreateBody.subCategoryId !== undefined && productControllerCreateBody.subCategoryId !== null) {
+ formData.append(`subCategoryId`, productControllerCreateBody.subCategoryId);
+ }
 formData.append(`name`, productControllerCreateBody.name);
 if(productControllerCreateBody.description !== undefined) {
  formData.append(`description`, productControllerCreateBody.description);
  }
 formData.append(`basePrice`, productControllerCreateBody.basePrice);
+if(productControllerCreateBody.storePrice !== undefined && productControllerCreateBody.storePrice !== null) {
+ formData.append(`storePrice`, productControllerCreateBody.storePrice);
+ }
 formData.append(`isActive`, productControllerCreateBody.isActive.toString())
 formData.append(`storeId`, productControllerCreateBody.storeId);
 productControllerCreateBody.files.forEach(value => formData.append(`files`, value));
@@ -4187,15 +4902,43 @@ export function useProductControllerFind<TData = Awaited<ReturnType<typeof produ
  */
 export const productControllerUpdate = (
     id: string,
-    updateProductDTO: UpdateProductDTO,
+    productControllerUpdateBody: ProductControllerUpdateBody,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+if(productControllerUpdateBody.categoryId !== null) {
+ formData.append(`categoryId`, productControllerUpdateBody.categoryId);
+ }
+if(productControllerUpdateBody.subCategoryId !== undefined && productControllerUpdateBody.subCategoryId !== null) {
+ formData.append(`subCategoryId`, productControllerUpdateBody.subCategoryId);
+ }
+if(productControllerUpdateBody.name !== null) {
+ formData.append(`name`, productControllerUpdateBody.name);
+ }
+if(productControllerUpdateBody.description !== undefined && productControllerUpdateBody.description !== null) {
+ formData.append(`description`, productControllerUpdateBody.description);
+ }
+if(productControllerUpdateBody.basePrice !== null) {
+ formData.append(`basePrice`, productControllerUpdateBody.basePrice);
+ }
+if(productControllerUpdateBody.storePrice !== undefined && productControllerUpdateBody.storePrice !== null) {
+ formData.append(`storePrice`, productControllerUpdateBody.storePrice);
+ }
+if(productControllerUpdateBody.isActive !== null) {
+ formData.append(`isActive`, productControllerUpdateBody.isActive.toString())
+ }
+if(productControllerUpdateBody.storeId !== null) {
+ formData.append(`storeId`, productControllerUpdateBody.storeId);
+ }
+if(productControllerUpdateBody.files !== null) {
+ productControllerUpdateBody.files.forEach(value => formData.append(`files`, value));
+ }
 
       return customInstance<UpdateProductResponseDTO>(
       {url: `/product/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateProductDTO, signal
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
     },
       );
     }
@@ -4204,8 +4947,8 @@ export const productControllerUpdate = (
 
 
 export const getProductControllerUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: ProductControllerUpdateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: ProductControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['productControllerUpdate'];
 const {mutation: mutationOptions} = options ?
@@ -4217,7 +4960,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerUpdate>>, {id: string;data: UpdateProductDTO}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerUpdate>>, {id: string;data: ProductControllerUpdateBody}> = (props) => {
           const {id,data} = props ?? {};
 
           return  productControllerUpdate(id,data,)
@@ -4231,18 +4974,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ProductControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof productControllerUpdate>>>
-    export type ProductControllerUpdateMutationBody = UpdateProductDTO
+    export type ProductControllerUpdateMutationBody = ProductControllerUpdateBody
     export type ProductControllerUpdateMutationError = unknown
 
     /**
  * @summary Update product
  */
 export const useProductControllerUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: UpdateProductDTO}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerUpdate>>, TError,{id: string;data: ProductControllerUpdateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof productControllerUpdate>>,
         TError,
-        {id: string;data: UpdateProductDTO},
+        {id: string;data: ProductControllerUpdateBody},
         TContext
       > => {
       return useMutation(getProductControllerUpdateMutationOptions(options), queryClient);
@@ -4498,6 +5241,100 @@ export function useProductControllerGetByDetails<TData = Awaited<ReturnType<type
 
 
 /**
+ * @summary Find products by params for admin
+ */
+export const productControllerFindForAdmin = (
+    params?: ProductControllerFindForAdminParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<FindProductsResponseForAdminDTO>(
+      {url: `/product/dashboard/list`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getProductControllerFindForAdminQueryKey = (params?: ProductControllerFindForAdminParams,) => {
+    return [
+    `/product/dashboard/list`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getProductControllerFindForAdminQueryOptions = <TData = Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError = unknown>(params?: ProductControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProductControllerFindForAdminQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productControllerFindForAdmin>>> = ({ signal }) => productControllerFindForAdmin(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ProductControllerFindForAdminQueryResult = NonNullable<Awaited<ReturnType<typeof productControllerFindForAdmin>>>
+export type ProductControllerFindForAdminQueryError = unknown
+
+
+export function useProductControllerFindForAdmin<TData = Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError = unknown>(
+ params: undefined |  ProductControllerFindForAdminParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productControllerFindForAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof productControllerFindForAdmin>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductControllerFindForAdmin<TData = Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError = unknown>(
+ params?: ProductControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof productControllerFindForAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof productControllerFindForAdmin>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useProductControllerFindForAdmin<TData = Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError = unknown>(
+ params?: ProductControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find products by params for admin
+ */
+
+export function useProductControllerFindForAdmin<TData = Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError = unknown>(
+ params?: ProductControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productControllerFindForAdmin>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductControllerFindForAdminQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Find recommended products by product
  */
 export const productControllerFindSimilar = (
@@ -4597,6 +5434,69 @@ export function useProductControllerFindSimilar<TData = Awaited<ReturnType<typeo
 
 
 
+
+/**
+ * @summary Increment views for product
+ */
+export const productControllerAddViews = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<unknown>(
+      {url: `/product/${id}/add-views`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getProductControllerAddViewsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerAddViews>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof productControllerAddViews>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['productControllerAddViews'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productControllerAddViews>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  productControllerAddViews(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductControllerAddViewsMutationResult = NonNullable<Awaited<ReturnType<typeof productControllerAddViews>>>
+
+    export type ProductControllerAddViewsMutationError = unknown
+
+    /**
+ * @summary Increment views for product
+ */
+export const useProductControllerAddViews = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productControllerAddViews>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof productControllerAddViews>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getProductControllerAddViewsMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Create product file
@@ -4994,6 +5894,7 @@ export const productVariantControllerCreate = (
       const formData = new FormData();
 formData.append(`productId`, createProductVariantDTO.productId);
 formData.append(`price`, createProductVariantDTO.price);
+formData.append(`storePrice`, createProductVariantDTO.storePrice);
 formData.append(`isActive`, createProductVariantDTO.isActive.toString())
 formData.append(`stock`, createProductVariantDTO.stock.toString())
 formData.append(`order`, createProductVariantDTO.order);
@@ -5594,386 +6495,6 @@ export function useFavoriteControllerGet<TData = Awaited<ReturnType<typeof favor
 
 
 
-
-/**
- * @summary Create a new address for the authenticated user
- */
-export const addressControllerCreate = (
-    createAddressDTO: CreateAddressDTO,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<AddressResponseDTO>(
-      {url: `/address`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createAddressDTO, signal
-    },
-      );
-    }
-
-
-
-
-export const getAddressControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext> => {
-
-const mutationKey = ['addressControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerCreate>>, {data: CreateAddressDTO}> = (props) => {
-          const {data} = props ?? {};
-
-          return  addressControllerCreate(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AddressControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerCreate>>>
-    export type AddressControllerCreateMutationBody = CreateAddressDTO
-    export type AddressControllerCreateMutationError = unknown
-
-    /**
- * @summary Create a new address for the authenticated user
- */
-export const useAddressControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerCreate>>, TError,{data: CreateAddressDTO}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof addressControllerCreate>>,
-        TError,
-        {data: CreateAddressDTO},
-        TContext
-      > => {
-      return useMutation(getAddressControllerCreateMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Find all addresses of the authenticated user
- */
-export const addressControllerFindByUser = (
-
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<AddressResponseDTO[]>(
-      {url: `/address`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getAddressControllerFindByUserQueryKey = () => {
-    return [
-    `/address`
-    ] as const;
-    }
-
-
-export const getAddressControllerFindByUserQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAddressControllerFindByUserQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerFindByUser>>> = ({ signal }) => addressControllerFindByUser(signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AddressControllerFindByUserQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerFindByUser>>>
-export type AddressControllerFindByUserQueryError = unknown
-
-
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof addressControllerFindByUser>>,
-          TError,
-          Awaited<ReturnType<typeof addressControllerFindByUser>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof addressControllerFindByUser>>,
-          TError,
-          Awaited<ReturnType<typeof addressControllerFindByUser>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Find all addresses of the authenticated user
- */
-
-export function useAddressControllerFindByUser<TData = Awaited<ReturnType<typeof addressControllerFindByUser>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerFindByUser>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAddressControllerFindByUserQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Update an existing address
- */
-export const addressControllerUpdate = (
-    id: string,
-    updateAddressDTO: UpdateAddressDTO,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<AddressResponseDTO>(
-      {url: `/address/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateAddressDTO, signal
-    },
-      );
-    }
-
-
-
-
-export const getAddressControllerUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext> => {
-
-const mutationKey = ['addressControllerUpdate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerUpdate>>, {id: string;data: UpdateAddressDTO}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  addressControllerUpdate(id,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AddressControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerUpdate>>>
-    export type AddressControllerUpdateMutationBody = UpdateAddressDTO
-    export type AddressControllerUpdateMutationError = unknown
-
-    /**
- * @summary Update an existing address
- */
-export const useAddressControllerUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerUpdate>>, TError,{id: string;data: UpdateAddressDTO}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof addressControllerUpdate>>,
-        TError,
-        {id: string;data: UpdateAddressDTO},
-        TContext
-      > => {
-      return useMutation(getAddressControllerUpdateMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Find a specific address by ID
- */
-export const addressControllerGetById = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<AddressResponseDTO>(
-      {url: `/address/${id}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getAddressControllerGetByIdQueryKey = (id: string,) => {
-    return [
-    `/address/${id}`
-    ] as const;
-    }
-
-
-export const getAddressControllerGetByIdQueryOptions = <TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAddressControllerGetByIdQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof addressControllerGetById>>> = ({ signal }) => addressControllerGetById(id, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AddressControllerGetByIdQueryResult = NonNullable<Awaited<ReturnType<typeof addressControllerGetById>>>
-export type AddressControllerGetByIdQueryError = unknown
-
-
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof addressControllerGetById>>,
-          TError,
-          Awaited<ReturnType<typeof addressControllerGetById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof addressControllerGetById>>,
-          TError,
-          Awaited<ReturnType<typeof addressControllerGetById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Find a specific address by ID
- */
-
-export function useAddressControllerGetById<TData = Awaited<ReturnType<typeof addressControllerGetById>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof addressControllerGetById>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAddressControllerGetByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Delete an address by ID
- */
-export const addressControllerDelete = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<DeleteAddressResponseDTO>(
-      {url: `/address/${id}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getAddressControllerDeleteMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext> => {
-
-const mutationKey = ['addressControllerDelete'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addressControllerDelete>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  addressControllerDelete(id,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AddressControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof addressControllerDelete>>>
-
-    export type AddressControllerDeleteMutationError = unknown
-
-    /**
- * @summary Delete an address by ID
- */
-export const useAddressControllerDelete = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addressControllerDelete>>, TError,{id: string}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof addressControllerDelete>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
-      return useMutation(getAddressControllerDeleteMutationOptions(options), queryClient);
-    }
 
 /**
  * @summary Add products to user cart

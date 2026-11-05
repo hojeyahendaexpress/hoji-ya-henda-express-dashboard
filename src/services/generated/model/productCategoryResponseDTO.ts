@@ -5,6 +5,7 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { ProductCategoryParentResponseDTO } from './productCategoryParentResponseDTO';
 import type { ProductCategoryResponseDTOIcon } from './productCategoryResponseDTOIcon';
 import type { ProductCategoryResponseDTOImageUrl } from './productCategoryResponseDTOImageUrl';
 import type { ProductCategoryResponseDTOParentId } from './productCategoryResponseDTOParentId';
@@ -19,4 +20,10 @@ export interface ProductCategoryResponseDTO {
   imageUrl: ProductCategoryResponseDTOImageUrl;
   /** @nullable */
   icon: ProductCategoryResponseDTOIcon;
+  /** @nullable */
+  parent: ProductCategoryParentResponseDTO | null;
+  /** @nullable */
+  totalProducts: number | null;
+  /** @nullable */
+  totalSubcategories: number | null;
 }

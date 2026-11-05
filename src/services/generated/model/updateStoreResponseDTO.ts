@@ -5,6 +5,8 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { AddressResponseDTO } from './addressResponseDTO';
+import type { ProductCategoryResponseDTO } from './productCategoryResponseDTO';
 import type { UpdateStoreResponseDTOCoverUrl } from './updateStoreResponseDTOCoverUrl';
 import type { UpdateStoreResponseDTODeletedAt } from './updateStoreResponseDTODeletedAt';
 import type { UpdateStoreResponseDTOPromotionalImageUrl } from './updateStoreResponseDTOPromotionalImageUrl';
@@ -50,4 +52,8 @@ export interface UpdateStoreResponseDTO {
   createdAt: string;
   /** Store last update date */
   updatedAt: string;
+  /** @nullable */
+  category: ProductCategoryResponseDTO | null;
+  /** @nullable */
+  address: AddressResponseDTO | null;
 }

@@ -6,7 +6,6 @@ import {
   IdentityCardIcon,
   MapsLocation02Icon,
   Store01Icon,
-  TagsIcon,
   User02Icon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -23,17 +22,20 @@ import {
 } from '@/components/ui/Form';
 import { Input } from '@/components/ui/Input';
 import { SelectWithIcon } from '@/components/ui/select-with-icon';
-import {
-  STORE_CATEGORIES,
-  useStoreForm,
-} from '@/hooks/dashboard/stores/use-store-form';
+import { useStoreForm } from '@/hooks/dashboard/stores/use-store-form';
+import { useProductCategoryControllerFind } from '@/services/generated/api';
 
 interface StoreFormProps {
   onCancel: () => void;
 }
 
 export function StoreForm({ onCancel }: StoreFormProps) {
-  const { form, onSubmit, isCreating, images, setImages } = useStoreForm();
+  const { data, isLoading: isLoadingCategories } =
+    useProductCategoryControllerFind({ page: 1, limit: 100 });
+
+  const categories = data?.categories ?? [];
+  const { form, onSubmit, isCreating, images, setImages } =
+    useStoreForm();
 
   return (
     <Form {...form}>
@@ -48,22 +50,19 @@ export function StoreForm({ onCancel }: StoreFormProps) {
 
                 <FormControl>
                   <SelectWithIcon
-                    leftItem={
-                      <HugeiconsIcon
-                        icon={TagsIcon}
-                        size={20}
-                        color='currentColor'
-                      />
-                    }
                     placeholder='Selecione a categoria'
-                    options={
-                      STORE_CATEGORIES as unknown as {
-                        label: string;
-                        value: string;
-                      }[]
-                    }
+                    options={categories.map((category) => ({
+                      label: category.name,
+                      value: category.id,
+                    }))}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(value) =>
+                      field.onChange(value ?? '')
+                    }
+                    disabled={
+                      isLoadingCategories || categories.length === 0
+                    }
+                    isLoading={isLoadingCategories}
                   />
                 </FormControl>
 
@@ -291,7 +290,11 @@ export function StoreForm({ onCancel }: StoreFormProps) {
               <FormLabel>Imagens da loja</FormLabel>
 
               <FormControl>
-                <Dropzone value={images} onChange={setImages} maxFiles={6} />
+                <Dropzone
+                  value={images}
+                  onChange={setImages}
+                  maxFiles={6}
+                />
               </FormControl>
 
               <FormMessage />
@@ -300,7 +303,11 @@ export function StoreForm({ onCancel }: StoreFormProps) {
         />
 
         <div className='flex items-center justify-end my-6 gap-4'>
-          <Button onClick={onCancel} className='' variant={'tertiary'}>
+          <Button
+            onClick={onCancel}
+            className=''
+            variant={'tertiary'}
+          >
             Cancelar
           </Button>
           <Button

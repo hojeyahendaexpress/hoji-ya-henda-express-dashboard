@@ -52,9 +52,10 @@ export default function CreateSubcategoryModal({
 }) {
   const toast = useToast();
   const queryClient = useQueryClient();
+  const createSubcategory = useProductCategoryControllerCreate();
   const { data, isLoading: isLoadingCategories } =
     useProductCategoryControllerFind({ page: 1, limit: 100 });
-  const createSubcategory = useProductCategoryControllerCreate();
+
   const categories = data?.categories ?? [];
 
   const form = useForm<SubcategoryFormValues>({
@@ -73,7 +74,9 @@ export default function CreateSubcategoryModal({
           image: values.images[0],
         },
       });
-      await queryClient.invalidateQueries({ queryKey: ['/product-category'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['/product-category'],
+      });
       toast.show({
         title: 'Subcategoria cadastrada com sucesso',
         type: 'success',
@@ -129,9 +132,12 @@ export default function CreateSubcategoryModal({
                             value: category.id,
                           }))}
                           value={field.value}
-                          onValueChange={(value) => field.onChange(value ?? '')}
+                          onValueChange={(value) =>
+                            field.onChange(value ?? '')
+                          }
                           disabled={
-                            isLoadingCategories || categories.length === 0
+                            isLoadingCategories ||
+                            categories.length === 0
                           }
                           isLoading={isLoadingCategories}
                         />
@@ -167,7 +173,9 @@ export default function CreateSubcategoryModal({
                 <Button
                   type='submit'
                   isLoading={createSubcategory.isPending}
-                  disabled={isLoadingCategories || categories.length === 0}
+                  disabled={
+                    isLoadingCategories || categories.length === 0
+                  }
                 >
                   Cadastrar Subcategoria
                 </Button>

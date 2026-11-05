@@ -9,13 +9,13 @@ import type { OpeningHourControllerFindDayOfWeek } from './openingHourController
 
 export type OpeningHourControllerFindParams = {
 /**
- * Number of stores returned per page
- */
-limit?: number;
-/**
- * Current pagination page
+ * Page number for pagination.
  */
 page?: number;
+/**
+ * Number of items per page.
+ */
+limit?: number;
 /**
  * Store unique identifier
  */

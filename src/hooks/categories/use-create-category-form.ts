@@ -9,7 +9,9 @@ const createCategorySchema = z.object({
   icon: z.string().trim().optional(),
 });
 
-export type CreateCategoryFormValues = z.infer<typeof createCategorySchema>;
+export type CreateCategoryFormValues = z.infer<
+  typeof createCategorySchema
+>;
 
 export function useCreateCategoryForm(onClose: () => void) {
   const queryClient = useQueryClient();
@@ -24,7 +26,9 @@ export function useCreateCategoryForm(onClose: () => void) {
     await createCategory.mutateAsync({
       data: { name: values.name, icon: values.icon || undefined },
     });
-    await queryClient.invalidateQueries({ queryKey: ['/product-category'] });
+    await queryClient.invalidateQueries({
+      queryKey: ['/product-category'],
+    });
 
     form.reset();
     onClose();

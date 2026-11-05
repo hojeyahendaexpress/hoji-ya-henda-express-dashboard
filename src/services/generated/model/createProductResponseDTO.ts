@@ -11,11 +11,15 @@ import type { ProductFileResponseDTO } from './productFileResponseDTO';
 export interface CreateProductResponseDTO {
   id: string;
   categoryId: string;
+  /** @nullable */
+  subCategoryId: string | null;
   name: string;
   slug: string;
   /** @nullable */
   description: CreateProductResponseDTODescription;
   basePrice: string;
+  /** @nullable */
+  storePrice: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

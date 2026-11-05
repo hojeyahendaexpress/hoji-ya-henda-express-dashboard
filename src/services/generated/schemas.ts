@@ -21,6 +21,75 @@ export const UserControllerFindOneResponse = zod.unknown()
 
 
 /**
+ * @summary Find users by params
+ */
+export const userControllerFindQueryPageDefault = 1;
+export const userControllerFindQueryLimitDefault = 20;
+
+export const UserControllerFindQueryParams = zod.object({
+  "page": zod.number().default(userControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(userControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "name": zod.string().nullable().describe('User name'),
+  "phoneNumber": zod.string().nullable().describe('User phone number'),
+  "email": zod.string().nullable().describe('User email'),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']).nullable().describe('User role'),
+  "countryCode": zod.string().nullable().describe('Country code by phone number'),
+  "status": zod.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'SUSPENDED']).nullable().describe('User status')
+})
+
+export const UserControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "users": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
+  "phoneNumber": zod.string(),
+  "countryCode": zod.string(),
+  "phoneIsVerified": zod.boolean(),
+  "status": zod.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'SUSPENDED']),
+  "email": zod.string(),
+  "emailIsVerified": zod.boolean(),
+  "deletedAt": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "deliveries": zod.number().describe('Total de entregas associadas ao utilizador')
+}))
+})
+
+
+/**
+ * @summary Update users status
+ */
+export const UserControllerBulkUpdateBody = zod.object({
+  "usersId": zod.array(zod.string()).describe('User IDs to update status'),
+  "status": zod.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'SUSPENDED']).describe('New status to assign to the selected users')
+})
+
+export const UserControllerBulkUpdateResponse = zod.unknown()
+
+
+/**
+ * @summary Delete users status
+ */
+export const UserControllerBulkDeleteBody = zod.object({
+  "usersId": zod.array(zod.string()).describe('User IDs to suspend')
+})
+
+export const UserControllerBulkDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Delete my account
+ */
+export const UserControllerDeleteAccountResponse = zod.unknown()
+
+
+/**
  * @summary Register users
  */
 export const AuthControllerRegisterBody = zod.object({
@@ -395,6 +464,7 @@ export const ProfileControllerUpdateBody = zod.object({
 export const ProfileControllerUpdateResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
+  "email": zod.string(),
   "phoneNumber": zod.string(),
   "status": zod.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'SUSPENDED']),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
@@ -426,6 +496,7 @@ export const ProfileControllerUpdateResponse = zod.object({
 export const ProfileControllerGetMeProfileResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
+  "email": zod.string(),
   "phoneNumber": zod.string(),
   "status": zod.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'SUSPENDED']),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
@@ -458,9 +529,34 @@ export const StoreControllerCreateBody = zod.object({
   "name": zod.string(),
   "primaryColor": zod.string(),
   "status": zod.string(),
+  "nif": zod.string().nullish().describe('Store NIF'),
+  "representativeName": zod.string().nullish().describe('Representative name'),
+  "representativePhone": zod.string().nullish().describe('Representative phone'),
+  "phoneNumber": zod.string().nullish().describe('Store phone'),
+  "categoryId": zod.string().nullish().describe('Product Category'),
+  "address": zod.object({
+  "label": zod.string().optional().describe('Address label or nickname'),
+  "latitude": zod.number().nullish().describe('Latitude coordinate'),
+  "longitude": zod.number().nullish().describe('Longitude coordinate'),
+  "geohash": zod.string().nullish().describe('Geohash representation of the coordinates'),
+  "country": zod.string().nullish().describe('Country name'),
+  "city": zod.string().nullish().describe('City name'),
+  "neighborhood": zod.string().nullish().describe('Neighborhood name'),
+  "street": zod.string().nullish().describe('Street name'),
+  "houseNumber": zod.string().nullish().describe('House or building number'),
+  "complement": zod.string().nullish().describe('Additional address information'),
+  "floor": zod.number().nullish().describe('Floor number'),
+  "province": zod.string().nullish().describe('Province name'),
+  "municipality": zod.string().nullish().describe('Municipality name'),
+  "confirmedAddress": zod.string().nullish().describe('Formatted and confirmed address'),
+  "deliveryInstructions": zod.string().nullish().describe('Instructions for delivery personnel'),
+  "isDefault": zod.boolean().optional().describe('Defines whether this is the default address'),
+  "isVerified": zod.boolean().optional().describe('Defines whether this address has been verified'),
+  "type": zod.enum(['HOME', 'WORK', 'CURRENT_LOCATION', 'OTHER']).optional().describe('Address type')
+}).nullish().describe('Store address information'),
   "thumbnail": zod.instanceof(File),
   "cover": zod.instanceof(File),
-  "promotionalImage": zod.instanceof(File).optional()
+  "promotionalImage": zod.instanceof(File).nullish()
 })
 
 export const StoreControllerCreateResponse = zod.object({
@@ -480,6 +576,96 @@ export const StoreControllerCreateResponse = zod.object({
   "isVerified": zod.boolean(),
   "status": zod.enum(['ACTIVE', 'SUSPENDED', 'BLOCKED', 'PENDING', 'DELETED']),
   "creatorId": zod.string(),
+  "nif": zod.looseObject({
+
+}),
+  "representativeName": zod.looseObject({
+
+}),
+  "representativePhone": zod.looseObject({
+
+}),
+  "phoneNumber": zod.looseObject({
+
+}),
+  "category": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "parentId": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
+}).nullable(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
+}).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
+}).nullable(),
+  "address": zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "latitude": zod.looseObject({
+
+}).nullable(),
+  "longitude": zod.looseObject({
+
+}).nullable(),
+  "geohash": zod.looseObject({
+
+}).nullable(),
+  "country": zod.looseObject({
+
+}).nullable(),
+  "city": zod.looseObject({
+
+}).nullable(),
+  "neighborhood": zod.looseObject({
+
+}).nullable(),
+  "street": zod.looseObject({
+
+}).nullable(),
+  "houseNumber": zod.looseObject({
+
+}).nullable(),
+  "complement": zod.looseObject({
+
+}).nullable(),
+  "floor": zod.looseObject({
+
+}).nullable(),
+  "province": zod.looseObject({
+
+}).nullable(),
+  "municipality": zod.looseObject({
+
+}).nullable(),
+  "confirmedAddress": zod.looseObject({
+
+}).nullable(),
+  "deliveryInstructions": zod.looseObject({
+
+}).nullable(),
+  "isDefault": zod.boolean(),
+  "isVerified": zod.boolean(),
+  "type": zod.enum(['HOME', 'WORK', 'CURRENT_LOCATION', 'OTHER']),
+  "userId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}).nullable(),
   "deletedAt": zod.looseObject({
 
 }).nullable(),
@@ -491,12 +677,12 @@ export const StoreControllerCreateResponse = zod.object({
 /**
  * @summary Find stores by params
  */
-export const storeControllerFindQueryLimitDefault = `20`;
-export const storeControllerFindQueryPageDefault = `1`;
+export const storeControllerFindQueryPageDefault = 1;
+export const storeControllerFindQueryLimitDefault = 20;
 
 export const StoreControllerFindQueryParams = zod.object({
-  "limit": zod.number().default(storeControllerFindQueryLimitDefault).describe('Number of stores returned per page'),
-  "page": zod.number().default(storeControllerFindQueryPageDefault).describe('Current pagination page'),
+  "page": zod.number().default(storeControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(storeControllerFindQueryLimitDefault).describe('Number of items per page.'),
   "isVerified": zod.boolean().optional().describe('Filter stores by verification status. Accepts true or false'),
   "status": zod.enum(['ACTIVE', 'SUSPENDED', 'BLOCKED', 'PENDING', 'DELETED']).optional().describe('Filter stores by platform status'),
   "deletedAt": zod.looseObject({
@@ -543,6 +729,31 @@ export const StoreControllerUpdateBody = zod.object({
   "name": zod.string().optional(),
   "primaryColor": zod.string().optional(),
   "status": zod.string().optional(),
+  "nif": zod.string().nullish().describe('Store NIF'),
+  "representativeName": zod.string().nullish().describe('Representative name'),
+  "representativePhone": zod.string().nullish().describe('Representative phone'),
+  "phoneNumber": zod.string().nullish().describe('Store phone'),
+  "categoryId": zod.string().nullish().describe('Product Category'),
+  "address": zod.object({
+  "label": zod.string().nullish().describe('Address label or nickname'),
+  "latitude": zod.number().nullish().describe('Latitude coordinate'),
+  "longitude": zod.number().nullish().describe('Longitude coordinate'),
+  "geohash": zod.string().nullish().describe('Geohash representation of the coordinates'),
+  "country": zod.string().nullish().describe('Country name'),
+  "city": zod.string().nullish().describe('City name'),
+  "neighborhood": zod.string().nullish().describe('Neighborhood name'),
+  "street": zod.string().nullish().describe('Street name'),
+  "houseNumber": zod.string().nullish().describe('House or building number'),
+  "complement": zod.string().nullish().describe('Additional address information'),
+  "floor": zod.number().nullish().describe('Floor number'),
+  "province": zod.string().nullish().describe('Province name'),
+  "municipality": zod.string().nullish().describe('Municipality name'),
+  "confirmedAddress": zod.string().nullish().describe('Formatted and confirmed address'),
+  "deliveryInstructions": zod.string().nullish().describe('Instructions for delivery personnel'),
+  "isDefault": zod.boolean().nullish().describe('Defines whether this is the default address'),
+  "isVerified": zod.boolean().nullish().describe('Defines whether this address has been verified'),
+  "type": zod.enum(['HOME', 'WORK', 'CURRENT_LOCATION', 'OTHER']).nullish().describe('Address type')
+}).nullish().describe('Store address information'),
   "thumbnail": zod.instanceof(File).optional(),
   "cover": zod.instanceof(File).optional(),
   "promotionalImage": zod.instanceof(File).optional()
@@ -569,7 +780,85 @@ export const StoreControllerUpdateResponse = zod.object({
 
 }).nullable().describe('Date when the store was deleted'),
   "createdAt": zod.iso.datetime({"offset":true}).describe('Store creation date'),
-  "updatedAt": zod.iso.datetime({"offset":true}).describe('Store last update date')
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Store last update date'),
+  "category": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "parentId": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
+}).nullable(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
+}).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
+}).nullable(),
+  "address": zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "latitude": zod.looseObject({
+
+}).nullable(),
+  "longitude": zod.looseObject({
+
+}).nullable(),
+  "geohash": zod.looseObject({
+
+}).nullable(),
+  "country": zod.looseObject({
+
+}).nullable(),
+  "city": zod.looseObject({
+
+}).nullable(),
+  "neighborhood": zod.looseObject({
+
+}).nullable(),
+  "street": zod.looseObject({
+
+}).nullable(),
+  "houseNumber": zod.looseObject({
+
+}).nullable(),
+  "complement": zod.looseObject({
+
+}).nullable(),
+  "floor": zod.looseObject({
+
+}).nullable(),
+  "province": zod.looseObject({
+
+}).nullable(),
+  "municipality": zod.looseObject({
+
+}).nullable(),
+  "confirmedAddress": zod.looseObject({
+
+}).nullable(),
+  "deliveryInstructions": zod.looseObject({
+
+}).nullable(),
+  "isDefault": zod.boolean(),
+  "isVerified": zod.boolean(),
+  "type": zod.enum(['HOME', 'WORK', 'CURRENT_LOCATION', 'OTHER']),
+  "userId": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}).nullable()
 })
 
 
@@ -739,291 +1028,6 @@ export const StoreControllerRecoverResponse = zod.object({
 
 
 /**
- * Creates opening hours configuration for a specific store and day of the week.
- * @summary Create store opening hours
- */
-export const OpeningHourControllerCreateBody = zod.object({
-  "storeId": zod.string().describe('Store unique identifier'),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-  "isClosed": zod.boolean().describe('If true, store is temporarily closed on this day'),
-  "openTime": zod.string().describe('Opening time (ignored if isClosed = true)'),
-  "closeTime": zod.string().describe('Closing time (ignored if isClosed = true)')
-})
-
-export const OpeningHourControllerCreateResponse = zod.object({
-  "id": zod.string(),
-  "storeId": zod.string(),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-  "openTime": zod.string(),
-  "closeTime": zod.string(),
-  "isClosed": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
-})
-
-
-/**
- * Returns store opening hours using optional filters such as store, day of week, opening time, closing time, or closed status.
- * @summary Find opening hours
- */
-export const openingHourControllerFindQueryLimitDefault = `20`;
-export const openingHourControllerFindQueryPageDefault = `1`;
-
-export const OpeningHourControllerFindQueryParams = zod.object({
-  "limit": zod.number().default(openingHourControllerFindQueryLimitDefault).describe('Number of stores returned per page'),
-  "page": zod.number().default(openingHourControllerFindQueryPageDefault).describe('Current pagination page'),
-  "storeId": zod.string().optional().describe('Store unique identifier'),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).optional(),
-  "openTime": zod.string().optional().describe('Opening time filter (HH:mm)'),
-  "closeTime": zod.string().optional().describe('Closing time filter (HH:mm)'),
-  "isClosed": zod.boolean().optional().describe('Filter by closed status')
-})
-
-export const OpeningHourControllerFindResponse = zod.object({
-  "page": zod.number(),
-  "limit": zod.number(),
-  "total": zod.number(),
-  "totalResults": zod.number(),
-  "totalPages": zod.number(),
-  "isNext": zod.boolean(),
-  "isPrev": zod.boolean(),
-  "openingHours": zod.array(zod.object({
-  "id": zod.string(),
-  "storeId": zod.string(),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-  "openTime": zod.string(),
-  "closeTime": zod.string(),
-  "isClosed": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
-}))
-})
-
-
-/**
- * Updates the opening hours configuration of an existing store schedule.
- * @summary Update store opening hours
- */
-export const OpeningHourControllerUpdateParams = zod.object({
-  "id": zod.string()
-})
-
-export const OpeningHourControllerUpdateBody = zod.object({
-  "openTime": zod.string().optional().describe('Updated opening time (HH:mm)'),
-  "closeTime": zod.string().optional().describe('Updated closing time (HH:mm)'),
-  "isClosed": zod.boolean().optional().describe('Temporarily close or reopen the store for this day')
-})
-
-export const OpeningHourControllerUpdateResponse = zod.object({
-  "id": zod.string(),
-  "storeId": zod.string(),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-  "openTime": zod.string(),
-  "closeTime": zod.string(),
-  "isClosed": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
-})
-
-
-/**
- * Returns the opening hours configuration associated with the provided identifier.
- * @summary Get opening hours by id
- */
-export const OpeningHourControllerGetParams = zod.object({
-  "id": zod.string()
-})
-
-export const OpeningHourControllerGetResponse = zod.object({
-  "id": zod.string(),
-  "storeId": zod.string(),
-  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
-  "openTime": zod.string(),
-  "closeTime": zod.string(),
-  "isClosed": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
-})
-
-
-/**
- * Removes the opening hours configuration associated with the provided identifier.
- * @summary Delete opening hours
- */
-export const OpeningHourControllerDeleteParams = zod.object({
-  "id": zod.string()
-})
-
-export const OpeningHourControllerDeleteResponse = zod.object({
-  "message": zod.string()
-})
-
-
-/**
- * @summary Create Banner
- */
-export const BannerControllerCreateBody = zod.object({
-  "storeId": zod.uuid(),
-  "title": zod.string().optional(),
-  "description": zod.string().optional(),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']),
-  "startDate": zod.iso.datetime({"offset":true}),
-  "endDate": zod.iso.datetime({"offset":true}),
-  "image": zod.instanceof(File)
-})
-
-export const BannerControllerCreateResponse = zod.object({
-  "id": zod.string().describe('Banner unique identifier'),
-  "storeId": zod.string().describe('Store unique identifier'),
-  "title": zod.looseObject({
-
-}).nullable().describe('Banner title'),
-  "description": zod.looseObject({
-
-}).nullable().describe('Banner description'),
-  "imageUrl": zod.string().describe('Banner image path or key'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
-  "startDate": zod.looseObject({
-
-}).nullable().describe('Banner start date'),
-  "endDate": zod.looseObject({
-
-}).nullable().describe('Banner end date'),
-  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
-  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date')
-})
-
-
-/**
- * @summary Find banners by filters
- */
-export const bannerControllerFindQueryPageDefault = 1;
-export const bannerControllerFindQueryLimitDefault = 20;
-
-export const BannerControllerFindQueryParams = zod.object({
-  "page": zod.number().default(bannerControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(bannerControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "storeId": zod.string().optional().describe('Filter banners by store ID.'),
-  "title": zod.string().optional().describe('Filter banners by title (partial match).'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter banners by status.'),
-  "startDate": zod.iso.datetime({"offset":true}).optional().describe('Filter banners starting from this date.'),
-  "endDate": zod.iso.datetime({"offset":true}).optional().describe('Filter banners ending before this date.'),
-  "createdAt": zod.iso.datetime({"offset":true}).optional().describe('Filter banners created at a specific date.'),
-  "updatedAt": zod.iso.datetime({"offset":true}).optional().describe('Filter banners updated at a specific date.')
-})
-
-export const BannerControllerFindResponse = zod.object({
-  "page": zod.number().describe('Current page number'),
-  "limit": zod.number().describe('Number of items per page'),
-  "total": zod.number().describe('Total number of records'),
-  "totalResults": zod.number().describe('Total number of returned results'),
-  "totalPages": zod.number().describe('Total number of pages'),
-  "isNext": zod.boolean().describe('Defines whether there is a next page'),
-  "isPrev": zod.boolean().describe('Defines whether there is a previous page'),
-  "banners": zod.array(zod.object({
-  "id": zod.string().describe('Banner unique identifier'),
-  "storeId": zod.string().describe('Store unique identifier'),
-  "title": zod.looseObject({
-
-}).nullable().describe('Banner title'),
-  "description": zod.looseObject({
-
-}).nullable().describe('Banner description'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
-  "startDate": zod.looseObject({
-
-}).nullable().describe('Banner start date'),
-  "endDate": zod.looseObject({
-
-}).nullable().describe('Banner end date'),
-  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
-  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date'),
-  "imageUrl": zod.string().describe('Banner image')
-})).describe('List of banners')
-})
-
-
-/**
- * @summary Update Banner
- */
-export const BannerControllerUpdateParams = zod.object({
-  "id": zod.string().describe('Banner unique identifier')
-})
-
-export const BannerControllerUpdateBody = zod.object({
-  "storeId": zod.uuid().optional(),
-  "title": zod.string().optional(),
-  "description": zod.string().optional(),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional(),
-  "startDate": zod.iso.datetime({"offset":true}).optional(),
-  "endDate": zod.iso.datetime({"offset":true}).optional(),
-  "image": zod.instanceof(File).optional()
-})
-
-export const BannerControllerUpdateResponse = zod.object({
-  "id": zod.string().describe('Banner unique identifier'),
-  "storeId": zod.string().describe('Store unique identifier'),
-  "title": zod.looseObject({
-
-}).nullable().describe('Banner title'),
-  "description": zod.looseObject({
-
-}).nullable().describe('Banner description'),
-  "imageUrl": zod.string().describe('Banner image path or key'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
-  "startDate": zod.looseObject({
-
-}).nullable().describe('Banner start date'),
-  "endDate": zod.looseObject({
-
-}).nullable().describe('Banner end date'),
-  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
-  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date')
-})
-
-
-/**
- * @summary Get banner by id
- */
-export const BannerControllerGetByIdParams = zod.object({
-  "id": zod.string().describe('Banner unique identifier')
-})
-
-export const BannerControllerGetByIdResponse = zod.object({
-  "id": zod.string().describe('Banner unique identifier'),
-  "storeId": zod.string().describe('Store unique identifier'),
-  "title": zod.looseObject({
-
-}).nullable().describe('Banner title'),
-  "description": zod.looseObject({
-
-}).nullable().describe('Banner description'),
-  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
-  "startDate": zod.looseObject({
-
-}).nullable().describe('Banner start date'),
-  "endDate": zod.looseObject({
-
-}).nullable().describe('Banner end date'),
-  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
-  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date'),
-  "imageUrl": zod.string().describe('Banner image')
-})
-
-
-/**
- * @summary Delete banner by id
- */
-export const BannerControllerDeleteParams = zod.object({
-  "id": zod.string().describe('Banner unique identifier')
-})
-
-export const BannerControllerDeleteResponse = zod.object({
-  "message": zod.string()
-})
-
-
-/**
  * @summary Create product category
  */
 export const ProductCategoryControllerCreateBody = zod.object({
@@ -1045,7 +1049,19 @@ export const ProductCategoryControllerCreateResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 })
 
 
@@ -1081,7 +1097,19 @@ export const ProductCategoryControllerFindResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 }))
 })
 
@@ -1112,7 +1140,19 @@ export const ProductCategoryControllerUpdateResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 })
 
 
@@ -1135,7 +1175,19 @@ export const ProductCategoryControllerGetByIdResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 })
 
 
@@ -1182,7 +1234,19 @@ export const ProductCategoryControllerFindCategoriesResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
+}).nullable(),
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 }))
 })
 
@@ -1244,581 +1308,19 @@ export const ProductCategoryControllerGetBySlugResponse = zod.object({
 }).nullable(),
   "icon": zod.looseObject({
 
+}).nullable(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.looseObject({
+
+}).nullable(),
+  "imageUrl": zod.looseObject({
+
 }).nullable()
-})
-
-
-/**
- * Creates a new attribute type that can be associated with products belonging to a specific category.
- * @summary Create a category attribute type
- */
-export const CategoryAttributeTypeControllerCreateBody = zod.object({
-  "categoryId": zod.string().describe('Unique identifier of the product category.'),
-  "name": zod.string().describe('Name of the attribute that products in this category can have.'),
-  "isRequired": zod.boolean().describe('Indicates whether this attribute is required when creating a product in the selected category.')
-})
-
-export const CategoryAttributeTypeControllerCreateResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "label": zod.string(),
-  "isRequired": zod.boolean()
-})
-
-
-/**
- * @summary Find category attributes type
- */
-export const categoryAttributeTypeControllerFindQueryPageDefault = 1;
-export const categoryAttributeTypeControllerFindQueryLimitDefault = 20;
-
-export const CategoryAttributeTypeControllerFindQueryParams = zod.object({
-  "page": zod.number().default(categoryAttributeTypeControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(categoryAttributeTypeControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "categoryId": zod.string().optional().describe('Unique identifier of the product category.'),
-  "label": zod.string().optional().describe('Name of the attribute that products in this category can have.')
-})
-
-export const CategoryAttributeTypeControllerFindResponse = zod.object({
-  "page": zod.number(),
-  "limit": zod.number(),
-  "total": zod.number(),
-  "totalResults": zod.number(),
-  "totalPages": zod.number(),
-  "hasNextPage": zod.boolean(),
-  "hasPreviousPage": zod.boolean(),
-  "atributesType": zod.array(zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "label": zod.string(),
-  "isRequired": zod.boolean()
-}))
-})
-
-
-/**
- * @summary Update category attribute type
- */
-export const CategoryAttributeTypeControllerUpdateParams = zod.object({
-  "id": zod.string()
-})
-
-export const CategoryAttributeTypeControllerUpdateBody = zod.object({
-  "categoryId": zod.string().describe('Unique identifier of the product category.'),
-  "name": zod.string().describe('Name of the attribute that products in this category can have.'),
-  "isRequired": zod.boolean().describe('Indicates whether this attribute is required when creating a product in the selected category.')
-})
-
-export const CategoryAttributeTypeControllerUpdateResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "label": zod.string(),
-  "isRequired": zod.boolean()
-})
-
-
-/**
- * @summary Get category attribute type by ID
- */
-export const CategoryAttributeTypeControllerGetByIdParams = zod.object({
-  "id": zod.string()
-})
-
-export const CategoryAttributeTypeControllerGetByIdResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "label": zod.string(),
-  "isRequired": zod.boolean()
-})
-
-
-/**
- * @summary Delete category attribute type
- */
-export const CategoryAttributeTypeControllerDeleteParams = zod.object({
-  "id": zod.string()
-})
-
-export const CategoryAttributeTypeControllerDeleteResponse = zod.unknown()
-
-
-/**
- * @summary Create product
- */
-export const ProductControllerCreateBody = zod.object({
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "description": zod.string().optional(),
-  "basePrice": zod.string(),
-  "isActive": zod.boolean(),
-  "storeId": zod.string(),
-  "files": zod.array(zod.instanceof(File))
-})
-
-export const ProductControllerCreateResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "slug": zod.string(),
-  "description": zod.looseObject({
-
 }).nullable(),
-  "basePrice": zod.string(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true}),
-  "storeId": zod.string(),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "productId": zod.string(),
-  "variantId": zod.looseObject({
-
-}).nullable(),
-  "url": zod.string(),
-  "isPrimary": zod.boolean(),
-  "order": zod.number(),
-  "type": zod.enum(['IMAGE', 'VIDEO'])
-}))
-})
-
-
-/**
- * @summary Find products by params
- */
-export const productControllerFindQueryPageDefault = 1;
-export const productControllerFindQueryLimitDefault = 20;
-
-export const ProductControllerFindQueryParams = zod.object({
-  "page": zod.number().default(productControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "categoryIds": zod.array(zod.string()).optional().describe('Filter products by category IDs (includes subcategories).'),
-  "name": zod.string().optional().describe('Product name displayed to customers.'),
-  "minPrice": zod.looseObject({
-
-}).optional().describe('Base selling price of the product.'),
-  "maxPrice": zod.looseObject({
-
-}).optional().describe('Base selling price of the product.'),
-  "isActive": zod.boolean().optional().describe('Indicates whether the product is active and available for sale.'),
-  "storeId": zod.string().optional().describe('Unique identifier of the store that owns the product.')
-})
-
-export const ProductControllerFindResponse = zod.object({
-  "page": zod.number(),
-  "limit": zod.number(),
-  "total": zod.number(),
-  "totalResults": zod.number(),
-  "totalPages": zod.number(),
-  "hasNextPage": zod.boolean(),
-  "hasPreviousPage": zod.boolean(),
-  "products": zod.array(zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
-  "description": zod.looseObject({
-
-}).nullable(),
-  "basePrice": zod.string(),
-  "slug": zod.string(),
-  "isActive": zod.boolean(),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "type": zod.enum(['IMAGE', 'VIDEO']),
-  "url": zod.string()
-}))
-}))
-})
-
-
-/**
- * @summary Update product
- */
-export const ProductControllerUpdateParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductControllerUpdateBody = zod.object({
-  "categoryId": zod.string().describe('Unique identifier of the category to which the product belongs.'),
-  "name": zod.string().describe('Product name displayed to customers.'),
-  "description": zod.string().describe('Detailed description of the product, including its features and specifications.'),
-  "basePrice": zod.looseObject({
-
-}).describe('Base selling price of the product.'),
-  "isActive": zod.boolean().describe('Indicates whether the product is active and available for sale.'),
-  "storeId": zod.string().describe('Unique identifier of the store that owns the product.')
-})
-
-export const ProductControllerUpdateResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "slug": zod.string(),
-  "description": zod.looseObject({
-
-}).nullable(),
-  "basePrice": zod.string(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true}),
-  "storeId": zod.string()
-})
-
-
-/**
- * @summary Get product by Id
- */
-export const ProductControllerGetByIdParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductControllerGetByIdResponse = zod.object({
-  "id": zod.string(),
-  "categoryId": zod.string(),
-  "name": zod.string(),
-  "slug": zod.string(),
-  "description": zod.looseObject({
-
-}).nullable(),
-  "basePrice": zod.string(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true}),
-  "storeId": zod.string(),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "productId": zod.string(),
-  "variantId": zod.looseObject({
-
-}).nullable(),
-  "url": zod.string(),
-  "isPrimary": zod.boolean(),
-  "order": zod.number(),
-  "type": zod.enum(['IMAGE', 'VIDEO'])
-}))
-})
-
-
-/**
- * @summary Delete product
- */
-export const ProductControllerDeleteParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductControllerDeleteResponse = zod.object({
-  "message": zod.string()
-})
-
-
-/**
- * @summary Get product details by ID
- */
-export const ProductControllerGetByDetailsParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductControllerGetByDetailsResponse = zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
-  "slug": zod.string(),
-  "description": zod.looseObject({
-
-}).nullable(),
-  "basePrice": zod.string(),
-  "isFavorited": zod.boolean(),
-  "isActive": zod.boolean(),
-  "stockTotal": zod.number(),
-  "category": zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
-  "icon": zod.string(),
-  "imageUrl": zod.string(),
-  "attributeTypes": zod.array(zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
-  "label": zod.string(),
-  "values": zod.array(zod.object({
-  "id": zod.string(),
-  "value": zod.string().nullable(),
-  "imageUrl": zod.string().nullable(),
-  "variantId": zod.string().nullable()
-}))
-}))
-}),
-  "variants": zod.array(zod.object({
-  "id": zod.string(),
-  "sku": zod.string(),
-  "price": zod.string(),
-  "order": zod.number(),
-  "stock": zod.number(),
-  "attributes": zod.array(zod.object({
-  "id": zod.string(),
-  "value": zod.string(),
-  "attributeTypeId": zod.string(),
-  "price": zod.string()
-})),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "order": zod.number(),
-  "type": zod.string(),
-  "url": zod.string()
-}))
-})),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "order": zod.number(),
-  "type": zod.enum(['IMAGE', 'VIDEO']),
-  "url": zod.string()
-}))
-})
-
-
-/**
- * @summary Find recommended products by product
- */
-export const ProductControllerFindSimilarParams = zod.object({
-  "id": zod.string()
-})
-
-export const productControllerFindSimilarQueryPageDefault = 1;
-export const productControllerFindSimilarQueryLimitDefault = 20;
-
-export const ProductControllerFindSimilarQueryParams = zod.object({
-  "page": zod.number().default(productControllerFindSimilarQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productControllerFindSimilarQueryLimitDefault).describe('Number of items per page.')
-})
-
-export const ProductControllerFindSimilarResponse = zod.object({
-  "page": zod.number(),
-  "limit": zod.number(),
-  "total": zod.number(),
-  "totalResults": zod.number(),
-  "totalPages": zod.number(),
-  "hasNextPage": zod.boolean(),
-  "hasPreviousPage": zod.boolean(),
-  "products": zod.array(zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
-  "description": zod.looseObject({
-
-}).nullable(),
-  "basePrice": zod.string(),
-  "slug": zod.string(),
-  "isActive": zod.boolean(),
-  "files": zod.array(zod.object({
-  "id": zod.string(),
-  "type": zod.enum(['IMAGE', 'VIDEO']),
-  "url": zod.string()
-}))
-}))
-})
-
-
-/**
- * @summary Create product file
- */
-export const ProductFileControllerCreateBody = zod.object({
-  "productId": zod.string().describe('Unique identifier of the product associated with this file.'),
-  "variantId": zod.string().describe('Unique identifier of the product variant associated with this file. Leave empty if the file belongs to the product itself.'),
-  "isPrimary": zod.boolean().describe('Indicates whether this file is the primary image or media file for the product.'),
-  "order": zod.number().describe('Display order of the file in product galleries. Lower values are displayed first.')
-})
-
-export const ProductFileControllerCreateResponse = zod.void()
-
-
-/**
- * @summary Find product files by params
- */
-export const productFileControllerFindQueryPageDefault = 1;
-export const productFileControllerFindQueryLimitDefault = 20;
-
-export const ProductFileControllerFindQueryParams = zod.object({
-  "page": zod.number().default(productFileControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productFileControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "productId": zod.string().optional().describe('Unique identifier of the product associated with this file.'),
-  "variantId": zod.string().optional().describe('Unique identifier of the product variant associated with this file. Leave empty if the file belongs to the product itself.'),
-  "isPrimary": zod.boolean().optional().describe('Indicates whether this file is the primary image or media file for the product.'),
-  "type": zod.enum(['VIDEO', 'IMAGE']).optional().describe('Type of file associated with the product or variant. Determines how the file should be processed and displayed.')
-})
-
-export const ProductFileControllerFindResponse = zod.unknown()
-
-
-/**
- * @summary Reorder product files
- */
-export const ProductFileControllerUpdateBody = zod.object({
-  "productId": zod.string().describe('ID of the product'),
-  "files": zod.array(zod.object({
-  "id": zod.string().describe('ID of the file'),
-  "order": zod.number().describe('New display order')
-})).describe('List of files with new order')
-})
-
-export const ProductFileControllerUpdateResponse = zod.unknown()
-
-
-/**
- * @summary Get product file by ID
- */
-export const ProductFileControllerGetByIdParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductFileControllerGetByIdResponse = zod.unknown()
-
-
-/**
- * @summary Delete product file by ID
- */
-export const ProductFileControllerDeleteParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductFileControllerDeleteResponse = zod.unknown()
-
-
-/**
- * @summary Create product variant
- */
-export const ProductVariantControllerCreateBody = zod.object({
-  "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
-  "price": zod.string().describe('Price of the product variant.'),
-  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
-  "stock": zod.number().describe('Available quantity of this variant in stock.'),
-  "order": zod.string().describe('Display position of the variant within the product variants list.'),
-  "attributes": zod.array(zod.object({
-  "attribute": zod.string().describe('Unique identifier of the attribute associated with this product variant.'),
-  "value": zod.string().describe('Value assigned to the selected attribute for this variant.'),
-  "stock": zod.number().describe('Available quantity of this variant in stock.')
-})).describe('List of attribute values associated with this product variant, such as color, size, storage capacity, or other configurable options.')
-})
-
-export const ProductVariantControllerCreateResponse = zod.void()
-
-
-/**
- * @summary Find product variant by params
- */
-export const productVariantControllerFindQueryPageDefault = 1;
-export const productVariantControllerFindQueryLimitDefault = 20;
-
-export const ProductVariantControllerFindQueryParams = zod.object({
-  "page": zod.number().default(productVariantControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productVariantControllerFindQueryLimitDefault).describe('Number of items per page.'),
-  "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
-  "minPrice": zod.looseObject({
-
-}).describe('Min price of the product variant.'),
-  "maxPrice": zod.looseObject({
-
-}).describe('Max price of the product variant.'),
-  "stock": zod.number().describe('Available quantity of this variant in stock.'),
-  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
-  "order": zod.number().describe('Display position of the variant within the product variants list.')
-})
-
-export const ProductVariantControllerFindResponse = zod.unknown()
-
-
-/**
- * @summary Update product variant by ID
- */
-export const ProductVariantControllerUpdateParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductVariantControllerUpdateBody = zod.object({
-  "price": zod.looseObject({
-
-}).describe('Price of the product variant.'),
-  "stock": zod.number().describe('Available quantity of this variant in stock.'),
-  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
-  "order": zod.number().describe('Display position of the variant within the product variants list.'),
-  "attributes": zod.array(zod.object({
-  "attribute": zod.string().describe('Unique identifier of the attribute associated with this product variant.'),
-  "value": zod.string().describe('Value assigned to the selected attribute for this variant.'),
-  "stock": zod.number().describe('Available quantity of this variant in stock.')
-})).describe('List of attribute values associated with this product variant, such as color, size, storage capacity, or other configurable options.')
-})
-
-export const ProductVariantControllerUpdateResponse = zod.unknown()
-
-
-/**
- * @summary Get product variant by ID
- */
-export const ProductVariantControllerGetByIdParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductVariantControllerGetByIdResponse = zod.unknown()
-
-
-/**
- * @summary Delete product variant by ID
- */
-export const ProductVariantControllerDeleteParams = zod.object({
-  "id": zod.string()
-})
-
-export const ProductVariantControllerDeleteResponse = zod.unknown()
-
-
-/**
- * @summary Add or remove a product from the user favorites list
- */
-export const FavoriteControllerSaveBody = zod.object({
-  "productId": zod.string().describe('Unique identifier of the product to be added to favorites')
-})
-
-export const FavoriteControllerSaveResponse = zod.unknown()
-
-
-/**
- * @summary Remove multiple favorites from the authenticated user
- */
-export const FavoriteControllerDeleteBody = zod.object({
-  "favoriteIds": zod.array(zod.string()).describe('List of favorite record identifiers to be removed')
-})
-
-export const FavoriteControllerDeleteResponse = zod.unknown()
-
-
-/**
- * @summary Find multiple favorites from the authenticated user
- */
-export const favoriteControllerGetQueryPageDefault = 1;
-export const favoriteControllerGetQueryLimitDefault = 20;
-
-export const FavoriteControllerGetQueryParams = zod.object({
-  "page": zod.number().default(favoriteControllerGetQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(favoriteControllerGetQueryLimitDefault).describe('Number of items per page.')
-})
-
-export const FavoriteControllerGetResponse = zod.object({
-  "page": zod.number(),
-  "limit": zod.number(),
-  "total": zod.number(),
-  "totalResults": zod.number(),
-  "totalPages": zod.number(),
-  "hasNextPage": zod.boolean(),
-  "hasPreviousPage": zod.boolean(),
-  "favorites": zod.array(zod.object({
-  "id": zod.string(),
-  "userId": zod.string(),
-  "productId": zod.string(),
-  "product": zod.object({
-  "name": zod.string(),
-  "basePrice": zod.string(),
-  "description": zod.string(),
-  "imageUrl": zod.string()
-})
-}))
+  "totalProducts": zod.number().nullable(),
+  "totalSubcategories": zod.number().nullable()
 })
 
 
@@ -2138,6 +1640,948 @@ export const AddressControllerDeleteParams = zod.object({
 
 export const AddressControllerDeleteResponse = zod.object({
   "message": zod.string()
+})
+
+
+/**
+ * Creates opening hours configuration for a specific store and day of the week.
+ * @summary Create store opening hours
+ */
+export const OpeningHourControllerCreateBody = zod.object({
+  "storeId": zod.string().describe('Store unique identifier'),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  "isClosed": zod.boolean().describe('If true, store is temporarily closed on this day'),
+  "openTime": zod.string().describe('Opening time (ignored if isClosed = true)'),
+  "closeTime": zod.string().describe('Closing time (ignored if isClosed = true)')
+})
+
+export const OpeningHourControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "storeId": zod.string(),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "isClosed": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Returns store opening hours using optional filters such as store, day of week, opening time, closing time, or closed status.
+ * @summary Find opening hours
+ */
+export const openingHourControllerFindQueryPageDefault = 1;
+export const openingHourControllerFindQueryLimitDefault = 20;
+
+export const OpeningHourControllerFindQueryParams = zod.object({
+  "page": zod.number().default(openingHourControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(openingHourControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "storeId": zod.string().optional().describe('Store unique identifier'),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).optional(),
+  "openTime": zod.string().optional().describe('Opening time filter (HH:mm)'),
+  "closeTime": zod.string().optional().describe('Closing time filter (HH:mm)'),
+  "isClosed": zod.boolean().optional().describe('Filter by closed status')
+})
+
+export const OpeningHourControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "isNext": zod.boolean(),
+  "isPrev": zod.boolean(),
+  "openingHours": zod.array(zod.object({
+  "id": zod.string(),
+  "storeId": zod.string(),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "isClosed": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}))
+})
+
+
+/**
+ * Updates the opening hours configuration of an existing store schedule.
+ * @summary Update store opening hours
+ */
+export const OpeningHourControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const OpeningHourControllerUpdateBody = zod.object({
+  "openTime": zod.string().optional().describe('Updated opening time (HH:mm)'),
+  "closeTime": zod.string().optional().describe('Updated closing time (HH:mm)'),
+  "isClosed": zod.boolean().optional().describe('Temporarily close or reopen the store for this day')
+})
+
+export const OpeningHourControllerUpdateResponse = zod.object({
+  "id": zod.string(),
+  "storeId": zod.string(),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "isClosed": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Returns the opening hours configuration associated with the provided identifier.
+ * @summary Get opening hours by id
+ */
+export const OpeningHourControllerGetParams = zod.object({
+  "id": zod.string()
+})
+
+export const OpeningHourControllerGetResponse = zod.object({
+  "id": zod.string(),
+  "storeId": zod.string(),
+  "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "isClosed": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Removes the opening hours configuration associated with the provided identifier.
+ * @summary Delete opening hours
+ */
+export const OpeningHourControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const OpeningHourControllerDeleteResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Create Banner
+ */
+export const BannerControllerCreateBody = zod.object({
+  "storeId": zod.uuid(),
+  "title": zod.string().optional(),
+  "description": zod.string().optional(),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']),
+  "startDate": zod.iso.datetime({"offset":true}),
+  "endDate": zod.iso.datetime({"offset":true}),
+  "image": zod.instanceof(File)
+})
+
+export const BannerControllerCreateResponse = zod.object({
+  "id": zod.string().describe('Banner unique identifier'),
+  "storeId": zod.string().describe('Store unique identifier'),
+  "title": zod.looseObject({
+
+}).nullable().describe('Banner title'),
+  "description": zod.looseObject({
+
+}).nullable().describe('Banner description'),
+  "imageUrl": zod.string().describe('Banner image path or key'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
+  "startDate": zod.looseObject({
+
+}).nullable().describe('Banner start date'),
+  "endDate": zod.looseObject({
+
+}).nullable().describe('Banner end date'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date')
+})
+
+
+/**
+ * @summary Find banners by filters
+ */
+export const bannerControllerFindQueryPageDefault = 1;
+export const bannerControllerFindQueryLimitDefault = 20;
+
+export const BannerControllerFindQueryParams = zod.object({
+  "page": zod.number().default(bannerControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(bannerControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "storeId": zod.string().optional().describe('Filter banners by store ID.'),
+  "title": zod.string().optional().describe('Filter banners by title (partial match).'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional().describe('Filter banners by status.'),
+  "startDate": zod.iso.datetime({"offset":true}).optional().describe('Filter banners starting from this date.'),
+  "endDate": zod.iso.datetime({"offset":true}).optional().describe('Filter banners ending before this date.'),
+  "createdAt": zod.iso.datetime({"offset":true}).optional().describe('Filter banners created at a specific date.'),
+  "updatedAt": zod.iso.datetime({"offset":true}).optional().describe('Filter banners updated at a specific date.')
+})
+
+export const BannerControllerFindResponse = zod.object({
+  "page": zod.number().describe('Current page number'),
+  "limit": zod.number().describe('Number of items per page'),
+  "total": zod.number().describe('Total number of records'),
+  "totalResults": zod.number().describe('Total number of returned results'),
+  "totalPages": zod.number().describe('Total number of pages'),
+  "isNext": zod.boolean().describe('Defines whether there is a next page'),
+  "isPrev": zod.boolean().describe('Defines whether there is a previous page'),
+  "banners": zod.array(zod.object({
+  "id": zod.string().describe('Banner unique identifier'),
+  "storeId": zod.string().describe('Store unique identifier'),
+  "title": zod.looseObject({
+
+}).nullable().describe('Banner title'),
+  "description": zod.looseObject({
+
+}).nullable().describe('Banner description'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
+  "startDate": zod.looseObject({
+
+}).nullable().describe('Banner start date'),
+  "endDate": zod.looseObject({
+
+}).nullable().describe('Banner end date'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date'),
+  "imageUrl": zod.string().describe('Banner image')
+})).describe('List of banners')
+})
+
+
+/**
+ * @summary Update Banner
+ */
+export const BannerControllerUpdateParams = zod.object({
+  "id": zod.string().describe('Banner unique identifier')
+})
+
+export const BannerControllerUpdateBody = zod.object({
+  "storeId": zod.uuid().optional(),
+  "title": zod.string().optional(),
+  "description": zod.string().optional(),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).optional(),
+  "startDate": zod.iso.datetime({"offset":true}).optional(),
+  "endDate": zod.iso.datetime({"offset":true}).optional(),
+  "image": zod.instanceof(File).optional()
+})
+
+export const BannerControllerUpdateResponse = zod.object({
+  "id": zod.string().describe('Banner unique identifier'),
+  "storeId": zod.string().describe('Store unique identifier'),
+  "title": zod.looseObject({
+
+}).nullable().describe('Banner title'),
+  "description": zod.looseObject({
+
+}).nullable().describe('Banner description'),
+  "imageUrl": zod.string().describe('Banner image path or key'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
+  "startDate": zod.looseObject({
+
+}).nullable().describe('Banner start date'),
+  "endDate": zod.looseObject({
+
+}).nullable().describe('Banner end date'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date')
+})
+
+
+/**
+ * @summary Get banner by id
+ */
+export const BannerControllerGetByIdParams = zod.object({
+  "id": zod.string().describe('Banner unique identifier')
+})
+
+export const BannerControllerGetByIdResponse = zod.object({
+  "id": zod.string().describe('Banner unique identifier'),
+  "storeId": zod.string().describe('Store unique identifier'),
+  "title": zod.looseObject({
+
+}).nullable().describe('Banner title'),
+  "description": zod.looseObject({
+
+}).nullable().describe('Banner description'),
+  "status": zod.enum(['ACTIVE', 'INACTIVE']).describe('Banner status in the platform'),
+  "startDate": zod.looseObject({
+
+}).nullable().describe('Banner start date'),
+  "endDate": zod.looseObject({
+
+}).nullable().describe('Banner end date'),
+  "createdAt": zod.iso.datetime({"offset":true}).describe('Banner creation date'),
+  "updatedAt": zod.iso.datetime({"offset":true}).describe('Banner last update date'),
+  "imageUrl": zod.string().describe('Banner image')
+})
+
+
+/**
+ * @summary Delete banner by id
+ */
+export const BannerControllerDeleteParams = zod.object({
+  "id": zod.string().describe('Banner unique identifier')
+})
+
+export const BannerControllerDeleteResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * Creates a new attribute type that can be associated with products belonging to a specific category.
+ * @summary Create a category attribute type
+ */
+export const CategoryAttributeTypeControllerCreateBody = zod.object({
+  "categoryId": zod.string().describe('Unique identifier of the product category.'),
+  "name": zod.string().describe('Name of the attribute that products in this category can have.'),
+  "isRequired": zod.boolean().describe('Indicates whether this attribute is required when creating a product in the selected category.')
+})
+
+export const CategoryAttributeTypeControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "name": zod.string(),
+  "label": zod.string(),
+  "isRequired": zod.boolean()
+})
+
+
+/**
+ * @summary Find category attributes type
+ */
+export const categoryAttributeTypeControllerFindQueryPageDefault = 1;
+export const categoryAttributeTypeControllerFindQueryLimitDefault = 20;
+
+export const CategoryAttributeTypeControllerFindQueryParams = zod.object({
+  "page": zod.number().default(categoryAttributeTypeControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(categoryAttributeTypeControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "categoryId": zod.string().optional().describe('Unique identifier of the product category.'),
+  "label": zod.string().optional().describe('Name of the attribute that products in this category can have.')
+})
+
+export const CategoryAttributeTypeControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "atributesType": zod.array(zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "name": zod.string(),
+  "label": zod.string(),
+  "isRequired": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Update category attribute type
+ */
+export const CategoryAttributeTypeControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const CategoryAttributeTypeControllerUpdateBody = zod.object({
+  "categoryId": zod.string().describe('Unique identifier of the product category.'),
+  "name": zod.string().describe('Name of the attribute that products in this category can have.'),
+  "isRequired": zod.boolean().describe('Indicates whether this attribute is required when creating a product in the selected category.')
+})
+
+export const CategoryAttributeTypeControllerUpdateResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "name": zod.string(),
+  "label": zod.string(),
+  "isRequired": zod.boolean()
+})
+
+
+/**
+ * @summary Get category attribute type by ID
+ */
+export const CategoryAttributeTypeControllerGetByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const CategoryAttributeTypeControllerGetByIdResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "name": zod.string(),
+  "label": zod.string(),
+  "isRequired": zod.boolean()
+})
+
+
+/**
+ * @summary Delete category attribute type
+ */
+export const CategoryAttributeTypeControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const CategoryAttributeTypeControllerDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Create product
+ */
+export const ProductControllerCreateBody = zod.object({
+  "categoryId": zod.string(),
+  "subCategoryId": zod.string().nullish(),
+  "name": zod.string(),
+  "description": zod.string().optional(),
+  "basePrice": zod.string(),
+  "storePrice": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "storeId": zod.string(),
+  "files": zod.array(zod.instanceof(File))
+})
+
+export const ProductControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "subCategoryId": zod.string().nullable(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "storePrice": zod.string().nullable(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "storeId": zod.string(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "variantId": zod.looseObject({
+
+}).nullable(),
+  "url": zod.string(),
+  "isPrimary": zod.boolean(),
+  "order": zod.number(),
+  "type": zod.enum(['IMAGE', 'VIDEO'])
+}))
+})
+
+
+/**
+ * @summary Find products by params
+ */
+export const productControllerFindQueryPageDefault = 1;
+export const productControllerFindQueryLimitDefault = 20;
+
+export const ProductControllerFindQueryParams = zod.object({
+  "page": zod.number().default(productControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(productControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "categoryIds": zod.array(zod.string()).optional().describe('Filter products by category IDs (includes subcategories).'),
+  "name": zod.string().optional().describe('Product name displayed to customers.'),
+  "minPrice": zod.looseObject({
+
+}).optional().describe('Base selling price of the product.'),
+  "maxPrice": zod.looseObject({
+
+}).optional().describe('Base selling price of the product.'),
+  "isActive": zod.boolean().optional().describe('Indicates whether the product is active and available for sale.'),
+  "storeId": zod.string().optional().describe('Unique identifier of the store that owns the product.')
+})
+
+export const ProductControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "slug": zod.string(),
+  "isActive": zod.boolean(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['IMAGE', 'VIDEO']),
+  "url": zod.string()
+}))
+}))
+})
+
+
+/**
+ * @summary Update product
+ */
+export const ProductControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductControllerUpdateBody = zod.object({
+  "categoryId": zod.string().nullable(),
+  "subCategoryId": zod.string().nullish(),
+  "name": zod.string().nullable(),
+  "description": zod.string().nullish(),
+  "basePrice": zod.string().nullable(),
+  "storePrice": zod.string().nullish(),
+  "isActive": zod.boolean().nullable(),
+  "storeId": zod.string().nullable(),
+  "files": zod.array(zod.instanceof(File)).nullable()
+})
+
+export const ProductControllerUpdateResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "subCategoryId": zod.string().nullable(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "storePrice": zod.string().nullable(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "storeId": zod.string(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "variantId": zod.looseObject({
+
+}).nullable(),
+  "url": zod.string(),
+  "isPrimary": zod.boolean(),
+  "order": zod.number(),
+  "type": zod.enum(['IMAGE', 'VIDEO'])
+}))
+})
+
+
+/**
+ * @summary Get product by Id
+ */
+export const ProductControllerGetByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductControllerGetByIdResponse = zod.object({
+  "id": zod.string(),
+  "categoryId": zod.string(),
+  "subCategoryId": zod.string().nullable(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "storePrice": zod.string().nullable(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "storeId": zod.string(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "productId": zod.string(),
+  "variantId": zod.looseObject({
+
+}).nullable(),
+  "url": zod.string(),
+  "isPrimary": zod.boolean(),
+  "order": zod.number(),
+  "type": zod.enum(['IMAGE', 'VIDEO'])
+}))
+})
+
+
+/**
+ * @summary Delete product
+ */
+export const ProductControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductControllerDeleteResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get product details by ID
+ */
+export const ProductControllerGetByDetailsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductControllerGetByDetailsResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "isFavorited": zod.boolean(),
+  "isActive": zod.boolean(),
+  "stockTotal": zod.number(),
+  "category": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "icon": zod.string(),
+  "imageUrl": zod.string(),
+  "attributeTypes": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "label": zod.string(),
+  "values": zod.array(zod.object({
+  "id": zod.string(),
+  "value": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "variantId": zod.string().nullable()
+}))
+}))
+}),
+  "variants": zod.array(zod.object({
+  "id": zod.string(),
+  "sku": zod.string(),
+  "price": zod.string(),
+  "order": zod.number(),
+  "stock": zod.number(),
+  "attributes": zod.array(zod.object({
+  "id": zod.string(),
+  "value": zod.string(),
+  "attributeTypeId": zod.string(),
+  "price": zod.string()
+})),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "order": zod.number(),
+  "type": zod.string(),
+  "url": zod.string()
+}))
+})),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "order": zod.number(),
+  "type": zod.enum(['IMAGE', 'VIDEO']),
+  "url": zod.string()
+}))
+})
+
+
+/**
+ * @summary Find products by params for admin
+ */
+export const productControllerFindForAdminQueryPageDefault = 1;
+export const productControllerFindForAdminQueryLimitDefault = 20;
+
+export const ProductControllerFindForAdminQueryParams = zod.object({
+  "page": zod.number().default(productControllerFindForAdminQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(productControllerFindForAdminQueryLimitDefault).describe('Number of items per page.'),
+  "categoryIds": zod.array(zod.string()).optional().describe('Filter products by category IDs (includes subcategories).'),
+  "name": zod.string().optional().describe('Product name displayed to customers.'),
+  "minPrice": zod.looseObject({
+
+}).optional().describe('Base selling price of the product.'),
+  "maxPrice": zod.looseObject({
+
+}).optional().describe('Base selling price of the product.'),
+  "isActive": zod.boolean().optional().describe('Indicates whether the product is active and available for sale.'),
+  "storeId": zod.string().optional().describe('Unique identifier of the store that owns the product.')
+})
+
+export const ProductControllerFindForAdminResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "slug": zod.string(),
+  "isActive": zod.boolean(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['IMAGE', 'VIDEO']),
+  "url": zod.string()
+}))
+}))
+})
+
+
+/**
+ * @summary Find recommended products by product
+ */
+export const ProductControllerFindSimilarParams = zod.object({
+  "id": zod.string()
+})
+
+export const productControllerFindSimilarQueryPageDefault = 1;
+export const productControllerFindSimilarQueryLimitDefault = 20;
+
+export const ProductControllerFindSimilarQueryParams = zod.object({
+  "page": zod.number().default(productControllerFindSimilarQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(productControllerFindSimilarQueryLimitDefault).describe('Number of items per page.')
+})
+
+export const ProductControllerFindSimilarResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.looseObject({
+
+}).nullable(),
+  "basePrice": zod.string(),
+  "slug": zod.string(),
+  "isActive": zod.boolean(),
+  "files": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['IMAGE', 'VIDEO']),
+  "url": zod.string()
+}))
+}))
+})
+
+
+/**
+ * @summary Increment views for product
+ */
+export const ProductControllerAddViewsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductControllerAddViewsResponse = zod.unknown()
+
+
+/**
+ * @summary Create product file
+ */
+export const ProductFileControllerCreateBody = zod.object({
+  "productId": zod.string().describe('Unique identifier of the product associated with this file.'),
+  "variantId": zod.string().describe('Unique identifier of the product variant associated with this file. Leave empty if the file belongs to the product itself.'),
+  "isPrimary": zod.boolean().describe('Indicates whether this file is the primary image or media file for the product.'),
+  "order": zod.number().describe('Display order of the file in product galleries. Lower values are displayed first.')
+})
+
+export const ProductFileControllerCreateResponse = zod.void()
+
+
+/**
+ * @summary Find product files by params
+ */
+export const productFileControllerFindQueryPageDefault = 1;
+export const productFileControllerFindQueryLimitDefault = 20;
+
+export const ProductFileControllerFindQueryParams = zod.object({
+  "page": zod.number().default(productFileControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(productFileControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "productId": zod.string().optional().describe('Unique identifier of the product associated with this file.'),
+  "variantId": zod.string().optional().describe('Unique identifier of the product variant associated with this file. Leave empty if the file belongs to the product itself.'),
+  "isPrimary": zod.boolean().optional().describe('Indicates whether this file is the primary image or media file for the product.'),
+  "type": zod.enum(['VIDEO', 'IMAGE']).optional().describe('Type of file associated with the product or variant. Determines how the file should be processed and displayed.')
+})
+
+export const ProductFileControllerFindResponse = zod.unknown()
+
+
+/**
+ * @summary Reorder product files
+ */
+export const ProductFileControllerUpdateBody = zod.object({
+  "productId": zod.string().describe('ID of the product'),
+  "files": zod.array(zod.object({
+  "id": zod.string().describe('ID of the file'),
+  "order": zod.number().describe('New display order')
+})).describe('List of files with new order')
+})
+
+export const ProductFileControllerUpdateResponse = zod.unknown()
+
+
+/**
+ * @summary Get product file by ID
+ */
+export const ProductFileControllerGetByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductFileControllerGetByIdResponse = zod.unknown()
+
+
+/**
+ * @summary Delete product file by ID
+ */
+export const ProductFileControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductFileControllerDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Create product variant
+ */
+export const ProductVariantControllerCreateBody = zod.object({
+  "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
+  "price": zod.string().describe('Price of the product variant.'),
+  "storePrice": zod.looseObject({
+
+}).describe('Store selling price of the product.'),
+  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
+  "stock": zod.number().describe('Available quantity of this variant in stock.'),
+  "order": zod.string().describe('Display position of the variant within the product variants list.'),
+  "attributes": zod.array(zod.object({
+  "attribute": zod.string().describe('Unique identifier of the attribute associated with this product variant.'),
+  "value": zod.string().describe('Value assigned to the selected attribute for this variant.'),
+  "stock": zod.number().describe('Available quantity of this variant in stock.')
+})).describe('List of attribute values associated with this product variant, such as color, size, storage capacity, or other configurable options.')
+})
+
+export const ProductVariantControllerCreateResponse = zod.void()
+
+
+/**
+ * @summary Find product variant by params
+ */
+export const productVariantControllerFindQueryPageDefault = 1;
+export const productVariantControllerFindQueryLimitDefault = 20;
+
+export const ProductVariantControllerFindQueryParams = zod.object({
+  "page": zod.number().default(productVariantControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(productVariantControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
+  "minPrice": zod.looseObject({
+
+}).describe('Min price of the product variant.'),
+  "maxPrice": zod.looseObject({
+
+}).describe('Max price of the product variant.'),
+  "stock": zod.number().describe('Available quantity of this variant in stock.'),
+  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
+  "order": zod.number().describe('Display position of the variant within the product variants list.')
+})
+
+export const ProductVariantControllerFindResponse = zod.unknown()
+
+
+/**
+ * @summary Update product variant by ID
+ */
+export const ProductVariantControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductVariantControllerUpdateBody = zod.object({
+  "price": zod.looseObject({
+
+}).describe('Price of the product variant.'),
+  "storePrice": zod.looseObject({
+
+}).describe('Store selling price of the product.'),
+  "stock": zod.number().describe('Available quantity of this variant in stock.'),
+  "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
+  "order": zod.number().describe('Display position of the variant within the product variants list.'),
+  "attributes": zod.array(zod.object({
+  "attribute": zod.string().describe('Unique identifier of the attribute associated with this product variant.'),
+  "value": zod.string().describe('Value assigned to the selected attribute for this variant.'),
+  "stock": zod.number().describe('Available quantity of this variant in stock.')
+})).describe('List of attribute values associated with this product variant, such as color, size, storage capacity, or other configurable options.')
+})
+
+export const ProductVariantControllerUpdateResponse = zod.unknown()
+
+
+/**
+ * @summary Get product variant by ID
+ */
+export const ProductVariantControllerGetByIdParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductVariantControllerGetByIdResponse = zod.unknown()
+
+
+/**
+ * @summary Delete product variant by ID
+ */
+export const ProductVariantControllerDeleteParams = zod.object({
+  "id": zod.string()
+})
+
+export const ProductVariantControllerDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Add or remove a product from the user favorites list
+ */
+export const FavoriteControllerSaveBody = zod.object({
+  "productId": zod.string().describe('Unique identifier of the product to be added to favorites')
+})
+
+export const FavoriteControllerSaveResponse = zod.unknown()
+
+
+/**
+ * @summary Remove multiple favorites from the authenticated user
+ */
+export const FavoriteControllerDeleteBody = zod.object({
+  "favoriteIds": zod.array(zod.string()).describe('List of favorite record identifiers to be removed')
+})
+
+export const FavoriteControllerDeleteResponse = zod.unknown()
+
+
+/**
+ * @summary Find multiple favorites from the authenticated user
+ */
+export const favoriteControllerGetQueryPageDefault = 1;
+export const favoriteControllerGetQueryLimitDefault = 20;
+
+export const FavoriteControllerGetQueryParams = zod.object({
+  "page": zod.number().default(favoriteControllerGetQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(favoriteControllerGetQueryLimitDefault).describe('Number of items per page.')
+})
+
+export const FavoriteControllerGetResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "favorites": zod.array(zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "productId": zod.string(),
+  "product": zod.object({
+  "name": zod.string(),
+  "basePrice": zod.string(),
+  "description": zod.string(),
+  "imageUrl": zod.string()
+})
+}))
 })
 
 

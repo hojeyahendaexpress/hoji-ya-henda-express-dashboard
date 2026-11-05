@@ -13,6 +13,7 @@ import type { UseProfileResponseDTOStatus } from './useProfileResponseDTOStatus'
 export interface UseProfileResponseDTO {
   id: string;
   name: string;
+  email: string;
   phoneNumber: string;
   status: UseProfileResponseDTOStatus;
   role: UseProfileResponseDTORole;

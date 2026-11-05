@@ -14,14 +14,14 @@ import TablePagination from '@/components/dashboard/ui/table-components/table-pa
 import {
   TableRowActionGroup,
   TableRowActionItem,
-  TableRowActionSwitch,
   TableRowActions,
   TableRowActionSeparator,
+  TableRowActionSwitch,
 } from '@/components/dashboard/ui/table-components/table-row-actions';
 import TableScrollbar from '@/components/dashboard/ui/table-components/table-scrollbar';
+import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { TableFilterSelect } from '@/components/dashboard/ui/table-components/table-status-select';
 import TableTitle from '@/components/dashboard/ui/table-components/table-title';
-import TableSearchInput from '@/components/dashboard/ui/table-components/table-search-input';
 import { Button } from '@/components/ui/Button';
 import {
   Table,
@@ -40,10 +40,14 @@ import {
   Plus,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
-import TableLoadingData from '../ui/table-components/table-loading-data';
 import { useState } from 'react';
+import TableLoadingData from '../ui/table-components/table-loading-data';
 
-export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
+export default function CategoryTable({
+  onCreate,
+}: {
+  onCreate: () => void;
+}) {
   const {
     rows,
     isLoading,
@@ -76,7 +80,11 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
           title={
             <div className='flex items-center gap-4'>
               <TableTitle title='Categorias' />
-              <TableSearchInput value={query} onChange={setQuery} placeholder='Pesquisar categorias' />
+              <TableSearchInput
+                value={query}
+                onChange={setQuery}
+                placeholder='Pesquisar categorias'
+              />
             </div>
           }
           actions={
@@ -135,10 +143,20 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
                       />
                     </TableCell>
                     <TableCell>
-                      <TableText value='0' />
+                      <TableText
+                        value={String(
+                          category.totalSubcategories ?? ' '
+                        )}
+                      />
                     </TableCell>
                     <TableCell>
-                      <TableStatus status={activeById[category.id] === false ? 'inactive' : 'active'} />
+                      <TableStatus
+                        status={
+                          activeById[category.id] === false
+                            ? 'inactive'
+                            : 'active'
+                        }
+                      />
                     </TableCell>
                     <TableCell>
                       <TableRowActions>
@@ -146,7 +164,9 @@ export default function CategoryTable({ onCreate }: { onCreate: () => void }) {
                           <TableRowActionSwitch
                             icon={CustomizeIcon}
                             label='Estado'
-                            checked={activeById[category.id] !== false}
+                            checked={
+                              activeById[category.id] !== false
+                            }
                             onChange={(active) =>
                               console.info(
                                 `Ação de ${active ? 'ativar' : 'desativar'} categoria ainda não implementada`,

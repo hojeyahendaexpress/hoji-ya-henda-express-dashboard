@@ -5,18 +5,24 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { ProductFileResponseDTO } from './productFileResponseDTO';
 import type { UpdateProductResponseDTODescription } from './updateProductResponseDTODescription';
 
 export interface UpdateProductResponseDTO {
   id: string;
   categoryId: string;
+  /** @nullable */
+  subCategoryId: string | null;
   name: string;
   slug: string;
   /** @nullable */
   description: UpdateProductResponseDTODescription;
   basePrice: string;
+  /** @nullable */
+  storePrice: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
   storeId: string;
+  files: ProductFileResponseDTO[];
 }

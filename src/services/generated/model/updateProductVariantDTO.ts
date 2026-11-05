@@ -11,6 +11,8 @@ import type { Decimal2 } from './decimal2';
 export interface UpdateProductVariantDTO {
   /** Price of the product variant. */
   price: Decimal2;
+  /** Store selling price of the product. */
+  storePrice: Decimal2;
   /** Available quantity of this variant in stock. */
   stock: number;
   /** Indicates whether the variant is active and available for sale. */

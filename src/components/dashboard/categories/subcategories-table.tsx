@@ -32,7 +32,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useSubcategoriesTable } from '@/hooks/categories/use-subcategories-table';
+import { useToast } from '@/hooks/ui/use-toast';
 import { toStringOrNull } from '@/lib/utils/to-string-or-null';
+import { useProductCategoryControllerDelete } from '@/services/generated/api';
 import {
   CustomizeIcon,
   Delete03Icon,
@@ -42,6 +44,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
+import ProductCount from './product-count';
 
 export default function SubcategoriesTable({
   onCreate,
@@ -55,12 +58,34 @@ export default function SubcategoriesTable({
     totalPages,
     pages,
     changePage,
-    getParentName,
     allSelected,
     toggleAll,
     toggleRow,
     selected,
   } = useSubcategoriesTable();
+  const toast = useToast();
+
+  const {
+    mutate: deleteSubcategory,
+    isPending: isPendingDeleteSubcategory,
+  } = useProductCategoryControllerDelete({
+    mutation: {
+      onSuccess() {
+        toast.show({
+          title: 'Subcategoria removida com sucesso',
+          type: 'success',
+        });
+      },
+
+      onError() {
+        toast.show({
+          title:
+            'Não foi possível remover a subcategoria. Tente novamente.',
+          type: 'error',
+        });
+      },
+    },
+  });
 
   const [activeById] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
@@ -147,11 +172,14 @@ export default function SubcategoriesTable({
                       <TableText value={category.name} bold />
                     </TableCell>
                     <TableCell>
-                      <TableText value={getParentName()} />
+                      <TableText
+                        value={category.parent?.name ?? ' '}
+                      />
                     </TableCell>
                     <TableCell>
-                      <TableText value={'0'} />
-                      {/* <ProductCount categoryId={category.id} /> */}
+                      <ProductCount
+                        count={category.totalProducts ?? 0}
+                      />
                     </TableCell>
                     <TableCell>
                       <TableStatus
@@ -168,13 +196,10 @@ export default function SubcategoriesTable({
                           <TableRowActionSwitch
                             icon={CustomizeIcon}
                             label='Estado'
-                            checked={activeById[category.id] !== false}
-                            onChange={(active) =>
-                              console.info(
-                                `Ação de ${active ? 'ativar' : 'desativar'} subcategoria ainda não implementada`,
-                                category.id
-                              )
+                            checked={
+                              activeById[category.id] !== false
                             }
+                            onChange={() => {}}
                           />
                           <TableRowActionItem
                             icon={Edit01Icon}
@@ -187,7 +212,10 @@ export default function SubcategoriesTable({
                           icon={Delete03Icon}
                           label='Remover Subcategoria'
                           variant='destructive'
-                          onClick={() => {}}
+                          disabled={isPendingDeleteSubcategory}
+                          onClick={() => {
+                            deleteSubcategory({ id: category.id });
+                          }}
                         />
                       </TableRowActions>
                     </TableCell>

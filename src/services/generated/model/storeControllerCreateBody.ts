@@ -5,12 +5,44 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { StoreControllerCreateBodyAddress } from './storeControllerCreateBodyAddress';
 
 export type StoreControllerCreateBody = {
   name: string;
   primaryColor: string;
   status: string;
+  /**
+     * Store NIF
+     * @nullable
+     */
+  nif?: string | null;
+  /**
+     * Representative name
+     * @nullable
+     */
+  representativeName?: string | null;
+  /**
+     * Representative phone
+     * @nullable
+     */
+  representativePhone?: string | null;
+  /**
+     * Store phone
+     * @nullable
+     */
+  phoneNumber?: string | null;
+  /**
+     * Product Category
+     * @nullable
+     */
+  categoryId?: string | null;
+  /**
+     * Store address information
+     * @nullable
+     */
+  address?: StoreControllerCreateBodyAddress;
   thumbnail: Blob;
   cover: Blob;
-  promotionalImage?: Blob;
+  /** @nullable */
+  promotionalImage?: Blob | null;
 };

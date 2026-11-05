@@ -14,23 +14,32 @@ export function useSubcategoriesTable() {
     limit: 100,
   });
 
-  const categories = useMemo(() => data?.categories ?? [], [data?.categories]);
+  const categories = useMemo(
+    () => data?.categories ?? [],
+    [data?.categories]
+  );
 
   const subcategories = useMemo(
-    () => categories.filter((category) => toStringOrNull(category.parentId)),
+    () =>
+      categories.filter((category) =>
+        toStringOrNull(category.parentId)
+      ),
     [categories]
   );
 
-  const totalPages = Math.max(1, Math.ceil(subcategories.length / PAGE_SIZE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(subcategories.length / PAGE_SIZE)
+  );
 
   const rows = useMemo(
-    () => subcategories.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    () =>
+      subcategories.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     [subcategories, page]
   );
 
-  const { allSelected, toggleAll, toggleRow, selected } = useTableSelect(
-    rows.map((category) => category.id)
-  );
+  const { allSelected, toggleAll, toggleRow, selected } =
+    useTableSelect(rows.map((category) => category.id));
 
   const pagination = usePagination({ totalPages });
 

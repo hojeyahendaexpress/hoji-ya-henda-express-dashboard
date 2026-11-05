@@ -5,11 +5,17 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { AddressResponseDTO } from './addressResponseDTO';
 import type { CreateStoreResponseDTOCoverUrl } from './createStoreResponseDTOCoverUrl';
 import type { CreateStoreResponseDTODeletedAt } from './createStoreResponseDTODeletedAt';
+import type { CreateStoreResponseDTONif } from './createStoreResponseDTONif';
+import type { CreateStoreResponseDTOPhoneNumber } from './createStoreResponseDTOPhoneNumber';
 import type { CreateStoreResponseDTOPromotionalImageUrl } from './createStoreResponseDTOPromotionalImageUrl';
+import type { CreateStoreResponseDTORepresentativeName } from './createStoreResponseDTORepresentativeName';
+import type { CreateStoreResponseDTORepresentativePhone } from './createStoreResponseDTORepresentativePhone';
 import type { CreateStoreResponseDTOStatus } from './createStoreResponseDTOStatus';
 import type { CreateStoreResponseDTOThumbnailUrl } from './createStoreResponseDTOThumbnailUrl';
+import type { ProductCategoryResponseDTO } from './productCategoryResponseDTO';
 
 export interface CreateStoreResponseDTO {
   id: string;
@@ -25,6 +31,14 @@ export interface CreateStoreResponseDTO {
   isVerified: boolean;
   status: CreateStoreResponseDTOStatus;
   creatorId: string;
+  nif: CreateStoreResponseDTONif;
+  representativeName: CreateStoreResponseDTORepresentativeName;
+  representativePhone: CreateStoreResponseDTORepresentativePhone;
+  phoneNumber: CreateStoreResponseDTOPhoneNumber;
+  /** @nullable */
+  category: ProductCategoryResponseDTO | null;
+  /** @nullable */
+  address: AddressResponseDTO | null;
   /** @nullable */
   deletedAt: CreateStoreResponseDTODeletedAt;
   createdAt: string;

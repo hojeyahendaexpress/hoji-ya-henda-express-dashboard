@@ -8,9 +8,13 @@
 
 export type ProductControllerCreateBody = {
   categoryId: string;
+  /** @nullable */
+  subCategoryId?: string | null;
   name: string;
   description?: string;
   basePrice: string;
+  /** @nullable */
+  storePrice?: string | null;
   isActive: boolean;
   storeId: string;
   files: Blob[];

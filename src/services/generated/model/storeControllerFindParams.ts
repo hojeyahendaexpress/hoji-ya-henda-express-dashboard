@@ -10,13 +10,13 @@ import type { StoreControllerFindStatus } from './storeControllerFindStatus';
 
 export type StoreControllerFindParams = {
 /**
- * Number of stores returned per page
- */
-limit?: number;
-/**
- * Current pagination page
+ * Page number for pagination.
  */
 page?: number;
+/**
+ * Number of items per page.
+ */
+limit?: number;
 /**
  * Filter stores by verification status. Accepts true or false
  */

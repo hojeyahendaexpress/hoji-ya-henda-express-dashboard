@@ -5,11 +5,42 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
+import type { StoreControllerUpdateBodyAddress } from './storeControllerUpdateBodyAddress';
 
 export type StoreControllerUpdateBody = {
   name?: string;
   primaryColor?: string;
   status?: string;
+  /**
+     * Store NIF
+     * @nullable
+     */
+  nif?: string | null;
+  /**
+     * Representative name
+     * @nullable
+     */
+  representativeName?: string | null;
+  /**
+     * Representative phone
+     * @nullable
+     */
+  representativePhone?: string | null;
+  /**
+     * Store phone
+     * @nullable
+     */
+  phoneNumber?: string | null;
+  /**
+     * Product Category
+     * @nullable
+     */
+  categoryId?: string | null;
+  /**
+     * Store address information
+     * @nullable
+     */
+  address?: StoreControllerUpdateBodyAddress;
   /** New thumbnail image (optional) */
   thumbnail?: Blob;
   /** New cover image (optional) */
