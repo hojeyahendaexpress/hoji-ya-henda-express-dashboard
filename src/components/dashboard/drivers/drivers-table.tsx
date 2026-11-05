@@ -2,6 +2,7 @@
 
 import {
   TableCheckbox,
+  TableEmptyState,
   TablePerson,
   TableStatus,
   TableText,
@@ -227,14 +228,7 @@ export default function DriversTable() {
               </TableRow>
             ))}
             {pageDrivers.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className='py-8 text-center text-text-secondary'
-                >
-                  Nenhum motorista encontrado.
-                </TableCell>
-              </TableRow>
+              <TableEmptyState colSpan={8} title='Nenhum motorista encontrado' />
             )}
           </TableBody>
         </Table>

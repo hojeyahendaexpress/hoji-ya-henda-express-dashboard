@@ -6,3 +6,4 @@ export { TableStatus } from './table-status';
 export type { OrderStatus } from './table-status';
 export { TableText } from './table-text';
 export { TablePerson } from './table-person';
+export { default as TableEmptyState } from './table-empty-state';

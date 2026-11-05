@@ -2,6 +2,7 @@
 
 import {
   TableCheckbox,
+  TableEmptyState,
   TableStatus,
   TableText,
 } from '@/components/dashboard/ui/table-components';
@@ -121,6 +122,8 @@ export default function CategoryTable({
             <TableBody>
               {isLoading ? (
                 <TableLoadingData colSpan={6} />
+              ) : visibleRows.length === 0 ? (
+                <TableEmptyState colSpan={6} title='Nenhuma categoria encontrada' />
               ) : (
                 visibleRows.map((category) => (
                   <TableRow key={category.id}>

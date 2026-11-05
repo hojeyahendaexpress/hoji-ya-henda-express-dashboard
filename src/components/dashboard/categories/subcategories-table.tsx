@@ -3,6 +3,7 @@
 import {
   TableCheckbox,
   TableCircleImage,
+  TableEmptyState,
   TableStatus,
   TableText,
 } from '@/components/dashboard/ui/table-components';
@@ -149,6 +150,8 @@ export default function SubcategoriesTable({
             <TableBody>
               {isLoading ? (
                 <TableLoadingData colSpan={7} />
+              ) : visibleRows.length === 0 ? (
+                <TableEmptyState colSpan={7} title='Nenhuma subcategoria encontrada' />
               ) : (
                 visibleRows.map((category) => (
                   <TableRow key={category.id}>
