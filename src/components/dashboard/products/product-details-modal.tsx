@@ -16,7 +16,9 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import Image from 'next/image';
 import type { ComponentProps, ReactNode } from 'react';
+import { ProductConversionChart } from './product-conversion-chart';
 import { ProductDetailsSkeleton } from './product-details-modal-skeleton';
+import { ProductPerformanceChart } from './product-performance-chart';
 
 type Icon = ComponentProps<typeof HugeiconsIcon>['icon'];
 
@@ -198,6 +200,10 @@ function ProductDetailsModalRoot({
             </Stats>
           </div>
         ) : null}
+        <div className='mt-6 grid grid-cols-[2fr_1fr] gap-6'>
+          <ProductPerformanceChart />
+          <ProductConversionChart />
+        </div>
       </ModalContent>
     </Modal>
   );

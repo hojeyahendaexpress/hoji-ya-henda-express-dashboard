@@ -22,14 +22,13 @@ export function ModalContent({
   return (
     <div
       className={cn(
-        'relative flex max-h-[90vh] min-w-100 max-w-full flex-col overflow-hidden rounded-[12px] bg-white p-8 shadow-xl',
+        'relative flex max-h-[90vh] min-w-100 max-w-full flex-col overflow-hidden  rounded-[12px] bg-white p-8 shadow-xl',
         className
       )}
       onClick={(e) => e.stopPropagation()}
     >
       {showCloseButton && <CloseButton onClose={onClose} />}
-
-      {children}
+      <div className='overflow-y-scroll'> {children}</div>
     </div>
   );
 }
