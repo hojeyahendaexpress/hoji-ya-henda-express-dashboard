@@ -2,6 +2,7 @@
 
 import usePagination from '@/hooks/table/use-pagination';
 import useTableSelect from '@/hooks/table/use-table-select';
+import { useDebouncedSearch } from '@/hooks/table/use-debounced-search';
 import { useProductControllerFindForAdmin } from '@/services/generated/api';
 import { useMemo, useState } from 'react';
 
@@ -9,13 +10,17 @@ const PAGE_SIZE = 10;
 
 export function useProductsTable() {
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState('');
+  const {
+    value: query,
+    setValue: setQuery,
+    debouncedValue: searchQuery,
+  } = useDebouncedSearch();
   const [status, setStatus] = useState('all');
 
   const { data, isLoading } = useProductControllerFindForAdmin({
     page,
     limit: PAGE_SIZE,
-    name: query || undefined,
+    name: searchQuery || undefined,
     isActive: status === 'all' ? undefined : status === 'active',
   });
   const rows = useMemo(() => data?.products ?? [], [data?.products]);
@@ -37,7 +42,10 @@ export function useProductsTable() {
     pages: pagination.pages,
     changePage,
     query,
-    setQuery: (value: string) => { setQuery(value); changePage(1); },
+    setQuery: (value: string) => {
+      setQuery(value);
+      changePage(1);
+    },
     status,
     setStatus: (value: string) => { setStatus(value); changePage(1); },
     allSelected,

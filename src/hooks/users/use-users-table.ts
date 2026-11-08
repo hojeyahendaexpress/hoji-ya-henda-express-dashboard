@@ -2,6 +2,7 @@
 
 import usePagination from '@/hooks/table/use-pagination';
 import useTableSelect from '@/hooks/table/use-table-select';
+import { useDebouncedSearch } from '@/hooks/table/use-debounced-search';
 import { useUserControllerFind } from '@/services/generated/api';
 import type { UserControllerFindParams } from '@/services/generated/model/userControllerFindParams';
 import { useMemo, useState } from 'react';
@@ -10,14 +11,18 @@ const PAGE_SIZE = 10;
 
 export function useUsersTable() {
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState('');
+  const {
+    value: query,
+    setValue: setQuery,
+    debouncedValue: searchQuery,
+  } = useDebouncedSearch();
   const [phoneFilter, setPhoneFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const params: UserControllerFindParams = {
     page,
     limit: PAGE_SIZE,
-    name: query || null,
+    name: searchQuery || null,
     phoneNumber: null,
     email: null,
     role: null,

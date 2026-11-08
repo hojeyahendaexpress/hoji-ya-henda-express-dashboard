@@ -16,7 +16,7 @@ API.interceptors.response.use(
   (error) => {
     const message = getErrorMessage(error);
 
-    console.error('ERRO:', message, {
+    console.warn('ERRO:', message, {
       original: error.response?.data || error.code,
       mappedMessage: message,
     });

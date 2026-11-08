@@ -6,6 +6,7 @@ import CreateSubcategoryModal from '@/components/dashboard/categories/create-sub
 import SubcategoriesTable from '@/components/dashboard/categories/subcategories-table';
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { ProductCategoryResponseDTO } from '@/services/generated/model/productCategoryResponseDTO';
 import { useState } from 'react';
 
 export default function CategoriesPage() {
@@ -13,6 +14,10 @@ export default function CategoriesPage() {
     useState(false);
   const [isCreateSubcategoryModalOpen, setIsCreateSubcategoryModalOpen] =
     useState(false);
+  const [categoryToEdit, setCategoryToEdit] =
+    useState<ProductCategoryResponseDTO | null>(null);
+  const [subcategoryToEdit, setSubcategoryToEdit] =
+    useState<ProductCategoryResponseDTO | null>(null);
 
   return (
     <main>
@@ -28,12 +33,14 @@ export default function CategoriesPage() {
           <TabsContent value='category'>
             <CategoryTable
               onCreate={() => setIsCreateCategoryModalOpen(true)}
+              onEdit={(category) => setCategoryToEdit(category)}
             />
           </TabsContent>
 
           <TabsContent value='subcategory'>
             <SubcategoriesTable
               onCreate={() => setIsCreateSubcategoryModalOpen(true)}
+              onEdit={(subcategory) => setSubcategoryToEdit(subcategory)}
             />
           </TabsContent>
         </Tabs>
@@ -43,9 +50,19 @@ export default function CategoriesPage() {
         isOpen={isCreateCategoryModalOpen}
         onClose={() => setIsCreateCategoryModalOpen(false)}
       />
+      <CreateCategoryModal
+        isOpen={categoryToEdit !== null}
+        category={categoryToEdit}
+        onClose={() => setCategoryToEdit(null)}
+      />
       <CreateSubcategoryModal
         isOpen={isCreateSubcategoryModalOpen}
         onClose={() => setIsCreateSubcategoryModalOpen(false)}
+      />
+      <CreateSubcategoryModal
+        isOpen={subcategoryToEdit !== null}
+        subcategory={subcategoryToEdit}
+        onClose={() => setSubcategoryToEdit(null)}
       />
     </main>
   );

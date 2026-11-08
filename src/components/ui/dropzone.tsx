@@ -45,7 +45,14 @@ export function Dropzone({
     handleDragOver,
     handleDragLeave,
     removeFile,
-  } = useDropzone({ value, onChange, accept, maxFiles, maxSizeMb, disabled });
+  } = useDropzone({
+    value,
+    onChange,
+    accept,
+    maxFiles,
+    maxSizeMb,
+    disabled,
+  });
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
@@ -54,13 +61,14 @@ export function Dropzone({
         tabIndex={0}
         onClick={openFileDialog}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') openFileDialog();
+          if (event.key === 'Enter' || event.key === ' ')
+            openFileDialog();
         }}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         className={cn(
-          'flex min-h-[140px] w-full flex-wrap items-center justify-center gap-4 rounded-lg',
+          'flex min-h-35 w-full flex-wrap items-center justify-center gap-4 rounded-lg',
           'border  border-border bg-input px-3 py-3',
           'transition-colors cursor-pointer outline-none',
           'focus-visible:border-primary focus-visible:ring focus-visible:ring-primary-light',
@@ -85,7 +93,11 @@ export function Dropzone({
         >
           {canAddMore && (
             <div className='flex flex-col items-center gap-1.5 text-center text-icon'>
-              <HugeiconsIcon icon={CloudUploadIcon} size={42} color='#7476ED' />
+              <HugeiconsIcon
+                icon={CloudUploadIcon}
+                size={42}
+                color='#7476ED'
+              />
               <span className='text-sm font-medium text-text-primary'>
                 {label}
               </span>
@@ -94,11 +106,12 @@ export function Dropzone({
               </span>
 
               <Button
+                type='button'
                 onClick={(event) => {
                   event.stopPropagation();
                   openFileDialog();
                 }}
-                className='min-w-[262px]'
+                className='min-w-65.5'
               >
                 <div className='flex gap-2 items-center'>
                   <p>Carregar</p>

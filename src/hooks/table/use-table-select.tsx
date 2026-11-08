@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
 export default function useTableSelect(visibleIds: string[]) {
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [selected, setSelected] = useState<Record<string, boolean>>(
+    {}
+  );
 
   const allSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selected[id]);

@@ -32,8 +32,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAlert } from '@/hooks/alert/use-alert';
+import { invalidateCategoryQueries } from '@/hooks/categories/invalidate-category-queries';
 import { useCategoriesTable } from '@/hooks/categories/use-categories-table';
+import { useDebouncedSearch } from '@/hooks/table/use-debounced-search';
+import { useToast } from '@/hooks/ui/use-toast';
+import { getErrorMessage } from '@/lib/error-handler';
 import { toStringOrNull } from '@/lib/utils/to-string-or-null';
+import { useProductCategoryControllerDelete } from '@/services/generated/api';
+import type { ProductCategoryResponseDTO } from '@/services/generated/model/productCategoryResponseDTO';
+import type { ApiError } from '@/types/api-error';
 import {
   CustomizeIcon,
   Delete03Icon,
@@ -41,13 +49,16 @@ import {
   Plus,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
 
 export default function CategoryTable({
   onCreate,
+  onEdit,
 }: {
   onCreate: () => void;
+  onEdit: (category: ProductCategoryResponseDTO) => void;
 }) {
   const {
     rows,
@@ -61,10 +72,45 @@ export default function CategoryTable({
     toggleRow,
     selected,
   } = useCategoriesTable();
-  const [query, setQuery] = useState('');
+  const {
+    value: query,
+    setValue: setQuery,
+    debouncedValue: searchQuery,
+  } = useDebouncedSearch();
+  const toast = useToast();
+  const { alert } = useAlert();
+  const queryClient = useQueryClient();
+  const { mutate: deleteCategory, isPending: isDeleting } =
+    useProductCategoryControllerDelete({
+      mutation: {
+        onSuccess: async () => {
+          await invalidateCategoryQueries(queryClient);
+          toast.show({
+            title: 'Categoria removida com sucesso',
+            type: 'success',
+          });
+        },
+        onError: (error) =>
+          toast.show({
+            title: getErrorMessage(error as ApiError),
+            type: 'error',
+          }),
+      },
+    });
   const [activeById] = useState<Record<string, boolean>>({});
+  const confirmDelete = (id: string, name: string) =>
+    alert({
+      title: 'Remover categoria?',
+      description: `A categoria ${name} será removida. Esta ação não pode ser desfeita.`,
+      primaryAction: {
+        label: 'Remover categoria',
+        variant: 'tertiary',
+        onClick: () => deleteCategory({ id }),
+      },
+      cancelAction: { label: 'Cancelar' },
+    });
   const visibleRows = rows.filter((category) =>
-    category.name.toLowerCase().includes(query.toLowerCase())
+    category.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -123,7 +169,10 @@ export default function CategoryTable({
               {isLoading ? (
                 <TableLoadingData colSpan={6} />
               ) : visibleRows.length === 0 ? (
-                <TableEmptyState colSpan={6} title='Nenhuma categoria encontrada' />
+                <TableEmptyState
+                  colSpan={6}
+                  title='Nenhuma categoria encontrada'
+                />
               ) : (
                 visibleRows.map((category) => (
                   <TableRow key={category.id}>
@@ -166,7 +215,7 @@ export default function CategoryTable({
                         <TableRowActionGroup>
                           <TableRowActionSwitch
                             icon={CustomizeIcon}
-                            label='Estado'
+                            label='Ativo'
                             checked={
                               activeById[category.id] !== false
                             }
@@ -180,7 +229,7 @@ export default function CategoryTable({
                           <TableRowActionItem
                             icon={Edit01Icon}
                             label='Editar Categoria'
-                            onClick={() => {}}
+                            onClick={() => onEdit(category)}
                           />
                         </TableRowActionGroup>
                         <TableRowActionSeparator />
@@ -188,7 +237,10 @@ export default function CategoryTable({
                           icon={Delete03Icon}
                           label='Remover Categoria'
                           variant='destructive'
-                          onClick={() => {}}
+                          disabled={isDeleting}
+                          onClick={() =>
+                            confirmDelete(category.id, category.name)
+                          }
                         />
                       </TableRowActions>
                     </TableCell>

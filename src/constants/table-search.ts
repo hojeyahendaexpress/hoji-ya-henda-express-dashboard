@@ -1,0 +1,2 @@
+export const TABLE_SEARCH_DEBOUNCE_MS = 3000;
+export const TABLE_SEARCH_MIN_CHARACTERS = 3;

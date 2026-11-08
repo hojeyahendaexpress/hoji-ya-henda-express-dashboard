@@ -9,7 +9,11 @@ export interface Toast extends ToastInput {
   id: string;
 }
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
+export function ToastProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
 
@@ -44,7 +48,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ show, hide, clear }}>
       {children}
 
-      <div className='pointer-events-none fixed top-12 right-0 left-0 z-50 mx-auto flex max-w-sm flex-col gap-2 px-4'>
+      <div className='pointer-events-none fixed top-12 right-0 left-0 z-999999 mx-auto flex max-w-sm flex-col gap-2 px-4'>
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem

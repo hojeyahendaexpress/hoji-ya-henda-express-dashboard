@@ -16,15 +16,22 @@ import {
 } from '@/components/ui/Form';
 import { Input } from '@/components/ui/Input';
 import { SelectWithIcon } from '@/components/ui/select-with-icon';
+import { invalidateCategoryQueries } from '@/hooks/categories/invalidate-category-queries';
 import { useToast } from '@/hooks/ui/use-toast';
+import { getErrorMessage } from '@/lib/error-handler';
 import {
   useProductCategoryControllerCreate,
   useProductCategoryControllerFind,
+  useProductCategoryControllerUpdate,
 } from '@/services/generated/api';
+import type { ProductCategoryResponseDTO } from '@/services/generated/model/productCategoryResponseDTO';
+import type { ApiError } from '@/types/api-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
+import { ImagePreview } from '../ui/modal-components/image-preview';
 
 const subcategorySchema = z.object({
   name: z
@@ -32,13 +39,11 @@ const subcategorySchema = z.object({
     .trim()
     .min(2, 'Informe um nome com pelo menos 2 caracteres.'),
   parentId: z.string().min(1, 'Selecione a categoria.'),
-  images: z
-    .array(
-      z.custom<File>(
-        (file) => typeof File !== 'undefined' && file instanceof File
-      )
+  images: z.array(
+    z.custom<File>(
+      (file) => typeof File !== 'undefined' && file instanceof File
     )
-    .min(1, 'Adicione a imagem da subcategoria.'),
+  ),
 });
 
 type SubcategoryFormValues = z.infer<typeof subcategorySchema>;
@@ -46,13 +51,16 @@ type SubcategoryFormValues = z.infer<typeof subcategorySchema>;
 export default function CreateSubcategoryModal({
   isOpen,
   onClose,
+  subcategory,
 }: {
   isOpen: boolean;
   onClose: () => void;
+  subcategory?: ProductCategoryResponseDTO | null;
 }) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const createSubcategory = useProductCategoryControllerCreate();
+  const updateSubcategory = useProductCategoryControllerUpdate();
   const { data, isLoading: isLoadingCategories } =
     useProductCategoryControllerFind({ page: 1, limit: 100 });
 
@@ -60,32 +68,59 @@ export default function CreateSubcategoryModal({
 
   const form = useForm<SubcategoryFormValues>({
     resolver: zodResolver(subcategorySchema),
-    defaultValues: { name: '', parentId: '', images: [] },
+    defaultValues: {
+      name: subcategory?.name ?? '',
+      parentId: subcategory?.parent?.id ?? '',
+      images: [],
+    },
   });
+
+  useEffect(() => {
+    form.reset({
+      name: subcategory?.name ?? '',
+      parentId: subcategory?.parent?.id ?? '',
+      images: [],
+    });
+  }, [form, subcategory]);
 
   const images = useWatch({ control: form.control, name: 'images' });
 
   const submit = form.handleSubmit(async (values) => {
+    if (!subcategory && values.images.length === 0) {
+      form.setError('images', {
+        message: 'Adicione a imagem da subcategoria.',
+      });
+      return;
+    }
+
     try {
-      await createSubcategory.mutateAsync({
-        data: {
-          name: values.name,
-          parentId: values.parentId,
-          image: values.images[0],
-        },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ['/product-category'],
-      });
+      const data = {
+        name: values.name,
+        parentId: values.parentId,
+        ...(values.images[0] ? { image: values.images[0] } : {}),
+      };
+      if (subcategory) {
+        await updateSubcategory.mutateAsync({
+          id: subcategory.id,
+          data,
+        });
+      } else {
+        await createSubcategory.mutateAsync({
+          data: { ...data, image: values.images[0] },
+        });
+      }
+      await invalidateCategoryQueries(queryClient);
       toast.show({
-        title: 'Subcategoria cadastrada com sucesso',
+        title: subcategory
+          ? 'Subcategoria atualizada com sucesso'
+          : 'Subcategoria cadastrada com sucesso',
         type: 'success',
       });
       form.reset();
       onClose();
-    } catch {
+    } catch (error) {
       toast.show({
-        title: 'Não foi possível cadastrar a subcategoria',
+        title: getErrorMessage(error as ApiError),
         type: 'error',
       });
     }
@@ -95,7 +130,11 @@ export default function CreateSubcategoryModal({
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalContent className='min-w-229.75' onClose={onClose}>
         <ModalHeader
-          title='Cadastrar Subcategoria'
+          title={
+            subcategory
+              ? 'Editar Subcategoria'
+              : 'Cadastrar Subcategoria'
+          }
           description='Preencha os dados e adicione uma imagem para a subcategoria.'
         />
         <ModalScrollbar>
@@ -154,16 +193,25 @@ export default function CreateSubcategoryModal({
                   <FormItem>
                     <FormLabel>Imagem da subcategoria</FormLabel>
                     <FormControl>
-                      <Dropzone
-                        value={images}
-                        onChange={(files) =>
-                          form.setValue('images', files, {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          })
-                        }
-                        maxFiles={1}
-                      />
+                      <div className='space-y-2'>
+                        {subcategory?.imageUrl &&
+                          images.length === 0 && (
+                            <ImagePreview
+                              src={subcategory?.imageUrl}
+                              alt={subcategory?.name}
+                            />
+                          )}
+                        <Dropzone
+                          value={images}
+                          onChange={(files) =>
+                            form.setValue('images', files, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            })
+                          }
+                          maxFiles={1}
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -172,12 +220,20 @@ export default function CreateSubcategoryModal({
               <div className='flex justify-end mb-8'>
                 <Button
                   type='submit'
-                  isLoading={createSubcategory.isPending}
+                  isLoading={
+                    createSubcategory.isPending ||
+                    updateSubcategory.isPending
+                  }
                   disabled={
-                    isLoadingCategories || categories.length === 0
+                    isLoadingCategories ||
+                    categories.length === 0 ||
+                    createSubcategory.isPending ||
+                    updateSubcategory.isPending
                   }
                 >
-                  Cadastrar Subcategoria
+                  {subcategory
+                    ? 'Salvar alterações'
+                    : 'Cadastrar Subcategoria'}
                 </Button>
               </div>
             </form>

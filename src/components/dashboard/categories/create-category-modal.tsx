@@ -16,24 +16,29 @@ import {
 } from '@/components/ui/Form';
 import { Input } from '@/components/ui/Input';
 import { useCreateCategoryForm } from '@/hooks/categories/use-create-category-form';
+import type { ProductCategoryResponseDTO } from '@/services/generated/model/productCategoryResponseDTO';
 
 interface CreateCategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
+  category?: ProductCategoryResponseDTO | null;
 }
 
 export default function CreateCategoryModal({
   isOpen,
   onClose,
+  category,
 }: CreateCategoryModalProps) {
   const { form, onSubmit, cancel, isSubmitting } =
-    useCreateCategoryForm(onClose);
+    useCreateCategoryForm(onClose, category);
 
   return (
     <Modal isOpen={isOpen} onClose={cancel}>
       <ModalContent className='min-w-229.75' onClose={cancel}>
         <ModalHeader
-          title='Cadastrar Categoria'
+          title={
+            category ? 'Editar Categoria' : 'Cadastrar Categoria'
+          }
           description='Adicione o nome e o ícone da categoria.'
         />
         <ModalScrollbar>
@@ -74,7 +79,9 @@ export default function CreateCategoryModal({
                   disabled={isSubmitting}
                   isLoading={isSubmitting}
                 >
-                  Cadastrar categoria
+                  {category
+                    ? 'Salvar alterações'
+                    : 'Cadastrar categoria'}
                 </Button>
               </div>
             </form>

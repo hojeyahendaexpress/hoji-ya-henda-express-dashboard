@@ -35,6 +35,7 @@ import { drivers as initialDrivers } from '@/data/drivers';
 import { useAlert } from '@/hooks/alert/use-alert';
 import usePagination from '@/hooks/table/use-pagination';
 import useTableSelect from '@/hooks/table/use-table-select';
+import { useDebouncedSearch } from '@/hooks/table/use-debounced-search';
 import {
   CustomizeIcon,
   Delete03Icon,
@@ -46,7 +47,11 @@ import { useMemo, useState } from 'react';
 
 export default function DriversTable() {
   const [drivers, setDrivers] = useState(initialDrivers);
-  const [query, setQuery] = useState('');
+  const {
+    value: query,
+    setValue: setQuery,
+    debouncedValue: searchQuery,
+  } = useDebouncedSearch();
   const [statusFilter, setStatusFilter] = useState('all');
 
   const filteredDrivers = useMemo(
@@ -55,13 +60,13 @@ export default function DriversTable() {
         const matchesQuery =
           `${driver.name} ${driver.identityNumber} ${driver.phone} ${driver.registration} ${driver.location}`
             .toLowerCase()
-            .includes(query.toLowerCase());
+            .includes(searchQuery.toLowerCase());
         return (
           matchesQuery &&
           (statusFilter === 'all' || driver.status === statusFilter)
         );
       }),
-    [drivers, query, statusFilter]
+    [drivers, searchQuery, statusFilter]
   );
 
   const selection = useTableSelect(filteredDrivers.map((driver) => driver.id));

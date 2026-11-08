@@ -7,18 +7,25 @@ interface TableDateTimeProps {
   className?: string;
 }
 
-export function TableDateTime({ date, className }: TableDateTimeProps) {
+export function TableDateTime({
+  date,
+  className,
+}: TableDateTimeProps) {
   const parsedDate = typeof date === 'string' ? new Date(date) : date;
 
   if (isNaN(parsedDate.getTime())) {
     return (
-      <span className={cn('text-sm text-muted-foreground', className)}>—</span>
+      <span
+        className={cn('text-sm text-muted-foreground', className)}
+      >
+        —
+      </span>
     );
   }
 
   const dateLabel = new Intl.DateTimeFormat('pt-PT', {
     day: '2-digit',
-    month: '2-digit',
+    month: 'long',
     year: 'numeric',
   }).format(parsedDate);
 

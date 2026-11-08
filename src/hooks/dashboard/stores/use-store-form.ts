@@ -1,14 +1,14 @@
 'use client';
 
+import { useStoreControllerCreate } from '@/services/generated/api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useToast } from '@/hooks/ui/use-toast';
 import { getErrorMessage } from '@/lib/error-handler';
 import { ApiError } from '@/types/api-error';
-// import { useStoreControllerCreate } from '@/services/generated/api';
 
 export const STORE_CATEGORIES = [
   { label: 'Alimentação', value: 'alimentação' },
@@ -29,15 +29,20 @@ const storeSchema = z.object({
   representativePhone: z.string().min(9, 'Telefone inválido'),
   storePhone: z.string().min(9, 'Telefone inválido'),
   location: z.string().min(2, 'A localização é obrigatória'),
-  openingTime: z.string().min(1, 'Informe a hora de abertura'),
-  closingTime: z.string().min(1, 'Informe a hora de fecho'),
-  images: z.array(z.instanceof(File)).min(1, 'Adicione pelo menos uma imagem'),
+  openingTime: z.string().optional(),
+  // .min(1, 'Informe a hora de abertura'),
+  closingTime: z.string().optional(),
+  // .min(1, 'Informe a hora de fecho'),
+  images: z
+    .array(z.instanceof(File))
+    .min(1, 'Adicione pelo menos uma imagem'),
 });
 
 export type StoreFormValues = z.infer<typeof storeSchema>;
 
 export function useStoreForm() {
   const toast = useToast();
+  const createStore = useStoreControllerCreate();
 
   const [isCreating, setIsCreating] = useState(false);
 
@@ -61,33 +66,50 @@ export function useStoreForm() {
     try {
       setIsCreating(true);
 
-      const formData = new FormData();
-      formData.append('category', data.category);
-      formData.append('name', data.name);
-      formData.append('nif', data.nif);
-      formData.append('representativeName', data.representativeName);
-      formData.append('representativePhone', data.representativePhone);
-      formData.append('storePhone', data.storePhone);
-      formData.append('location', data.location);
-      formData.append('openingTime', data.openingTime);
-      formData.append('closingTime', data.closingTime);
-      data.images.forEach((file) => formData.append('images', file));
+      const [thumbnail, cover] = data.images;
 
-      // await createStore({ data: formData });
-
-      toast.show({ title: 'Loja cadastrada com sucesso', type: 'success' });
+      await createStore.mutateAsync({
+        data: {
+          name: data.name,
+          primaryColor: '#7476ed',
+          status: 'PENDING',
+          nif: data.nif,
+          representativeName: data.representativeName,
+          representativePhone: data.representativePhone,
+          phoneNumber: data.storePhone,
+          categoryId: data.category,
+          address: {
+            label: data.location,
+            confirmedAddress: data.location,
+            type: 'WORK',
+          },
+          thumbnail,
+          cover: cover ?? thumbnail,
+        },
+      });
+      toast.show({
+        title: 'Loja cadastrada com sucesso',
+        type: 'success',
+      });
       form.reset();
+      setImages([]);
     } catch (error) {
-      toast.show({ title: getErrorMessage(error as ApiError), type: 'error' });
+      toast.show({
+        title: getErrorMessage(error as ApiError),
+        type: 'error',
+      });
     } finally {
       setIsCreating(false);
     }
   });
 
-  const images = form.watch('images');
+  const images = useWatch({ control: form.control, name: 'images' });
 
   const setImages = (files: File[]) =>
-    form.setValue('images', files, { shouldValidate: true, shouldDirty: true });
+    form.setValue('images', files, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
 
   return {
     form,

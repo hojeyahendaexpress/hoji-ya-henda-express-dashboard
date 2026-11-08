@@ -32,10 +32,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAlert } from '@/hooks/alert/use-alert';
+import { invalidateCategoryQueries } from '@/hooks/categories/invalidate-category-queries';
 import { useSubcategoriesTable } from '@/hooks/categories/use-subcategories-table';
+import { useDebouncedSearch } from '@/hooks/table/use-debounced-search';
 import { useToast } from '@/hooks/ui/use-toast';
+import { getErrorMessage } from '@/lib/error-handler';
 import { toStringOrNull } from '@/lib/utils/to-string-or-null';
 import { useProductCategoryControllerDelete } from '@/services/generated/api';
+import type { ProductCategoryResponseDTO } from '@/services/generated/model/productCategoryResponseDTO';
+import type { ApiError } from '@/types/api-error';
 import {
   CustomizeIcon,
   Delete03Icon,
@@ -43,14 +49,17 @@ import {
   Plus,
 } from '@hugeicons-pro/core-solid-rounded';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import TableLoadingData from '../ui/table-components/table-loading-data';
 import ProductCount from './product-count';
 
 export default function SubcategoriesTable({
   onCreate,
+  onEdit,
 }: {
   onCreate: () => void;
+  onEdit: (subcategory: ProductCategoryResponseDTO) => void;
 }) {
   const {
     rows,
@@ -65,33 +74,51 @@ export default function SubcategoriesTable({
     selected,
   } = useSubcategoriesTable();
   const toast = useToast();
+  const { alert } = useAlert();
+  const queryClient = useQueryClient();
 
   const {
     mutate: deleteSubcategory,
     isPending: isPendingDeleteSubcategory,
   } = useProductCategoryControllerDelete({
     mutation: {
-      onSuccess() {
+      async onSuccess() {
+        await invalidateCategoryQueries(queryClient);
         toast.show({
           title: 'Subcategoria removida com sucesso',
           type: 'success',
         });
       },
 
-      onError() {
+      onError(error) {
         toast.show({
-          title:
-            'Não foi possível remover a subcategoria. Tente novamente.',
+          title: getErrorMessage(error as ApiError),
           type: 'error',
         });
       },
     },
   });
 
+  const confirmDelete = (id: string, name: string) =>
+    alert({
+      title: 'Remover subcategoria?',
+      description: `A subcategoria ${name} será removida. Esta ação não pode ser desfeita.`,
+      primaryAction: {
+        label: 'Remover subcategoria',
+        variant: 'tertiary',
+        onClick: () => deleteSubcategory({ id }),
+      },
+      cancelAction: { label: 'Cancelar' },
+    });
+
   const [activeById] = useState<Record<string, boolean>>({});
-  const [query, setQuery] = useState('');
+  const {
+    value: query,
+    setValue: setQuery,
+    debouncedValue: searchQuery,
+  } = useDebouncedSearch();
   const visibleRows = rows.filter((subcategory) =>
-    subcategory.name.toLowerCase().includes(query.toLowerCase())
+    subcategory.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -151,7 +178,10 @@ export default function SubcategoriesTable({
               {isLoading ? (
                 <TableLoadingData colSpan={7} />
               ) : visibleRows.length === 0 ? (
-                <TableEmptyState colSpan={7} title='Nenhuma subcategoria encontrada' />
+                <TableEmptyState
+                  colSpan={7}
+                  title='Nenhuma subcategoria encontrada'
+                />
               ) : (
                 visibleRows.map((category) => (
                   <TableRow key={category.id}>
@@ -198,7 +228,7 @@ export default function SubcategoriesTable({
                         <TableRowActionGroup>
                           <TableRowActionSwitch
                             icon={CustomizeIcon}
-                            label='Estado'
+                            label='Ativo'
                             checked={
                               activeById[category.id] !== false
                             }
@@ -207,7 +237,7 @@ export default function SubcategoriesTable({
                           <TableRowActionItem
                             icon={Edit01Icon}
                             label='Editar Subcategoria'
-                            onClick={() => {}}
+                            onClick={() => onEdit(category)}
                           />
                         </TableRowActionGroup>
                         <TableRowActionSeparator />
@@ -216,9 +246,9 @@ export default function SubcategoriesTable({
                           label='Remover Subcategoria'
                           variant='destructive'
                           disabled={isPendingDeleteSubcategory}
-                          onClick={() => {
-                            deleteSubcategory({ id: category.id });
-                          }}
+                          onClick={() =>
+                            confirmDelete(category.id, category.name)
+                          }
                         />
                       </TableRowActions>
                     </TableCell>
