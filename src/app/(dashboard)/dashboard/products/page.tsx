@@ -1,6 +1,7 @@
 'use client';
 
 import DashboardStatCard from '@/components/dashboard/dashboard-stat-card';
+import { CreateProductButton } from '@/components/dashboard/products/create-product-button';
 import ProductsTable from '@/components/dashboard/products/product-table';
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
 import { Modal } from '@/components/dashboard/ui/modal-components/modal';
@@ -8,11 +9,9 @@ import { ModalHeader } from '@/components/dashboard/ui/modal-components/modal-he
 import { Button } from '@/components/ui/Button';
 import {
   PackageIcon,
-  Plus,
   Store01Icon,
   UserGroup02Icon,
 } from '@hugeicons-pro/core-solid-rounded';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { useState } from 'react';
 
 export default function ProdutosPage() {
@@ -22,10 +21,7 @@ export default function ProdutosPage() {
     <main>
       <div className='flex justify-between items-center my-8'>
         <DashboardTitle title='Produtos' />
-        <Button size='sm'>
-          Adicionar Produto
-          <HugeiconsIcon icon={Plus} size={16} color='currentColor' />
-        </Button>
+        <CreateProductButton />
       </div>
 
       <div className='my-10 flex gap-3 flex-wrap'>
@@ -62,7 +58,11 @@ export default function ProdutosPage() {
       </div>
 
       <div className='flex gap-3 mb-6'>
-        <Button size='sm' variant='outline' onClick={() => setIsEditOpen(true)}>
+        <Button
+          size='sm'
+          variant='outline'
+          onClick={() => setIsEditOpen(true)}
+        >
           Editar produto
         </Button>
       </div>
