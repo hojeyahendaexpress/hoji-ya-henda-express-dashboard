@@ -115,3 +115,21 @@ body {
   color: #7476ed;
   box-shadow: 0px 10px 22px 0px #7476ed70;
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7476ed66 #eff6ff;
+}
+.table-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: #eff6ff;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #7476ed66;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #7476ed;
+}

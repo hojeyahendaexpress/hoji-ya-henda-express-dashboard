@@ -6,7 +6,9 @@ interface TableScrollbarProps {
   children: ReactNode;
 }
 
-export default function TableScrollbar({ children }: TableScrollbarProps) {
+export default function TableScrollbar({
+  children,
+}: TableScrollbarProps) {
   return (
     <div className='table-scrollbar w-full overflow-x-auto'>
       {children}

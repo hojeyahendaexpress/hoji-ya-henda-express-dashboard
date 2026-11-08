@@ -1,5 +1,6 @@
 'use client';
 
+import ProductDetailsModal from '@/components/dashboard/products/product-details-modal';
 import {
   TableCheckbox,
   TableEmptyState,
@@ -50,6 +51,7 @@ import {
   InformationCircleIcon,
 } from '@hugeicons-pro/core-solid-rounded';
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 const NOT_PROVIDED = 'Não informado';
 
@@ -61,6 +63,10 @@ function formatPrice(price: string) {
 }
 
 export default function ProductsTable() {
+  const [detailsProductId, setDetailsProductId] = useState<
+    string | null
+  >(null);
+
   const table = useProductsTable();
   const { alert } = useAlert();
   const toast = useToast();
@@ -249,7 +255,9 @@ export default function ProductsTable() {
                       <TableRowActionItem
                         icon={InformationCircleIcon}
                         label='Detalhes do produto'
-                        disabled
+                        onClick={() =>
+                          setDetailsProductId(product.id)
+                        }
                       />
                       <TableRowActionItem
                         icon={Chart02Icon}
@@ -308,6 +316,12 @@ export default function ProductsTable() {
         onNext={() =>
           table.changePage(Math.min(table.totalPages, table.page + 1))
         }
+      />
+      <ProductDetailsModal
+        isOpen={!!detailsProductId}
+        onClose={() => setDetailsProductId(null)}
+        productId={detailsProductId}
+        description='Consulte as informações e o desempenho do produto'
       />
     </TableContainer>
   );

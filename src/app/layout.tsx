@@ -25,7 +25,12 @@ export default function RootLayout({
   return (
     <html
       lang='en'
-      className={cn('h-full', 'antialiased', poppins.variable, 'light')}
+      className={cn(
+        'h-full',
+        'antialiased',
+        poppins.variable,
+        'light'
+      )}
       style={{ colorScheme: 'light' }}
     >
       <head>
