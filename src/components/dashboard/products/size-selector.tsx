@@ -44,7 +44,7 @@ export function SizeSelector({
             className={cn(
               'min-w-14 rounded-full border bg-[#EAF0FF] px-4 py-2 text-sm font-semibold transition-colors',
               isSelected
-                ? 'border-primary shadow-xs'
+                ? 'border-primary shadow-sm'
                 : 'border-transparent  text-foreground hover:border-primary'
             )}
           >
