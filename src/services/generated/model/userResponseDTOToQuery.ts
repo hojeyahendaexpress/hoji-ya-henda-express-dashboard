@@ -23,4 +23,6 @@ export interface UserResponseDTOToQuery {
   createdAt: string;
   /** Total de entregas associadas ao utilizador */
   deliveries: number;
+  /** Último acesso */
+  lastSession: string;
 }

@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type { AttributeVariantDTO } from './attributeVariantDTO';
-import type { Decimal2 } from './decimal2';
 
 export interface CreateProductVariantDTO {
   /** Unique identifier of the product associated with this variant. */
@@ -14,7 +13,7 @@ export interface CreateProductVariantDTO {
   /** Price of the product variant. */
   price: string;
   /** Store selling price of the product. */
-  storePrice: Decimal2;
+  storePrice: string;
   /** Indicates whether the variant is active and available for sale. */
   isActive: boolean;
   /** Available quantity of this variant in stock. */

@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActionReasonControllerFindParams,
   AddressResponseDTO,
   AdminForgotPasswordDTO,
   AdminLoginDTO,
@@ -32,12 +33,13 @@ import type {
   BannerControllerCreateBody,
   BannerControllerFindParams,
   BannerControllerUpdateBody,
-  BulkDeleteUserDTO,
   BulkUpdateUserDTO,
   CartControllerFindParams,
   CategoryAttributeTypeControllerFindParams,
   ConfirmOtpToResetPasswordDTO,
   ConfirmOtpToResetPasswordResponseDTO,
+  CreateActionReasonDTO,
+  CreateActionReasonResponseDTO,
   CreateAddressDTO,
   CreateAdminDTO,
   CreateBannerResponseDTO,
@@ -54,6 +56,8 @@ import type {
   CreateProductResponseDTO,
   CreateProductVariantDTO,
   CreateStoreResponseDTO,
+  CreateUserActionAdminDTO,
+  CreateUserActionDTO,
   CreateUserDto,
   DeleteAddressResponseDTO,
   DeleteBannerResponseDTO,
@@ -76,16 +80,20 @@ import type {
   FindProductsResponseDTO,
   FindProductsResponseForAdminDTO,
   FindStoreResponseDTO,
+  FindStoresResponseForAdminDTO,
   ForgotPasswordDTO,
   ForgotPasswordResponseDTO,
+  GetActionReasonResponseByIdDTO,
   GetBannerByIdResponseDTO,
   GetDeliveryDetailsResponseDTO,
   GetOpeningHoursByIdResponseDTO,
   GetProductDetailsResponseDTO,
   GetStoreByIdResponseDTO,
   GetStoreBySlugResponseDTO,
+  LoginAdminAuthResponseDTO,
   LoginAuthResponseDTO,
   LoginDTO,
+  LogoutDTOReponse,
   OpeningHourControllerFindParams,
   PaymentMethodControllerCreateBody,
   PaymentMethodControllerFindParams,
@@ -105,10 +113,12 @@ import type {
   ProductFileControllerFindParams,
   ProductVariantControllerFindParams,
   ProfileControllerUpdateBody,
+  QueryActionReasonResponseDTO,
   QueryCategoryAttributeTypeResponseDTO,
   QueryUserResponseDTO,
   RecoverStoreResponseDTO,
   RefreshTokenDTO,
+  RefreshTokenDTOReponse,
   RegisterAuthResponseDTO,
   ReorderProductFilesDTO,
   ResendOtpDTO,
@@ -118,8 +128,11 @@ import type {
   SaveCartDTO,
   SaveFavoriteDTO,
   StoreControllerCreateBody,
+  StoreControllerFindForAdminParams,
   StoreControllerFindParams,
   StoreControllerUpdateBody,
+  UpdateActionReasonDTO,
+  UpdateActionReasonResponseDTO,
   UpdateAddressDTO,
   UpdateBannerResponseDTO,
   UpdateCartDTO,
@@ -132,7 +145,11 @@ import type {
   UpdateProductResponseDTO,
   UpdateProductVariantDTO,
   UpdateStoreResponseDTO,
+  UpdateUserActionDTO,
   UseProfileResponseDTO,
+  UserActionControllerFindParams,
+  UserActionQueryResponseDTO,
+  UserActionResponseDTO,
   UserControllerFindOneParams,
   UserControllerFindParams,
   VerifyEmailDTO,
@@ -411,134 +428,6 @@ export const useUserControllerBulkUpdate = <TError = unknown,
         TContext
       > => {
       return useMutation(getUserControllerBulkUpdateMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Delete users status
- */
-export const userControllerBulkDelete = (
-    bulkDeleteUserDTO: BulkDeleteUserDTO,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<unknown>(
-      {url: `/users/delete-status-bulk`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: bulkDeleteUserDTO, signal
-    },
-      );
-    }
-
-
-
-
-export const getUserControllerBulkDeleteMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext> => {
-
-const mutationKey = ['userControllerBulkDelete'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userControllerBulkDelete>>, {data: BulkDeleteUserDTO}> = (props) => {
-          const {data} = props ?? {};
-
-          return  userControllerBulkDelete(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UserControllerBulkDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof userControllerBulkDelete>>>
-    export type UserControllerBulkDeleteMutationBody = BulkDeleteUserDTO
-    export type UserControllerBulkDeleteMutationError = unknown
-
-    /**
- * @summary Delete users status
- */
-export const useUserControllerBulkDelete = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerBulkDelete>>, TError,{data: BulkDeleteUserDTO}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof userControllerBulkDelete>>,
-        TError,
-        {data: BulkDeleteUserDTO},
-        TContext
-      > => {
-      return useMutation(getUserControllerBulkDeleteMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Delete my account
- */
-export const userControllerDeleteAccount = (
-
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<unknown>(
-      {url: `/users/delete-my-account`, method: 'PUT', signal
-    },
-      );
-    }
-
-
-
-
-export const getUserControllerDeleteAccountMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext> => {
-
-const mutationKey = ['userControllerDeleteAccount'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userControllerDeleteAccount>>, void> = () => {
-
-
-          return  userControllerDeleteAccount()
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UserControllerDeleteAccountMutationResult = NonNullable<Awaited<ReturnType<typeof userControllerDeleteAccount>>>
-
-    export type UserControllerDeleteAccountMutationError = unknown
-
-    /**
- * @summary Delete my account
- */
-export const useUserControllerDeleteAccount = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userControllerDeleteAccount>>, TError,void, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof userControllerDeleteAccount>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getUserControllerDeleteAccountMutationOptions(options), queryClient);
     }
 
 /**
@@ -1070,7 +959,7 @@ export const authControllerRefreshToken = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<RefreshTokenDTOReponse>(
       {url: `/refresh-token`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: refreshTokenDTO, signal
@@ -1135,7 +1024,7 @@ export const authControllerLogout = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<LogoutDTOReponse>(
       {url: `/logout`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: refreshTokenDTO, signal
@@ -1265,7 +1154,7 @@ export const authControllerAdminLogin = (
 ) => {
 
 
-      return customInstance<LoginAuthResponseDTO>(
+      return customInstance<LoginAdminAuthResponseDTO>(
       {url: `/admin-login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: adminLoginDTO, signal
@@ -2038,6 +1927,100 @@ export const useStoreControllerDelete = <TError = unknown,
       > => {
       return useMutation(getStoreControllerDeleteMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Find stores by params for dashboard
+ */
+export const storeControllerFindForAdmin = (
+    params?: StoreControllerFindForAdminParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<FindStoresResponseForAdminDTO>(
+      {url: `/stores/dashboard/list`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getStoreControllerFindForAdminQueryKey = (params?: StoreControllerFindForAdminParams,) => {
+    return [
+    `/stores/dashboard/list`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStoreControllerFindForAdminQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError = unknown>(params?: StoreControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerFindForAdminQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerFindForAdmin>>> = ({ signal }) => storeControllerFindForAdmin(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerFindForAdminQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerFindForAdmin>>>
+export type StoreControllerFindForAdminQueryError = unknown
+
+
+export function useStoreControllerFindForAdmin<TData = Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError = unknown>(
+ params: undefined |  StoreControllerFindForAdminParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerFindForAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerFindForAdmin>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerFindForAdmin<TData = Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError = unknown>(
+ params?: StoreControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerFindForAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerFindForAdmin>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerFindForAdmin<TData = Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError = unknown>(
+ params?: StoreControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find stores by params for dashboard
+ */
+
+export function useStoreControllerFindForAdmin<TData = Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError = unknown>(
+ params?: StoreControllerFindForAdminParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerFindForAdmin>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerFindForAdminQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Find store by slug
@@ -8119,4 +8102,778 @@ export function useDeliveryControllerFindAll<TData = Awaited<ReturnType<typeof d
 
 
 
+
+/**
+ * Creates a new reason for a specific user action.
+ * @summary Create action reason
+ */
+export const actionReasonControllerCreate = (
+    createActionReasonDTO: CreateActionReasonDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<CreateActionReasonResponseDTO>(
+      {url: `/action-reasons`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActionReasonDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getActionReasonControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerCreate>>, TError,{data: CreateActionReasonDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerCreate>>, TError,{data: CreateActionReasonDTO}, TContext> => {
+
+const mutationKey = ['actionReasonControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actionReasonControllerCreate>>, {data: CreateActionReasonDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  actionReasonControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActionReasonControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof actionReasonControllerCreate>>>
+    export type ActionReasonControllerCreateMutationBody = CreateActionReasonDTO
+    export type ActionReasonControllerCreateMutationError = unknown
+
+    /**
+ * @summary Create action reason
+ */
+export const useActionReasonControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerCreate>>, TError,{data: CreateActionReasonDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actionReasonControllerCreate>>,
+        TError,
+        {data: CreateActionReasonDTO},
+        TContext
+      > => {
+      return useMutation(getActionReasonControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * Returns paginated action reasons filtered by the provided parameters.
+ * @summary Find action reasons
+ */
+export const actionReasonControllerFind = (
+    params?: ActionReasonControllerFindParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<QueryActionReasonResponseDTO>(
+      {url: `/action-reasons`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getActionReasonControllerFindQueryKey = (params?: ActionReasonControllerFindParams,) => {
+    return [
+    `/action-reasons`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getActionReasonControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof actionReasonControllerFind>>, TError = unknown>(params?: ActionReasonControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActionReasonControllerFindQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof actionReasonControllerFind>>> = ({ signal }) => actionReasonControllerFind(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ActionReasonControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof actionReasonControllerFind>>>
+export type ActionReasonControllerFindQueryError = unknown
+
+
+export function useActionReasonControllerFind<TData = Awaited<ReturnType<typeof actionReasonControllerFind>>, TError = unknown>(
+ params: undefined |  ActionReasonControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof actionReasonControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof actionReasonControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useActionReasonControllerFind<TData = Awaited<ReturnType<typeof actionReasonControllerFind>>, TError = unknown>(
+ params?: ActionReasonControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof actionReasonControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof actionReasonControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useActionReasonControllerFind<TData = Awaited<ReturnType<typeof actionReasonControllerFind>>, TError = unknown>(
+ params?: ActionReasonControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find action reasons
+ */
+
+export function useActionReasonControllerFind<TData = Awaited<ReturnType<typeof actionReasonControllerFind>>, TError = unknown>(
+ params?: ActionReasonControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getActionReasonControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Finds a specific action reason by its ID.
+ * @summary Find action reason
+ */
+export const actionReasonControllerFindOne = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetActionReasonResponseByIdDTO>(
+      {url: `/action-reasons/one/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getActionReasonControllerFindOneQueryKey = (id: string,) => {
+    return [
+    `/action-reasons/one/${id}`
+    ] as const;
+    }
+
+
+export const getActionReasonControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActionReasonControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof actionReasonControllerFindOne>>> = ({ signal }) => actionReasonControllerFindOne(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ActionReasonControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof actionReasonControllerFindOne>>>
+export type ActionReasonControllerFindOneQueryError = unknown
+
+
+export function useActionReasonControllerFindOne<TData = Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof actionReasonControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof actionReasonControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useActionReasonControllerFindOne<TData = Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof actionReasonControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof actionReasonControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useActionReasonControllerFindOne<TData = Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find action reason
+ */
+
+export function useActionReasonControllerFindOne<TData = Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof actionReasonControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getActionReasonControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Updates an existing action reason.
+ * @summary Update action reason
+ */
+export const actionReasonControllerUpdate = (
+    id: string,
+    updateActionReasonDTO: UpdateActionReasonDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<UpdateActionReasonResponseDTO>(
+      {url: `/action-reasons/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateActionReasonDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getActionReasonControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerUpdate>>, TError,{id: string;data: UpdateActionReasonDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerUpdate>>, TError,{id: string;data: UpdateActionReasonDTO}, TContext> => {
+
+const mutationKey = ['actionReasonControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actionReasonControllerUpdate>>, {id: string;data: UpdateActionReasonDTO}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  actionReasonControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActionReasonControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof actionReasonControllerUpdate>>>
+    export type ActionReasonControllerUpdateMutationBody = UpdateActionReasonDTO
+    export type ActionReasonControllerUpdateMutationError = unknown
+
+    /**
+ * @summary Update action reason
+ */
+export const useActionReasonControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerUpdate>>, TError,{id: string;data: UpdateActionReasonDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actionReasonControllerUpdate>>,
+        TError,
+        {id: string;data: UpdateActionReasonDTO},
+        TContext
+      > => {
+      return useMutation(getActionReasonControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * Disables an action reason without deleting its historical records.
+ * @summary Deactivate action reason
+ */
+export const actionReasonControllerDeactivate = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<unknown>(
+      {url: `/action-reasons/${id}/deactivate`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getActionReasonControllerDeactivateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerDeactivate>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerDeactivate>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['actionReasonControllerDeactivate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actionReasonControllerDeactivate>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  actionReasonControllerDeactivate(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActionReasonControllerDeactivateMutationResult = NonNullable<Awaited<ReturnType<typeof actionReasonControllerDeactivate>>>
+
+    export type ActionReasonControllerDeactivateMutationError = unknown
+
+    /**
+ * @summary Deactivate action reason
+ */
+export const useActionReasonControllerDeactivate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actionReasonControllerDeactivate>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actionReasonControllerDeactivate>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getActionReasonControllerDeactivateMutationOptions(options), queryClient);
+    }
+
+/**
+ * Creates a new action performed on a user.
+ * @summary Create user action
+ */
+export const userActionControllerCreate = (
+    createUserActionDTO: CreateUserActionDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<UserActionResponseDTO>(
+      {url: `/user-actions`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createUserActionDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserActionControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreate>>, TError,{data: CreateUserActionDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreate>>, TError,{data: CreateUserActionDTO}, TContext> => {
+
+const mutationKey = ['userActionControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActionControllerCreate>>, {data: CreateUserActionDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  userActionControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserActionControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof userActionControllerCreate>>>
+    export type UserActionControllerCreateMutationBody = CreateUserActionDTO
+    export type UserActionControllerCreateMutationError = unknown
+
+    /**
+ * @summary Create user action
+ */
+export const useUserActionControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreate>>, TError,{data: CreateUserActionDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userActionControllerCreate>>,
+        TError,
+        {data: CreateUserActionDTO},
+        TContext
+      > => {
+      return useMutation(getUserActionControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * Returns paginated user actions filtered by the provided parameters.
+ * @summary Find user actions
+ */
+export const userActionControllerFind = (
+    params?: UserActionControllerFindParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<UserActionQueryResponseDTO>(
+      {url: `/user-actions`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserActionControllerFindQueryKey = (params?: UserActionControllerFindParams,) => {
+    return [
+    `/user-actions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getUserActionControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof userActionControllerFind>>, TError = unknown>(params?: UserActionControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserActionControllerFindQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userActionControllerFind>>> = ({ signal }) => userActionControllerFind(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserActionControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof userActionControllerFind>>>
+export type UserActionControllerFindQueryError = unknown
+
+
+export function useUserActionControllerFind<TData = Awaited<ReturnType<typeof userActionControllerFind>>, TError = unknown>(
+ params: undefined |  UserActionControllerFindParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userActionControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof userActionControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserActionControllerFind<TData = Awaited<ReturnType<typeof userActionControllerFind>>, TError = unknown>(
+ params?: UserActionControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userActionControllerFind>>,
+          TError,
+          Awaited<ReturnType<typeof userActionControllerFind>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserActionControllerFind<TData = Awaited<ReturnType<typeof userActionControllerFind>>, TError = unknown>(
+ params?: UserActionControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find user actions
+ */
+
+export function useUserActionControllerFind<TData = Awaited<ReturnType<typeof userActionControllerFind>>, TError = unknown>(
+ params?: UserActionControllerFindParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFind>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserActionControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Creates a new action performed on a user.
+ * @summary Create user action for dashboard
+ */
+export const userActionControllerCreateByAdmin = (
+    createUserActionAdminDTO: CreateUserActionAdminDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<UserActionResponseDTO[]>(
+      {url: `/user-actions/admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createUserActionAdminDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserActionControllerCreateByAdminMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>, TError,{data: CreateUserActionAdminDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>, TError,{data: CreateUserActionAdminDTO}, TContext> => {
+
+const mutationKey = ['userActionControllerCreateByAdmin'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>, {data: CreateUserActionAdminDTO}> = (props) => {
+          const {data} = props ?? {};
+
+          return  userActionControllerCreateByAdmin(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserActionControllerCreateByAdminMutationResult = NonNullable<Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>>
+    export type UserActionControllerCreateByAdminMutationBody = CreateUserActionAdminDTO
+    export type UserActionControllerCreateByAdminMutationError = unknown
+
+    /**
+ * @summary Create user action for dashboard
+ */
+export const useUserActionControllerCreateByAdmin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>, TError,{data: CreateUserActionAdminDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userActionControllerCreateByAdmin>>,
+        TError,
+        {data: CreateUserActionAdminDTO},
+        TContext
+      > => {
+      return useMutation(getUserActionControllerCreateByAdminMutationOptions(options), queryClient);
+    }
+
+/**
+ * Finds a specific user action by its ID.
+ * @summary Find user action
+ */
+export const userActionControllerFindOne = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/user-actions/one/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getUserActionControllerFindOneQueryKey = (id: string,) => {
+    return [
+    `/user-actions/one/${id}`
+    ] as const;
+    }
+
+
+export const getUserActionControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof userActionControllerFindOne>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserActionControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userActionControllerFindOne>>> = ({ signal }) => userActionControllerFindOne(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserActionControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof userActionControllerFindOne>>>
+export type UserActionControllerFindOneQueryError = unknown
+
+
+export function useUserActionControllerFindOne<TData = Awaited<ReturnType<typeof userActionControllerFindOne>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userActionControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof userActionControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserActionControllerFindOne<TData = Awaited<ReturnType<typeof userActionControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userActionControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof userActionControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserActionControllerFindOne<TData = Awaited<ReturnType<typeof userActionControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find user action
+ */
+
+export function useUserActionControllerFindOne<TData = Awaited<ReturnType<typeof userActionControllerFindOne>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userActionControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserActionControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Updates an existing user action.
+ * @summary Update user action
+ */
+export const userActionControllerUpdate = (
+    id: string,
+    updateUserActionDTO: UpdateUserActionDTO,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/user-actions/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateUserActionDTO, signal
+    },
+      );
+    }
+
+
+
+
+export const getUserActionControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerUpdate>>, TError,{id: string;data: UpdateUserActionDTO}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userActionControllerUpdate>>, TError,{id: string;data: UpdateUserActionDTO}, TContext> => {
+
+const mutationKey = ['userActionControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActionControllerUpdate>>, {id: string;data: UpdateUserActionDTO}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  userActionControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserActionControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof userActionControllerUpdate>>>
+    export type UserActionControllerUpdateMutationBody = UpdateUserActionDTO
+    export type UserActionControllerUpdateMutationError = unknown
+
+    /**
+ * @summary Update user action
+ */
+export const useUserActionControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActionControllerUpdate>>, TError,{id: string;data: UpdateUserActionDTO}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userActionControllerUpdate>>,
+        TError,
+        {id: string;data: UpdateUserActionDTO},
+        TContext
+      > => {
+      return useMutation(getUserActionControllerUpdateMutationOptions(options), queryClient);
+    }
 

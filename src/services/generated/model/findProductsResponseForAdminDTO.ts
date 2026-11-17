@@ -5,7 +5,7 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
-import type { ProductListItemDTO } from './productListItemDTO';
+import type { AdminProductItemResponseDTO } from './adminProductItemResponseDTO';
 
 export interface FindProductsResponseForAdminDTO {
   page: number;
@@ -15,5 +15,5 @@ export interface FindProductsResponseForAdminDTO {
   totalPages: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
-  products: ProductListItemDTO[];
+  products: AdminProductItemResponseDTO[];
 }

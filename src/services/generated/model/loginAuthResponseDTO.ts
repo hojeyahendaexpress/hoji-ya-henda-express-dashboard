@@ -5,9 +5,10 @@
  * Documentação da API
  * OpenAPI spec version: 1.0
  */
-import type { AuthUserResponseDTO } from './authUserResponseDTO';
+import type { LoginAuthUserResponseDTO } from './loginAuthUserResponseDTO';
 
 export interface LoginAuthResponseDTO {
   accessToken: string;
-  user: AuthUserResponseDTO;
+  refreshToken: string;
+  user: LoginAuthUserResponseDTO;
 }

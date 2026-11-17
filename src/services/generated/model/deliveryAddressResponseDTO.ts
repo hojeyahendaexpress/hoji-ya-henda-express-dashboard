@@ -8,7 +8,6 @@
 import type { DeliveryAddressResponseDTOComplement } from './deliveryAddressResponseDTOComplement';
 
 export interface DeliveryAddressResponseDTO {
-  id: string;
   label: string;
   /** @nullable */
   complement: DeliveryAddressResponseDTOComplement;

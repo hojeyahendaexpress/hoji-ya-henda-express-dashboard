@@ -35,10 +35,7 @@ import { useAlert } from '@/hooks/alert/use-alert';
 import { useToast } from '@/hooks/ui/use-toast';
 import { useUsersTable } from '@/hooks/users/use-users-table';
 import { getErrorMessage } from '@/lib/error-handler';
-import {
-  useUserControllerBulkDelete,
-  useUserControllerBulkUpdate,
-} from '@/services/generated/api';
+import { useUserControllerBulkUpdate } from '@/services/generated/api';
 import type { ApiError } from '@/types/api-error';
 import {
   Delete03Icon,
@@ -71,24 +68,8 @@ export default function UsersTable() {
         }),
     },
   });
-  const deleteUser = useUserControllerBulkDelete({
-    mutation: {
-      onSuccess: () => {
-        toast.show({
-          title: 'Usuário removido com sucesso',
-          type: 'success',
-        });
-        void invalidateUsers();
-      },
-      onError: (error) =>
-        toast.show({
-          title: getErrorMessage(error as ApiError),
-          type: 'error',
-        }),
-    },
-  });
-  const actionPending =
-    updateStatus.isPending || deleteUser.isPending;
+
+  const actionPending = updateStatus.isPending;
 
   const confirmDelete = (userId: string, name: string) =>
     alert({
@@ -97,8 +78,7 @@ export default function UsersTable() {
       primaryAction: {
         label: 'Eliminar usuário',
         variant: 'tertiary',
-        onClick: () =>
-          deleteUser.mutate({ data: { usersId: [userId] } }),
+        onClick: () => {},
       },
       cancelAction: { label: 'Cancelar' },
     });

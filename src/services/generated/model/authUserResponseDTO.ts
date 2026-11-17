@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { AuthUserResponseDTOEmail } from './authUserResponseDTOEmail';
+import type { AuthUserResponseDTOPhoneNumber } from './authUserResponseDTOPhoneNumber';
 import type { AuthUserResponseDTORole } from './authUserResponseDTORole';
 import type { AuthUserResponseDTOTemporaryPassword } from './authUserResponseDTOTemporaryPassword';
 import type { ProfileResponseDTO } from './profileResponseDTO';
@@ -13,7 +14,8 @@ import type { ProfileResponseDTO } from './profileResponseDTO';
 export interface AuthUserResponseDTO {
   id: string;
   name: string;
-  phoneNumber: string;
+  /** @nullable */
+  phoneNumber: AuthUserResponseDTOPhoneNumber;
   role: AuthUserResponseDTORole;
   /** @nullable */
   email: AuthUserResponseDTOEmail;

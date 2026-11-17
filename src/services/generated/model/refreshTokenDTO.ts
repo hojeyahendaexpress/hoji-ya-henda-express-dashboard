@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface RefreshTokenDTO { [key: string]: unknown }
+export interface RefreshTokenDTO {
+  /** Current Refresh Token */
+  refreshToken: string;
+}

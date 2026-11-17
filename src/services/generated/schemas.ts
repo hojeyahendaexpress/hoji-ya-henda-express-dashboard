@@ -57,7 +57,8 @@ export const UserControllerFindResponse = zod.object({
   "emailIsVerified": zod.boolean(),
   "deletedAt": zod.string().nullable(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "deliveries": zod.number().describe('Total de entregas associadas ao utilizador')
+  "deliveries": zod.number().describe('Total de entregas associadas ao utilizador'),
+  "lastSession": zod.string().describe('Último acesso')
 }))
 })
 
@@ -71,22 +72,6 @@ export const UserControllerBulkUpdateBody = zod.object({
 })
 
 export const UserControllerBulkUpdateResponse = zod.unknown()
-
-
-/**
- * @summary Delete users status
- */
-export const UserControllerBulkDeleteBody = zod.object({
-  "usersId": zod.array(zod.string()).describe('User IDs to suspend')
-})
-
-export const UserControllerBulkDeleteResponse = zod.unknown()
-
-
-/**
- * @summary Delete my account
- */
-export const UserControllerDeleteAccountResponse = zod.unknown()
 
 
 /**
@@ -105,7 +90,9 @@ export const AuthControllerRegisterResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
@@ -143,33 +130,17 @@ export const AuthControllerLoginBody = zod.object({
 
 export const AuthControllerLoginResponse = zod.object({
   "accessToken": zod.string(),
+  "refreshToken": zod.string(),
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
-}).nullable(),
-  "temporaryPassword": zod.looseObject({
-
-}).nullable(),
-  "profile": zod.object({
-  "id": zod.string(),
-  "avatarUrl": zod.looseObject({
-
-}).nullable(),
-  "bio": zod.looseObject({
-
-}).nullable(),
-  "rating": zod.number(),
-  "totalRatings": zod.number(),
-  "isOnline": zod.boolean(),
-  "lastSeenAt": zod.iso.datetime({"offset":true}),
-  "userId": zod.string(),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
-})
+}).nullable()
 })
 })
 
@@ -227,7 +198,9 @@ export const AuthControllerVerifyPhoneNumberResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
@@ -284,21 +257,26 @@ export const AuthControllerConfirmOtpToResetPasswordResponse = zod.object({
 /**
  * @summary Refresh Token
  */
-export const AuthControllerRefreshTokenBody = zod.looseObject({
-
+export const AuthControllerRefreshTokenBody = zod.object({
+  "refreshToken": zod.string().describe('Current Refresh Token')
 })
 
-export const AuthControllerRefreshTokenResponse = zod.void()
+export const AuthControllerRefreshTokenResponse = zod.object({
+  "accessToken": zod.string(),
+  "refreshToken": zod.string()
+})
 
 
 /**
  * @summary Logout
  */
-export const AuthControllerLogoutBody = zod.looseObject({
-
+export const AuthControllerLogoutBody = zod.object({
+  "refreshToken": zod.string().describe('Current Refresh Token')
 })
 
-export const AuthControllerLogoutResponse = zod.void()
+export const AuthControllerLogoutResponse = zod.object({
+  "message": zod.string()
+})
 
 
 /**
@@ -315,7 +293,9 @@ export const AuthControllerAdminRegisterResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
@@ -356,7 +336,9 @@ export const AuthControllerAdminLoginResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
@@ -398,7 +380,9 @@ export const AuthControllerVerifyEmailResponse = zod.object({
   "user": zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "phoneNumber": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
   "role": zod.enum(['ADMIN', 'CUSTOMER', 'SUPPORT', 'DELIVERY_MAN']),
   "email": zod.looseObject({
 
@@ -871,6 +855,64 @@ export const StoreControllerDeleteParams = zod.object({
 
 export const StoreControllerDeleteResponse = zod.object({
   "message": zod.string()
+})
+
+
+/**
+ * @summary Find stores by params for dashboard
+ */
+export const storeControllerFindForAdminQueryPageDefault = 1;
+export const storeControllerFindForAdminQueryLimitDefault = 20;
+
+export const StoreControllerFindForAdminQueryParams = zod.object({
+  "page": zod.number().default(storeControllerFindForAdminQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(storeControllerFindForAdminQueryLimitDefault).describe('Number of items per page.'),
+  "isVerified": zod.boolean().optional().describe('Filter stores by verification status. Accepts true or false'),
+  "status": zod.enum(['ACTIVE', 'SUSPENDED', 'BLOCKED', 'PENDING', 'DELETED']).optional().describe('Filter stores by platform status'),
+  "deletedAt": zod.looseObject({
+
+}).nullish().describe('Filter stores by deletion date. Use ISO 8601 date format')
+})
+
+export const StoreControllerFindForAdminResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "stores": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "representativeName": zod.looseObject({
+
+}).nullable(),
+  "representativePhone": zod.looseObject({
+
+}).nullable(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
+  "addresses": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "province": zod.looseObject({
+
+}).nullable(),
+  "city": zod.looseObject({
+
+}).nullable(),
+  "municipality": zod.looseObject({
+
+}).nullable(),
+  "complement": zod.looseObject({
+
+}).nullable()
+})),
+  "totalProducts": zod.number(),
+  "totalSold": zod.number()
+}))
 })
 
 
@@ -2314,9 +2356,33 @@ export const ProductControllerFindForAdminResponse = zod.object({
   "basePrice": zod.string(),
   "slug": zod.string(),
   "isActive": zod.boolean(),
+  "category": zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+}),
+  "views": zod.looseObject({
+
+}).nullable(),
+  "store": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "phoneNumber": zod.looseObject({
+
+}).nullable(),
+  "addresses": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "province": zod.string(),
+  "city": zod.string(),
+  "municipality": zod.string(),
+  "complement": zod.string()
+}))
+}),
+  "salesQuantity": zod.number(),
+  "colors": zod.array(zod.string()),
   "files": zod.array(zod.object({
   "id": zod.string(),
-  "type": zod.enum(['IMAGE', 'VIDEO']),
+  "type": zod.string(),
   "url": zod.string()
 }))
 }))
@@ -2445,9 +2511,7 @@ export const ProductFileControllerDeleteResponse = zod.unknown()
 export const ProductVariantControllerCreateBody = zod.object({
   "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
   "price": zod.string().describe('Price of the product variant.'),
-  "storePrice": zod.looseObject({
-
-}).describe('Store selling price of the product.'),
+  "storePrice": zod.string().describe('Store selling price of the product.'),
   "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
   "stock": zod.number().describe('Available quantity of this variant in stock.'),
   "order": zod.string().describe('Display position of the variant within the product variants list.'),
@@ -2493,12 +2557,8 @@ export const ProductVariantControllerUpdateParams = zod.object({
 })
 
 export const ProductVariantControllerUpdateBody = zod.object({
-  "price": zod.looseObject({
-
-}).describe('Price of the product variant.'),
-  "storePrice": zod.looseObject({
-
-}).describe('Store selling price of the product.'),
+  "price": zod.string().describe('Price of the product variant.'),
+  "storePrice": zod.string().describe('Store selling price of the product.'),
   "stock": zod.number().describe('Available quantity of this variant in stock.'),
   "isActive": zod.boolean().describe('Indicates whether the variant is active and available for sale.'),
   "order": zod.number().describe('Display position of the variant within the product variants list.'),
@@ -2922,7 +2982,6 @@ export const DeliveryControllerGetDetailsResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "address": zod.object({
-  "id": zod.string(),
   "label": zod.string(),
   "complement": zod.looseObject({
 
@@ -2989,7 +3048,6 @@ export const DeliveryControllerFindAllResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "address": zod.object({
-  "id": zod.string(),
   "label": zod.string(),
   "complement": zod.looseObject({
 
@@ -3009,5 +3067,253 @@ export const DeliveryControllerFindAllResponse = zod.object({
 })
 }))
 })
+
+
+/**
+ * Creates a new reason for a specific user action.
+ * @summary Create action reason
+ */
+export const actionReasonControllerCreateBodyIsActiveDefault = true;
+
+export const ActionReasonControllerCreateBody = zod.object({
+  "title": zod.string().describe('Título do motivo apresentado ao utilizador.'),
+  "description": zod.looseObject({
+
+}).nullable().describe('Descrição detalhada do motivo. Este campo é opcional.'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).describe('Tipo de operação à qual este motivo está associado.').describe('Tipo de operação à qual este motivo está associado.'),
+  "isActive": zod.boolean().default(actionReasonControllerCreateBodyIsActiveDefault).describe('Define se o motivo está disponível para utilização.')
+})
+
+export const ActionReasonControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Returns paginated action reasons filtered by the provided parameters.
+ * @summary Find action reasons
+ */
+export const actionReasonControllerFindQueryPageDefault = 1;
+export const actionReasonControllerFindQueryLimitDefault = 20;
+
+export const ActionReasonControllerFindQueryParams = zod.object({
+  "page": zod.number().default(actionReasonControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(actionReasonControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).optional().describe('Filtra os motivos pelo tipo de operação associado.'),
+  "isActive": zod.boolean().optional().describe('Filtra os motivos pelo seu estado de disponibilidade.'),
+  "createdAt": zod.string().optional().describe('Filtra os motivos pela data de criação.')
+})
+
+export const ActionReasonControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "actionReasons": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}))
+})
+
+
+/**
+ * Finds a specific action reason by its ID.
+ * @summary Find action reason
+ */
+export const ActionReasonControllerFindOneParams = zod.object({
+  "id": zod.string()
+})
+
+export const ActionReasonControllerFindOneResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Updates an existing action reason.
+ * @summary Update action reason
+ */
+export const ActionReasonControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const ActionReasonControllerUpdateBody = zod.object({
+  "title": zod.string().optional().describe('Novo título do motivo apresentado ao utilizador.'),
+  "description": zod.looseObject({
+
+}).nullish().describe('Nova descrição detalhada do motivo.'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).describe('Tipo de operação à qual este motivo está associado.').optional().describe('Novo tipo de operação ao qual o motivo está associado.'),
+  "isActive": zod.boolean().optional().describe('Define se o motivo está disponível para utilização.')
+})
+
+export const ActionReasonControllerUpdateResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "isActive": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Disables an action reason without deleting its historical records.
+ * @summary Deactivate action reason
+ */
+export const ActionReasonControllerDeactivateParams = zod.object({
+  "id": zod.string()
+})
+
+export const ActionReasonControllerDeactivateResponse = zod.unknown()
+
+
+/**
+ * Creates a new action performed on a user.
+ * @summary Create user action
+ */
+export const UserActionControllerCreateBody = zod.object({
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).describe('Tipo de operação à qual este motivo está associado.').describe('Tipo de ação executada sobre o utilizador.'),
+  "comment": zod.looseObject({
+
+}).nullish().describe('Comentário adicional sobre a ação executada.'),
+  "reasonIds": zod.array(zod.string()).optional().describe('IDs das razões associadas à ação.')
+})
+
+export const UserActionControllerCreateResponse = zod.object({
+  "id": zod.string(),
+  "targetUserId": zod.string(),
+  "performedById": zod.looseObject({
+
+}).nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "comment": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Returns paginated user actions filtered by the provided parameters.
+ * @summary Find user actions
+ */
+export const userActionControllerFindQueryPageDefault = 1;
+export const userActionControllerFindQueryLimitDefault = 20;
+
+export const UserActionControllerFindQueryParams = zod.object({
+  "page": zod.number().default(userActionControllerFindQueryPageDefault).describe('Page number for pagination.'),
+  "limit": zod.number().default(userActionControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "targetUserId": zod.string().optional().describe('Filtra as ações pelo utilizador afetado.'),
+  "performedById": zod.string().optional().describe('Filtra as ações pelo utilizador que as executou.'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).optional().describe('Filtra as ações pelo tipo de operação.'),
+  "createdAt": zod.string().optional().describe('Filtra as ações pela data de criação.')
+})
+
+export const UserActionControllerFindResponse = zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalResults": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean(),
+  "userActions": zod.array(zod.object({
+  "id": zod.string(),
+  "targetUserId": zod.string(),
+  "performedById": zod.looseObject({
+
+}).nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "comment": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "reasons": zod.array(zod.object({
+  "id": zod.string(),
+  "reasonTitle": zod.string(),
+  "reasonDescription": zod.looseObject({
+
+}).nullable()
+}))
+}))
+})
+
+
+/**
+ * Creates a new action performed on a user.
+ * @summary Create user action for dashboard
+ */
+export const UserActionControllerCreateByAdminBody = zod.object({
+  "usersId": zod.array(zod.string()).describe('User IDs to update status'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).describe('Tipo de operação à qual este motivo está associado.').describe('Tipo de ação executada sobre o utilizador.'),
+  "comment": zod.looseObject({
+
+}).nullish().describe('Comentário adicional sobre a ação executada.'),
+  "reasonIds": zod.array(zod.string()).optional().describe('IDs das razões associadas à ação.')
+})
+
+export const UserActionControllerCreateByAdminResponseItem = zod.object({
+  "id": zod.string(),
+  "targetUserId": zod.string(),
+  "performedById": zod.looseObject({
+
+}).nullable(),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']),
+  "comment": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})
+export const UserActionControllerCreateByAdminResponse = zod.array(UserActionControllerCreateByAdminResponseItem)
+
+
+/**
+ * Finds a specific user action by its ID.
+ * @summary Find user action
+ */
+export const UserActionControllerFindOneParams = zod.object({
+  "id": zod.string()
+})
+
+export const UserActionControllerFindOneResponse = zod.unknown()
+
+
+/**
+ * Updates an existing user action.
+ * @summary Update user action
+ */
+export const UserActionControllerUpdateParams = zod.object({
+  "id": zod.string()
+})
+
+export const UserActionControllerUpdateBody = zod.object({
+  "targetUserId": zod.looseObject({
+
+}).nullish().describe('Novo utilizador sobre o qual a ação será executada.'),
+  "performedById": zod.looseObject({
+
+}).nullish().describe('Novo utilizador responsável pela execução da ação.'),
+  "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).describe('Tipo de operação à qual este motivo está associado.').optional().describe('Novo tipo de ação.'),
+  "comment": zod.looseObject({
+
+}).nullish().describe('Novo comentário sobre a ação executada.')
+})
+
+export const UserActionControllerUpdateResponse = zod.unknown()
 
 

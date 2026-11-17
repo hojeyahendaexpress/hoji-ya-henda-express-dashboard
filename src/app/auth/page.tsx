@@ -1,5 +1,7 @@
 import { AuthForm } from '@/components/auth/AuthForm';
+import { Spinner } from '@/components/ui/spinner';
 import Image from 'next/image';
+import { Suspense } from 'react';
 
 export default function Auth() {
   return (
@@ -14,7 +16,9 @@ export default function Auth() {
               Faça o seu login para entrar na sua conta de gestão
             </p>
           </div>
-          <AuthForm />
+          <Suspense fallback={<Spinner></Spinner>}>
+            <AuthForm />
+          </Suspense>
         </div>
       </div>
 
@@ -33,8 +37,8 @@ export default function Auth() {
               Mergulhe no mundo do Hoji Ya Henda Express
             </h1>
             <p className='font-medium text-white leading-5.2'>
-              Cadastre-se em poucos passos e acesse fornecedores e compradores
-              verificados em toda Angola
+              Cadastre-se em poucos passos e acesse fornecedores e
+              compradores verificados em toda Angola
             </p>
 
             <div className='flex items-center justify-center gap-1 w-fit'>
