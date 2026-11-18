@@ -1,4 +1,6 @@
 import DashboardStatCard from '@/components/dashboard/dashboard-stat-card';
+import { MonthlyActivityChart } from '@/components/dashboard/monthly-activity-chart';
+import { SalesChart } from '@/components/dashboard/sales-chart';
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
 import RequestTable from '@/components/dashboard/ui/table-components/request-table';
 import {
@@ -11,7 +13,7 @@ export default function DashboardPage() {
     <main>
       <DashboardTitle title='Dashboard' />
 
-      <div className='my-10 flex gap-3 flex-wrap'>
+      <div className='my-8 flex gap-3 flex-wrap'>
         <DashboardStatCard
           title='Receitas'
           value='340.465 Kz'
@@ -42,6 +44,11 @@ export default function DashboardPage() {
           percentage='18%'
           isIncrease
         />
+      </div>
+
+      <div className='mb-8 grid grid-cols-[2fr_1fr] gap-6'>
+        <SalesChart></SalesChart>
+        <MonthlyActivityChart />
       </div>
       <RequestTable />
     </main>

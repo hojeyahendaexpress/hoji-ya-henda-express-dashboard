@@ -34,10 +34,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { NOT_PROVIDED } from '@/constants';
 import { useAlert } from '@/hooks/alert/use-alert';
 import { useProductsTable } from '@/hooks/products/use-products-table';
 import { useToast } from '@/hooks/ui/use-toast';
 import { getErrorMessage } from '@/lib/error-handler';
+import { formatTableLocation } from '@/lib/utils/format-table-location';
 import {
   useProductControllerDelete,
   useProductControllerUpdate,
@@ -52,8 +54,7 @@ import {
 } from '@hugeicons-pro/core-solid-rounded';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-
-const NOT_PROVIDED = 'Não informado';
+import { TableColors } from '../ui/table-components/table-colors';
 
 function formatPrice(price: string) {
   const amount = Number(price);
@@ -223,25 +224,45 @@ export default function ProductsTable() {
                     <TableText value={NOT_PROVIDED} />
                   </TableCell>
                   <TableCell>
-                    <TableProductStore value={NOT_PROVIDED} />
+                    <TableProductStore value={product.store.name} />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableText
+                      value={String(
+                        product?.store?.phoneNumber ?? NOT_PROVIDED
+                      )}
+                    />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableText
+                      value={
+                        formatTableLocation(
+                          product.store?.addresses?.[0]
+                        ) ?? NOT_PROVIDED
+                      }
+                      secondaryValue={
+                        product.store?.addresses?.[0]?.complement?.trim() ||
+                        NOT_PROVIDED
+                      }
+                    />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableText value={product.category.name} />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableText
+                      value={String(
+                        product?.salesQuantity ?? NOT_PROVIDED
+                      )}
+                    />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableText
+                      value={String(product?.views ?? NOT_PROVIDED)}
+                    />
                   </TableCell>
                   <TableCell>
-                    <TableText value={NOT_PROVIDED} />
+                    <TableColors colors={product.colors} />
                   </TableCell>
                   <TableCell>
                     <TableStatus
