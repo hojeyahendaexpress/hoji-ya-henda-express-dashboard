@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCreateProductForm } from '@/hooks/dashboard/products/use-create-product-form';
 import {
   useProductCategoryControllerFind,
+  useProductCategoryControllerFindCategories,
   useStoreControllerFind,
 } from '@/services/generated/api';
 
@@ -38,17 +39,35 @@ export function CreateProductForm({
   isEditing,
 }: ProductFormProps) {
   const { data: categoriesData, isLoading: isLoadingCategories } =
-    useProductCategoryControllerFind({ page: 1, limit: 100 });
-
-  // Ajusta ao nome real do hook gerado para listar lojas
+    useProductCategoryControllerFindCategories({
+      page: 1,
+      limit: 100,
+    });
   const { data: storesData, isLoading: isLoadingStores } =
     useStoreControllerFind({ page: 1, limit: 100 });
 
+  const { form, onSubmit, isCreatingProduct, images, setImages } =
+    useCreateProductForm({ onSuccess: onCancel });
+
+  const selectedCategoryId = form.watch('category');
+
+  const {
+    data: subcategoriesData,
+    isLoading: isLoadingSubcategories,
+  } = useProductCategoryControllerFind(
+    {
+      parentId: selectedCategoryId,
+    },
+    {
+      query: {
+        enabled: !!selectedCategoryId,
+      },
+    }
+  );
+
   const categories = categoriesData?.categories ?? [];
   const stores = storesData?.stores ?? [];
-
-  const { form, onSubmit, isCreating, images, setImages } =
-    useCreateProductForm({ onSuccess: onCancel });
+  const subcategories = subcategoriesData?.categories ?? [];
 
   return (
     <Form {...form}>
@@ -68,9 +87,10 @@ export function CreateProductForm({
                       value: category.id,
                     }))}
                     value={field.value}
-                    onValueChange={(value) =>
-                      field.onChange(value ?? '')
-                    }
+                    onValueChange={(value) => {
+                      field.onChange(value ?? '');
+                      form.setValue('subcategory', '');
+                    }}
                     disabled={
                       isLoadingCategories || categories.length === 0
                     }
@@ -186,7 +206,7 @@ export function CreateProductForm({
                     placeholder='Selecione a loja'
                     options={stores.map((store) => ({
                       label: store.name,
-                      value: store.slug,
+                      value: store?.id,
                     }))}
                     value={field.value}
                     onValueChange={(value) =>
@@ -210,16 +230,18 @@ export function CreateProductForm({
                 <FormControl>
                   <SelectWithIcon
                     placeholder='Selecione a subcategoria'
-                    // TODO: filtrar subcategorias pela categoria escolhida
-                    options={categories.map((category) => ({
-                      label: category.name,
-                      value: category.id,
+                    options={subcategories.map((sub) => ({
+                      label: sub.name,
+                      value: sub.id,
                     }))}
                     value={field.value}
                     onValueChange={(value) =>
                       field.onChange(value ?? '')
                     }
-                    disabled={!form.watch('category')}
+                    disabled={
+                      !selectedCategoryId || isLoadingSubcategories
+                    }
+                    isLoading={isLoadingSubcategories}
                   />
                 </FormControl>
                 <FormMessage />
@@ -255,7 +277,7 @@ export function CreateProductForm({
                 <FormLabel>Cores disponíveis</FormLabel>
                 <FormControl>
                   <ColorPickerField
-                    value={field.value}
+                    value={field.value ?? []}
                     onChange={field.onChange}
                   />
                 </FormControl>
@@ -272,7 +294,7 @@ export function CreateProductForm({
                 <FormLabel>Tamanhos disponíveis</FormLabel>
                 <FormControl>
                   <SizeSelector
-                    value={field.value}
+                    value={field.value ?? []}
                     onChange={field.onChange}
                   />
                 </FormControl>
@@ -288,8 +310,8 @@ export function CreateProductForm({
           </Button>
           <Button
             type='submit'
-            isLoading={isCreating}
-            disabled={isCreating}
+            isLoading={isCreatingProduct}
+            disabled={isCreatingProduct}
           >
             {isEditing ? 'Salvar alterações' : 'Cadastrar produto'}
           </Button>

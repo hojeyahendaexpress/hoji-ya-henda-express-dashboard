@@ -11,6 +11,8 @@ import type { FindStoreItemResponseDTOStatus } from './findStoreItemResponseDTOS
 import type { FindStoreItemResponseDTOThumbnail } from './findStoreItemResponseDTOThumbnail';
 
 export interface FindStoreItemResponseDTO {
+  /** Store id */
+  id: string;
   /** Store name */
   name: string;
   /** Store slug */

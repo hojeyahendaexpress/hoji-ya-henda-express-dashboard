@@ -1,7 +1,7 @@
 'use client';
 
+import { useProductControllerCreate } from '@/services/generated/api';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -13,10 +13,8 @@ const productSchema = z.object({
   storePrice: z.string().min(1, 'Informe o preço da loja'),
   appPrice: z.string().min(1, 'Informe o preço na app'),
   description: z.string().min(10, 'Escreva uma descrição'),
-  colors: z.array(z.string()).min(1, 'Adicione pelo menos uma cor'),
-  sizes: z
-    .array(z.string())
-    .min(1, 'Selecione pelo menos um tamanho'),
+  colors: z.array(z.string()).optional(),
+  sizes: z.array(z.string()).optional(),
   images: z
     .array(z.instanceof(File))
     .min(1, 'Adicione pelo menos uma imagem'),
@@ -33,7 +31,8 @@ export function useCreateProductForm({
   defaultValues,
   onSuccess,
 }: UseCreateProductFormProps = {}) {
-  const [isCreating, setIsCreating] = useState(false);
+  const { mutateAsync: createProduct, isPending: isCreatingProduct } =
+    useProductControllerCreate();
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -60,31 +59,33 @@ export function useCreateProductForm({
       shouldDirty: true,
     });
 
-  const onSubmit = form.handleSubmit(async (data) => {
+  const onSubmit = form.handleSubmit(async (values) => {
     try {
-      setIsCreating(true);
-
-      // data já vem completo e validado:
-      // data.images -> File[] (sempre atualizado)
-      // data.colors -> string[] (hex, ex.: '#4f46e5')
-      // data.sizes  -> string[] (ex.: ['M', 'L'])
-      console.log('Dados do produto:', data);
-
-      // TODO: chamar a API aqui
-      // await createProduct.mutateAsync({ data: { ...data } });
+      await createProduct({
+        data: {
+          categoryId: values.category,
+          subCategoryId: values.subcategory || null,
+          storeId: values.store,
+          name: values.name,
+          description: values.description,
+          basePrice: values.appPrice,
+          storePrice: values.storePrice,
+          isActive: true,
+          files: values.images,
+        },
+      });
 
       form.reset();
-      setImages([]);
       onSuccess?.();
-    } finally {
-      setIsCreating(false);
+    } catch (error) {
+      console.error('Erro ao criar produto:', error);
     }
   });
 
   return {
     form,
     onSubmit,
-    isCreating,
+    isCreatingProduct,
     images,
     setImages,
   };

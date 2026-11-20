@@ -106,7 +106,6 @@ export function Dropzone({
               </span>
 
               <Button
-                type='button'
                 onClick={(event) => {
                   event.stopPropagation();
                   openFileDialog();

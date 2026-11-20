@@ -683,6 +683,7 @@ export const StoreControllerFindResponse = zod.object({
   "isNext": zod.boolean().describe('Defines whether there is a next page'),
   "isPrev": zod.boolean().describe('Defines whether there is a previous page'),
   "stores": zod.array(zod.object({
+  "id": zod.string().describe('Store id'),
   "name": zod.string().describe('Store name'),
   "slug": zod.string().describe('Store slug'),
   "primaryColor": zod.string().describe('Primary color in HEX format'),
