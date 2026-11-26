@@ -1,5 +1,6 @@
 import HeaderDashboard from '@/components/dashboard/header';
 import DashboardSidebar from '@/components/dashboard/sidebar';
+import { KeepAlive } from '@/components/ui/keep-alive';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AlertProvider } from '@/providers/alert-provider';
 
@@ -10,6 +11,7 @@ export default function DashboardLayout({
 }>) {
   return (
     <AlertProvider>
+      <KeepAlive />
       <SidebarProvider>
         <div className='flex min-h-dvh w-full bg-secondary-background'>
           <DashboardSidebar />
