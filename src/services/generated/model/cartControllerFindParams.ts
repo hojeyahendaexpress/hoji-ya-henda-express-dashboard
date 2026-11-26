@@ -13,7 +13,7 @@ export type CartControllerFindParams = {
  */
 page?: number;
 /**
- * Number of items per page.
+ * Number of items per page
  */
 limit?: number;
 status: CartControllerFindStatus;

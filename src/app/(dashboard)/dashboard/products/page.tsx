@@ -4,19 +4,13 @@ import DashboardStatCard from '@/components/dashboard/dashboard-stat-card';
 import { CreateProductButton } from '@/components/dashboard/products/create-product-button';
 import ProductsTable from '@/components/dashboard/products/product-table';
 import DashboardTitle from '@/components/dashboard/ui/dashboard-title';
-import { Modal } from '@/components/dashboard/ui/modal-components/modal';
-import { ModalHeader } from '@/components/dashboard/ui/modal-components/modal-header';
-import { Button } from '@/components/ui/Button';
 import {
   PackageIcon,
   Store01Icon,
   UserGroup02Icon,
 } from '@hugeicons-pro/core-solid-rounded';
-import { useState } from 'react';
 
 export default function ProdutosPage() {
-  const [isEditOpen, setIsEditOpen] = useState(false);
-
   return (
     <main>
       <div className='flex justify-between items-center my-8'>
@@ -57,28 +51,7 @@ export default function ProdutosPage() {
         />
       </div>
 
-      <div className='flex gap-3 mb-6'>
-        <Button
-          size='sm'
-          variant='outline'
-          onClick={() => setIsEditOpen(true)}
-        >
-          Editar produto
-        </Button>
-      </div>
-
       <ProductsTable />
-
-      <Modal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)}>
-        <Modal.Content onClose={() => setIsEditOpen(false)}>
-          <ModalHeader
-            title='Editar Produto'
-            description=' Cadastre-se em poucos passos e acesse fornecedores e compradores
-              verificados em toda Angola'
-          />
-          <div></div>
-        </Modal.Content>
-      </Modal>
     </main>
   );
 }

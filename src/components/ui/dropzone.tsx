@@ -111,6 +111,7 @@ export function Dropzone({
                   openFileDialog();
                 }}
                 className='min-w-65.5'
+                type='button'
               >
                 <div className='flex gap-2 items-center'>
                   <p>Carregar</p>

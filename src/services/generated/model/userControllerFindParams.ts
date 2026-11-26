@@ -14,7 +14,7 @@ export type UserControllerFindParams = {
  */
 page?: number;
 /**
- * Number of items per page.
+ * Number of items per page
  */
 limit?: number;
 /**

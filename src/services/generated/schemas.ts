@@ -8,6 +8,9 @@
 import * as zod from 'zod';
 
 
+export const HealthControllerCheckResponse = zod.unknown()
+
+
 /**
  * @summary Find User
  */
@@ -28,7 +31,7 @@ export const userControllerFindQueryLimitDefault = 20;
 
 export const UserControllerFindQueryParams = zod.object({
   "page": zod.number().default(userControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(userControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(userControllerFindQueryLimitDefault).describe('Number of items per page'),
   "name": zod.string().nullable().describe('User name'),
   "phoneNumber": zod.string().nullable().describe('User phone number'),
   "email": zod.string().nullable().describe('User email'),
@@ -666,7 +669,7 @@ export const storeControllerFindQueryLimitDefault = 20;
 
 export const StoreControllerFindQueryParams = zod.object({
   "page": zod.number().default(storeControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(storeControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(storeControllerFindQueryLimitDefault).describe('Number of items per page'),
   "isVerified": zod.boolean().optional().describe('Filter stores by verification status. Accepts true or false'),
   "status": zod.enum(['ACTIVE', 'SUSPENDED', 'BLOCKED', 'PENDING', 'DELETED']).optional().describe('Filter stores by platform status'),
   "deletedAt": zod.looseObject({
@@ -867,7 +870,7 @@ export const storeControllerFindForAdminQueryLimitDefault = 20;
 
 export const StoreControllerFindForAdminQueryParams = zod.object({
   "page": zod.number().default(storeControllerFindForAdminQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(storeControllerFindForAdminQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(storeControllerFindForAdminQueryLimitDefault).describe('Number of items per page'),
   "isVerified": zod.boolean().optional().describe('Filter stores by verification status. Accepts true or false'),
   "status": zod.enum(['ACTIVE', 'SUSPENDED', 'BLOCKED', 'PENDING', 'DELETED']).optional().describe('Filter stores by platform status'),
   "deletedAt": zod.looseObject({
@@ -1116,7 +1119,7 @@ export const productCategoryControllerFindQueryLimitDefault = 20;
 
 export const ProductCategoryControllerFindQueryParams = zod.object({
   "page": zod.number().default(productCategoryControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productCategoryControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productCategoryControllerFindQueryLimitDefault).describe('Number of items per page'),
   "parentId": zod.string().optional().describe('Parent Category ID')
 })
 
@@ -1254,7 +1257,7 @@ export const productCategoryControllerFindCategoriesQueryLimitDefault = 20;
 
 export const ProductCategoryControllerFindCategoriesQueryParams = zod.object({
   "page": zod.number().default(productCategoryControllerFindCategoriesQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productCategoryControllerFindCategoriesQueryLimitDefault).describe('Number of items per page.')
+  "limit": zod.number().default(productCategoryControllerFindCategoriesQueryLimitDefault).describe('Number of items per page')
 })
 
 export const ProductCategoryControllerFindCategoriesResponse = zod.object({
@@ -1719,7 +1722,7 @@ export const openingHourControllerFindQueryLimitDefault = 20;
 
 export const OpeningHourControllerFindQueryParams = zod.object({
   "page": zod.number().default(openingHourControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(openingHourControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(openingHourControllerFindQueryLimitDefault).describe('Number of items per page'),
   "storeId": zod.string().optional().describe('Store unique identifier'),
   "dayOfWeek": zod.enum(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']).optional(),
   "openTime": zod.string().optional().describe('Opening time filter (HH:mm)'),
@@ -1998,7 +2001,7 @@ export const categoryAttributeTypeControllerFindQueryLimitDefault = 20;
 
 export const CategoryAttributeTypeControllerFindQueryParams = zod.object({
   "page": zod.number().default(categoryAttributeTypeControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(categoryAttributeTypeControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(categoryAttributeTypeControllerFindQueryLimitDefault).describe('Number of items per page'),
   "categoryId": zod.string().optional().describe('Unique identifier of the product category.'),
   "label": zod.string().optional().describe('Name of the attribute that products in this category can have.')
 })
@@ -2121,7 +2124,7 @@ export const productControllerFindQueryLimitDefault = 20;
 
 export const ProductControllerFindQueryParams = zod.object({
   "page": zod.number().default(productControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productControllerFindQueryLimitDefault).describe('Number of items per page'),
   "categoryIds": zod.array(zod.string()).optional().describe('Filter products by category IDs (includes subcategories).'),
   "name": zod.string().optional().describe('Product name displayed to customers.'),
   "minPrice": zod.looseObject({
@@ -2327,7 +2330,7 @@ export const productControllerFindForAdminQueryLimitDefault = 20;
 
 export const ProductControllerFindForAdminQueryParams = zod.object({
   "page": zod.number().default(productControllerFindForAdminQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productControllerFindForAdminQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productControllerFindForAdminQueryLimitDefault).describe('Number of items per page'),
   "categoryIds": zod.array(zod.string()).optional().describe('Filter products by category IDs (includes subcategories).'),
   "name": zod.string().optional().describe('Product name displayed to customers.'),
   "minPrice": zod.looseObject({
@@ -2402,7 +2405,7 @@ export const productControllerFindSimilarQueryLimitDefault = 20;
 
 export const ProductControllerFindSimilarQueryParams = zod.object({
   "page": zod.number().default(productControllerFindSimilarQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productControllerFindSimilarQueryLimitDefault).describe('Number of items per page.')
+  "limit": zod.number().default(productControllerFindSimilarQueryLimitDefault).describe('Number of items per page')
 })
 
 export const ProductControllerFindSimilarResponse = zod.object({
@@ -2462,7 +2465,7 @@ export const productFileControllerFindQueryLimitDefault = 20;
 
 export const ProductFileControllerFindQueryParams = zod.object({
   "page": zod.number().default(productFileControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productFileControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productFileControllerFindQueryLimitDefault).describe('Number of items per page'),
   "productId": zod.string().optional().describe('Unique identifier of the product associated with this file.'),
   "variantId": zod.string().optional().describe('Unique identifier of the product variant associated with this file. Leave empty if the file belongs to the product itself.'),
   "isPrimary": zod.boolean().optional().describe('Indicates whether this file is the primary image or media file for the product.'),
@@ -2534,7 +2537,7 @@ export const productVariantControllerFindQueryLimitDefault = 20;
 
 export const ProductVariantControllerFindQueryParams = zod.object({
   "page": zod.number().default(productVariantControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productVariantControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productVariantControllerFindQueryLimitDefault).describe('Number of items per page'),
   "productId": zod.string().describe('Unique identifier of the product associated with this variant.'),
   "minPrice": zod.looseObject({
 
@@ -2621,7 +2624,7 @@ export const favoriteControllerGetQueryLimitDefault = 20;
 
 export const FavoriteControllerGetQueryParams = zod.object({
   "page": zod.number().default(favoriteControllerGetQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(favoriteControllerGetQueryLimitDefault).describe('Number of items per page.')
+  "limit": zod.number().default(favoriteControllerGetQueryLimitDefault).describe('Number of items per page')
 })
 
 export const FavoriteControllerGetResponse = zod.object({
@@ -2672,7 +2675,7 @@ export const cartControllerFindQueryLimitDefault = 20;
 
 export const CartControllerFindQueryParams = zod.object({
   "page": zod.number().default(cartControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(cartControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(cartControllerFindQueryLimitDefault).describe('Number of items per page'),
   "status": zod.enum(['CANCELED', 'PENDING', 'COMPLETED'])
 })
 
@@ -2786,9 +2789,10 @@ export const productCartControllerFindQueryLimitDefault = 20;
 
 export const ProductCartControllerFindQueryParams = zod.object({
   "page": zod.number().default(productCartControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(productCartControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(productCartControllerFindQueryLimitDefault).describe('Number of items per page'),
   "cartId": zod.string().optional().describe('ID of the cart where the product will be added.'),
-  "qtd": zod.number().optional().describe('Quantity of the product variant to be added to the cart.')
+  "qtd": zod.number().optional().describe('Quantity of the product variant to be added to the cart.'),
+  "addressId": zod.string().optional().describe('Delivery address id')
 })
 
 export const ProductCartControllerFindResponse = zod.object({
@@ -2898,7 +2902,7 @@ export const paymentMethodControllerFindQueryLimitDefault = 20;
 
 export const PaymentMethodControllerFindQueryParams = zod.object({
   "page": zod.number().default(paymentMethodControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(paymentMethodControllerFindQueryLimitDefault).describe('Number of items per page.')
+  "limit": zod.number().default(paymentMethodControllerFindQueryLimitDefault).describe('Number of items per page')
 })
 
 export const PaymentMethodControllerFindResponse = zod.unknown()
@@ -3026,7 +3030,7 @@ export const deliveryControllerFindAllQueryLimitDefault = 20;
 
 export const DeliveryControllerFindAllQueryParams = zod.object({
   "page": zod.number().default(deliveryControllerFindAllQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(deliveryControllerFindAllQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(deliveryControllerFindAllQueryLimitDefault).describe('Number of items per page'),
   "deliveryManId": zod.string().optional().describe('Delivery man identifier'),
   "cartId": zod.string().optional().describe('Cart identifier'),
   "status": zod.enum(['PENDING', 'CANCELED', 'CONFIRMED', 'COMPLETED']).optional().describe('Delivery status filter'),
@@ -3105,7 +3109,7 @@ export const actionReasonControllerFindQueryLimitDefault = 20;
 
 export const ActionReasonControllerFindQueryParams = zod.object({
   "page": zod.number().default(actionReasonControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(actionReasonControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(actionReasonControllerFindQueryLimitDefault).describe('Number of items per page'),
   "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).optional().describe('Filtra os motivos pelo tipo de operação associado.'),
   "isActive": zod.boolean().optional().describe('Filtra os motivos pelo seu estado de disponibilidade.'),
   "createdAt": zod.string().optional().describe('Filtra os motivos pela data de criação.')
@@ -3222,7 +3226,7 @@ export const userActionControllerFindQueryLimitDefault = 20;
 
 export const UserActionControllerFindQueryParams = zod.object({
   "page": zod.number().default(userActionControllerFindQueryPageDefault).describe('Page number for pagination.'),
-  "limit": zod.number().default(userActionControllerFindQueryLimitDefault).describe('Number of items per page.'),
+  "limit": zod.number().default(userActionControllerFindQueryLimitDefault).describe('Number of items per page'),
   "targetUserId": zod.string().optional().describe('Filtra as ações pelo utilizador afetado.'),
   "performedById": zod.string().optional().describe('Filtra as ações pelo utilizador que as executou.'),
   "action": zod.enum(['BLOCK_ACCOUNT', 'DELETE_ACCOUNT', 'REPORT_USER', 'SUSPEND_ACCOUNT', 'OTHER']).optional().describe('Filtra as ações pelo tipo de operação.'),

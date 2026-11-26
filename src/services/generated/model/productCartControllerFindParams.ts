@@ -12,7 +12,7 @@ export type ProductCartControllerFindParams = {
  */
 page?: number;
 /**
- * Number of items per page.
+ * Number of items per page
  */
 limit?: number;
 /**
@@ -23,4 +23,8 @@ cartId?: string;
  * Quantity of the product variant to be added to the cart.
  */
 qtd?: number;
+/**
+ * Delivery address id
+ */
+addressId?: string;
 };
