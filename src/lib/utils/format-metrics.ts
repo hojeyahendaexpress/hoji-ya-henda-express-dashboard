@@ -29,7 +29,6 @@ export function formatDate(value: unknown): string {
     : date.toLocaleDateString('pt-AO');
 }
 
-// formatKz passa a aceitar também string (o basePrice vem como string)
 export function formatKz(value: unknown): string {
   const amount = Number(value);
   return `${(Number.isFinite(amount) ? amount : 0).toLocaleString('pt-AO')} Kz`;

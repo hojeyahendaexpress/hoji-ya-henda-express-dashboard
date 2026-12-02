@@ -1,4 +1,3 @@
-// src/components/dashboard/products/product-performance-chart.tsx
 'use client';
 
 import { useState } from 'react';

@@ -1,4 +1,3 @@
-// src/components/dashboard/products/product-conversion-chart.tsx
 'use client';
 
 import {

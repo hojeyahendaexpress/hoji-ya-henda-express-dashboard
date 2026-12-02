@@ -1,4 +1,3 @@
-// src/components/dashboard/sales-chart.tsx
 'use client';
 
 import { useState } from 'react';
@@ -26,7 +25,6 @@ const PERIODS: { value: Period; label: string }[] = [
   { value: 'annually', label: 'Anual' },
 ];
 
-// Substitui por dados reais (API / Orval)
 const DATA: Record<Period, SalesPoint[]> = {
   daily: [
     { label: 'SEG', value: 1200, sales: 420 },
@@ -63,8 +61,7 @@ const chartConfig = {
   value: { label: 'Vendas', color: '#4F46FF' },
 } satisfies ChartConfig;
 
-// Alturas fixas para a linha vertical do ponto ativo chegar ao eixo X
-const CHART_HEIGHT = 288; // h-72
+const CHART_HEIGHT = 288;
 const X_AXIS_HEIGHT = 40;
 const PLOT_BOTTOM = CHART_HEIGHT - X_AXIS_HEIGHT;
 

@@ -1,13 +1,11 @@
-// src/components/dashboard/monthly-activity-chart.tsx
 'use client';
 
 type ActivitySegment = {
   key: string;
-  value: number; // percentagem
+  value: number;
   color: string;
 };
 
-// Substitui por dados reais (ou importa de '@/data/...')
 const SEGMENTS: ActivitySegment[] = [
   { key: 'a', value: 11, color: '#4338FF' },
   { key: 'b', value: 24, color: '#9B2DFF' },
@@ -22,9 +20,9 @@ const CX = 150;
 const CY = 150;
 const OUTER = 140;
 const INNER = 78;
-const CORNER = 9; // raio dos cantos arredondados
+const CORNER = 9;
 const GAP_DEG = 7;
-const START_DEG = -38; // 0° = 12h, sentido horário
+const START_DEG = -38;
 
 function polar(radius: number, deg: number) {
   const rad = (deg * Math.PI) / 180;
